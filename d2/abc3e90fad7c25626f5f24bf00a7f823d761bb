@@ -1,0 +1,19 @@
+packages/db/src/client.ts
+  s_17d616f6fdfe2d::t_ba272a416c2252 4-5,21,28-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d2abc3e90fad7c25626f5f24bf00a7f823d761bb",
+  "prompts": {},
+  "sessions": {
+    "s_17d616f6fdfe2d": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "02805bda-b0da-4be0-abbb-2b5c746334f4",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
