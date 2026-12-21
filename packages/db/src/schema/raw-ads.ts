@@ -1,0 +1,43 @@
+import { pgTable, text, integer, numeric, timestamp, jsonb, boolean, index } from 'drizzle-orm/pg-core';
+import { advertisers } from './advertisers.js';
+
+export const rawAds = pgTable(
+  'raw_ads',
+  {
+    id: text('id').primaryKey(),
+    platform: text('platform').notNull(), // 'google' | 'meta'
+    platformAdId: text('platform_ad_id').notNull(),
+    advertiserId: text('advertiser_id')
+      .references(() => advertisers.id, { onDelete: 'cascade' })
+      .notNull(),
+    adUrl: text('ad_url'),
+    adType: text('ad_type'), // 'TEXT' | 'IMAGE' | 'VIDEO'
+    impressionsBucket: text('impressions_bucket'),
+    spendRangeMinArs: numeric('spend_range_min_ars', { precision: 18, scale: 2 }),
+    spendRangeMaxArs: numeric('spend_range_max_ars', { precision: 18, scale: 2 }),
+    spendRangeMinUsd: numeric('spend_range_min_usd', { precision: 18, scale: 2 }),
+    spendRangeMaxUsd: numeric('spend_range_max_usd', { precision: 18, scale: 2 }),
+    spendRangeMinUsdHistorical: numeric('spend_range_min_usd_historical', { precision: 18, scale: 2 }),
+    spendRangeMaxUsdHistorical: numeric('spend_range_max_usd_historical', { precision: 18, scale: 2 }),
+    fxRateApplied: numeric('fx_rate_applied', { precision: 12, scale: 4 }),
+    firstServed: timestamp('first_served', { withTimezone: true }),
+    lastServed: timestamp('last_served', { withTimezone: true }),
+    numOfDays: integer('num_of_days'),
+    ageTargeting: jsonb('age_targeting').$type<string[]>(),
+    genderTargeting: jsonb('gender_targeting').$type<string[]>(),
+    geoTargetingIncluded: jsonb('geo_targeting_included').$type<string[]>(),
+    geoTargetingExcluded: jsonb('geo_targeting_excluded').$type<string[]>(),
+    isFundedByGrants: boolean('is_funded_by_grants').default(false).notNull(),
+    rawPayload: jsonb('raw_payload').$type<Record<string, unknown>>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('raw_ads_platform_platform_ad_id_idx').on(table.platform, table.platformAdId),
+    index('raw_ads_advertiser_id_idx').on(table.advertiserId),
+    index('raw_ads_first_served_idx').on(table.firstServed),
+  ]
+);
+
+export type RawAd = typeof rawAds.$inferSelect;
+export type NewRawAd = typeof rawAds.$inferInsert;
