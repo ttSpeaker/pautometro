@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import overviewData from '../../../../data/generated/overview.json';
+import { HomeDashboard } from '../components/HomeDashboard';
+---
+
+<Layout title="Termómetro Electoral | Pauta Política Digital Argentina">
+	<div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+		<header class="mb-10">
+			<div class="inline-block px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-mono font-medium rounded mb-3">
+				Auditoría Abierta de Publicidad Oficial y Electoral
+			</div>
+			<h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 mb-3">
+				Termómetro de la Pauta Política
+			</h1>
+			<p class="text-base sm:text-lg text-gray-600 max-w-3xl">
+				Inversión estimada en Meta y Google Ads en Argentina. Datos oficiales consolidados, deflactados a USD MEP histórico y auditados mediante inteligencia artificial abierta.
+			</p>
+		</header>
+
+		<HomeDashboard client:load initialData={overviewData} />
+	</div>
+</Layout>

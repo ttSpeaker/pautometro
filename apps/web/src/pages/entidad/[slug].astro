@@ -1,0 +1,38 @@
+---
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import Layout from '../../layouts/Layout.astro';
+import { EntityDashboard } from '../../components/EntityDashboard';
+import type { EntityDetailData } from '@gastos/shared';
+
+export async function getStaticPaths() {
+	const generatedDir = path.resolve(process.cwd(), '../../data/generated/entities');
+	const files = await fs.readdir(generatedDir);
+	const paths = [];
+
+	for (const file of files) {
+		if (file.endsWith('.json')) {
+			const slug = file.replace('.json', '');
+			const content = await fs.readFile(path.join(generatedDir, file), 'utf-8');
+			const data = JSON.parse(content) as EntityDetailData;
+			paths.push({
+				params: { slug },
+				props: { entity: data },
+			});
+		}
+	}
+	return paths;
+}
+
+interface Props {
+	entity: EntityDetailData;
+}
+
+const { entity } = Astro.props;
+---
+
+<Layout title={`${entity.name} | Pauta Política Digital Argentina`} ogImage={`/og/entidad-${entity.id}.png`}>
+	<div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+		<EntityDashboard client:load entity={entity} />
+	</div>
+</Layout>
