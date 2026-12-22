@@ -1,0 +1,256 @@
+import { z } from 'zod';
+
+export const SpendRangeValuesSchema = z.object({
+  ars_min: z.number().default(0),
+  ars_max: z.number().default(0),
+  ars_midpoint: z.number().default(0),
+  usd_min: z.number().default(0),
+  usd_max: z.number().default(0),
+  usd_midpoint: z.number().default(0),
+});
+
+export type SpendRangeValues = z.infer<typeof SpendRangeValuesSchema>;
+
+export const TopAdvertiserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  spend_ars_min: z.number().default(0),
+  spend_ars_max: z.number().default(0),
+  spend_ars_midpoint: z.number(),
+  spend_usd_min: z.number().default(0),
+  spend_usd_max: z.number().default(0),
+  spend_usd_midpoint: z.number(),
+  ad_count: z.number(),
+  entity_id: z.string().nullable().optional(),
+  parent_entity_id: z.string().nullable().optional(),
+  match_source: z.string().nullable().optional(),
+  platform: z.string().default('all'),
+  official_url: z.string().nullable().optional(),
+});
+
+export type TopAdvertiser = z.infer<typeof TopAdvertiserSchema>;
+
+export const TopAttackedSchema = z.object({
+  entity_id: z.string(),
+  name: z.string(),
+  spend_ars_min: z.number().default(0),
+  spend_ars_max: z.number().default(0),
+  spend_ars_midpoint: z.number(),
+  spend_usd_min: z.number().default(0),
+  spend_usd_max: z.number().default(0),
+  spend_usd_midpoint: z.number(),
+  ad_count: z.number().default(0),
+});
+
+export type TopAttacked = z.infer<typeof TopAttackedSchema>;
+
+export const TimeWindowStatsSchema = z.object({
+  spend_ars_min: z.number(),
+  spend_ars_max: z.number(),
+  spend_ars_midpoint: z.number(),
+  spend_usd_min: z.number(),
+  spend_usd_max: z.number(),
+  spend_usd_midpoint: z.number(),
+  unverified_spend_ars_midpoint: z.number(),
+  unverified_spend_usd_midpoint: z.number(),
+  total_ads: z.number(), // Universo total de anuncios en plataformas
+  total_creatives: z.number(), // Creatividades auditadas en base de datos
+});
+
+export type TimeWindowStats = z.infer<typeof TimeWindowStatsSchema>;
+
+export const WindowDataSetSchema = z.object({
+  stats: TimeWindowStatsSchema,
+  top_advertisers: z.object({
+    political: z.array(TopAdvertiserSchema),
+    media: z.array(TopAdvertiserSchema),
+    state_org: z.array(TopAdvertiserSchema),
+    unverified: z.array(TopAdvertiserSchema),
+  }),
+  top_attacked: z.array(TopAttackedSchema),
+});
+
+export type WindowDataSet = z.infer<typeof WindowDataSetSchema>;
+
+export const OverviewSchema = z.object({
+  last_updated: z.string(),
+  windows: z.object({
+    '7d': TimeWindowStatsSchema,
+    '30d': TimeWindowStatsSchema,
+    '90d': TimeWindowStatsSchema,
+    'all': TimeWindowStatsSchema,
+  }),
+  by_window: z.object({
+    '7d': WindowDataSetSchema.optional(),
+    '30d': WindowDataSetSchema.optional(),
+    '90d': WindowDataSetSchema.optional(),
+    'all': WindowDataSetSchema.optional(),
+  }).optional(),
+  top_advertisers: z.object({
+    political: z.array(TopAdvertiserSchema),
+    media: z.array(TopAdvertiserSchema),
+    state_org: z.array(TopAdvertiserSchema),
+    unverified: z.array(TopAdvertiserSchema),
+  }),
+  top_attacked: z.array(TopAttackedSchema),
+});
+
+export type OverviewData = z.infer<typeof OverviewSchema>;
+
+export const AdSnapshotSchema = z.object({
+  id: z.string(),
+  platform: z.enum(['google', 'meta']),
+  snapshot_url: z.string(),
+  evidence_quote: z.string().nullable(),
+  spend_ars_min: z.number().default(0),
+  spend_ars_max: z.number().default(0),
+  spend_ars_midpoint: z.number(),
+  spend_usd_min: z.number().default(0),
+  spend_usd_max: z.number().default(0),
+  spend_usd_midpoint: z.number(),
+  stance: z.enum(['for', 'against', 'neutral']).nullable(),
+  format: z.string().nullable(),
+  category: z.string().nullable().optional(),
+  model_version: z.string().nullable().optional(),
+});
+
+export type AdSnapshot = z.infer<typeof AdSnapshotSchema>;
+
+export const EntityDetailSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.string(),
+  parent_entity_id: z.string().nullable().optional(),
+  parent_entity_name: z.string().nullable().optional(),
+  official_accounts: z.any(),
+  total_spend_ars_midpoint: z.number(),
+  total_spend_usd_midpoint: z.number(),
+  kpis: z.object({
+    own_official_spend: SpendRangeValuesSchema,
+    third_party_for: SpendRangeValuesSchema,
+    third_party_against: SpendRangeValuesSchema,
+  }).optional(),
+  by_window: z.object({
+    '7d': z.object({
+      kpis: z.object({
+        own_official_spend: SpendRangeValuesSchema,
+        third_party_for: SpendRangeValuesSchema,
+        third_party_against: SpendRangeValuesSchema,
+      }),
+      top_ads: z.array(AdSnapshotSchema),
+    }).optional(),
+    '30d': z.object({
+      kpis: z.object({
+        own_official_spend: SpendRangeValuesSchema,
+        third_party_for: SpendRangeValuesSchema,
+        third_party_against: SpendRangeValuesSchema,
+      }),
+      top_ads: z.array(AdSnapshotSchema),
+    }).optional(),
+    '90d': z.object({
+      kpis: z.object({
+        own_official_spend: SpendRangeValuesSchema,
+        third_party_for: SpendRangeValuesSchema,
+        third_party_against: SpendRangeValuesSchema,
+      }),
+      top_ads: z.array(AdSnapshotSchema),
+    }).optional(),
+    'all': z.object({
+      kpis: z.object({
+        own_official_spend: SpendRangeValuesSchema,
+        third_party_for: SpendRangeValuesSchema,
+        third_party_against: SpendRangeValuesSchema,
+      }),
+      top_ads: z.array(AdSnapshotSchema),
+    }).optional(),
+  }).optional(),
+  weekly_series: z.array(
+    z.object({
+      week_start: z.string(),
+      own_spend_ars: z.number(),
+      third_party_for_ars: z.number(),
+      third_party_against_ars: z.number(),
+      own_spend_usd: z.number().default(0),
+      third_party_for_usd: z.number().default(0),
+      third_party_against_usd: z.number().default(0),
+    })
+  ),
+  distribution: z.object({
+    platforms: z.object({
+      meta: z.number(),
+      google: z.number(),
+    }),
+    demographics: z.record(z.number()),
+    regions: z.record(z.number()),
+  }),
+  top_ads: z.array(AdSnapshotSchema),
+});
+
+export type EntityDetailData = z.infer<typeof EntityDetailSchema>;
+
+export const ProvinceDataSchema = z.object({
+  province_id: z.string(),
+  name: z.string().default(''),
+  spend_ars_min: z.number().default(0),
+  spend_ars_max: z.number().default(0),
+  spend_ars_midpoint: z.number(),
+  spend_usd_min: z.number().default(0),
+  spend_usd_max: z.number().default(0),
+  spend_usd_midpoint: z.number(),
+  top_advertisers: z.array(TopAdvertiserSchema).default([]),
+});
+
+export type ProvinceData = z.infer<typeof ProvinceDataSchema>;
+
+export const ProvincesSchema = z.object({
+  last_updated: z.string(),
+  provinces: z.array(ProvinceDataSchema),
+  by_window: z.object({
+    '7d': z.object({ provinces: z.array(ProvinceDataSchema) }).optional(),
+    '30d': z.object({ provinces: z.array(ProvinceDataSchema) }).optional(),
+    '90d': z.object({ provinces: z.array(ProvinceDataSchema) }).optional(),
+    'all': z.object({ provinces: z.array(ProvinceDataSchema) }).optional(),
+  }).optional(),
+});
+
+export type ProvincesData = z.infer<typeof ProvincesSchema>;
+
+export const ClusterMemberSchema = z.object({
+  advertiser_id: z.string(),
+  name: z.string(),
+  similarity_score: z.number(),
+  reason: z.string().nullable(),
+  spend_ars_midpoint: z.number().default(0),
+  spend_usd_midpoint: z.number().default(0),
+});
+
+export const ClusterSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  primary_stance: z.string().nullable(),
+  metrics: z.record(z.any()).nullable(),
+  members: z.array(ClusterMemberSchema),
+});
+
+export const ClustersSchema = z.object({
+  last_updated: z.string(),
+  layer_a: z.array(ClusterSchema),
+  layer_c: z.array(ClusterSchema),
+  unverified_top_20: z.array(TopAdvertiserSchema).default([]),
+  by_window: z.object({
+    '7d': z.object({ unverified_top_20: z.array(TopAdvertiserSchema) }).optional(),
+    '30d': z.object({ unverified_top_20: z.array(TopAdvertiserSchema) }).optional(),
+    '90d': z.object({ unverified_top_20: z.array(TopAdvertiserSchema) }).optional(),
+    'all': z.object({ unverified_top_20: z.array(TopAdvertiserSchema) }).optional(),
+  }).optional(),
+});
+
+export type ClustersData = z.infer<typeof ClustersSchema>;
+
+export const MetaStatsSchema = z.object({
+  last_updated: z.string(),
+  total_creatives: z.number(),
+  models_used: z.array(z.string()),
+});
+
+export type MetaStatsData = z.infer<typeof MetaStatsSchema>;
