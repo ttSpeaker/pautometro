@@ -1,0 +1,58 @@
+packages/ingest/src/scripts/ingest-meta.ts
+  s_c23a95dd7357f1::t_4aa76404cb16af 1-47
+packages/db/package.json
+  s_c23a95dd7357f1::t_f7c1951d120eb3 19
+scripts/check-meta-token.test.ts
+  s_c23a95dd7357f1::t_aa3bb19cc72a69 1-131
+.github/workflows/ci.yml
+  s_c23a95dd7357f1::t_e607aec0998d89 1-36
+package.json
+  s_c23a95dd7357f1::t_c6ffa545c9abfc 18
+  s_c23a95dd7357f1::t_d07465333051ac 14
+  s_c23a95dd7357f1::t_5b31c9ad7992d4 23
+vitest.config.ts
+  s_c23a95dd7357f1::t_935c8604b00d4f 7
+.github/workflows/weekly-triage.yml
+  s_c23a95dd7357f1::t_adc8e4ba9c23aa 1-82
+agents.md
+  h_56caba9aebbab5 29-37
+  s_5f135a4e9ed402::t_3ec5b198f01e76 28
+scripts/check-meta-token.ts
+  s_c23a95dd7357f1::t_38c6310c498f10 11-17
+  s_c23a95dd7357f1::t_c1417a81e6506a 1-10,18-219
+packages/ingest/package.json
+  s_c23a95dd7357f1::t_9440541dab8c94 17-18
+packages/db/src/scripts/snapshot.ts
+  s_c23a95dd7357f1::t_fc2328ebc54d59 1-254
+.github/workflows/daily-pipeline.yml
+  s_c23a95dd7357f1::t_ded878bec707a9 1-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c2fd38d170ac03ee6dea25139f0cc122b156ae1e",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_5f135a4e9ed402": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f080d6cc-4971-4a60-9391-e0a451db05c9",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    },
+    "s_c23a95dd7357f1": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f6155772-03ea-470c-86c2-3fc876af2b1b",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
