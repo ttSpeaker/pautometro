@@ -1,0 +1,116 @@
+name: Manual Historical Backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_google:
+        description: 'Descargar histórico completo de Google BigQuery'
+        type: boolean
+        default: true
+      google_limit:
+        description: 'Límite de anuncios de Google (65000 cubre todo AR)'
+        type: string
+        default: '65000'
+      run_meta:
+        description: 'Descargar lote ampliado de Meta Ad Library'
+        type: boolean
+        default: true
+      meta_limit:
+        description: 'Límite de anuncios de Meta'
+        type: string
+        default: '1000'
+      run_classify:
+        description: 'Clasificar avisos pendientes con OpenRouter'
+        type: boolean
+        default: true
+      classify_limit:
+        description: 'Tope de anuncios a clasificar (~USD 0.10 cada 250)'
+        type: string
+        default: '250'
+      trigger_deploy:
+        description: 'Disparar rebuild en Cloudflare Pages al finalizar'
+        type: boolean
+        default: true
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    name: Historical Backfill & Classification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync entities catalog to Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm db:sync-entities
+
+      - name: Backfill Google Political Ads (BigQuery)
+        if: ${{ inputs.run_google }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_INGEST_LIMIT: ${{ inputs.google_limit }}
+        run: pnpm ingest:google
+
+      - name: Ingest Meta Ad Library batch
+        if: ${{ inputs.run_meta }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_INGEST_LIMIT: ${{ inputs.meta_limit }}
+        run: pnpm ingest:meta
+
+      - name: Classify pending ads with LLM
+        if: ${{ inputs.run_classify }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://openrouter.ai/api/v1' }}
+          LLM_MODEL_FAST: ${{ vars.LLM_MODEL_FAST || 'google/gemini-2.5-flash-lite' }}
+          LLM_MODEL_STRONG: ${{ vars.LLM_MODEL_STRONG || 'google/gemini-2.5-flash' }}
+          CLASSIFY_BATCH_LIMIT: ${{ inputs.classify_limit }}
+        run: pnpm classify:ads
+
+      - name: Recompute advertiser clusters
+        if: ${{ inputs.run_meta || inputs.run_classify }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm classify:cluster
+
+      - name: Update daily snapshot
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm db:snapshot
+
+      - name: Trigger Cloudflare Pages Deploy
+        if: ${{ inputs.trigger_deploy }}
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$CF_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$CF_DEPLOY_HOOK_URL"
+          else
+            echo "CF_DEPLOY_HOOK_URL no configurado; omitiendo deploy."
+          fi
