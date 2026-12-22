@@ -4,19 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       run_google:
-        description: 'Descargar histórico completo de Google BigQuery'
+        description: 'Ingestar lote de Google BigQuery'
         type: boolean
         default: true
       google_limit:
-        description: 'Límite de anuncios de Google (65000 cubre todo AR)'
+        description: 'Límite de anuncios de Google (1000-1500 seguro sin timeout)'
         type: string
-        default: '65000'
+        default: '1000'
       run_meta:
-        description: 'Descargar lote ampliado de Meta Ad Library'
+        description: 'Ingestar lote de Meta Ad Library'
         type: boolean
         default: true
       meta_limit:
-        description: 'Límite de anuncios de Meta'
+        description: 'Límite de anuncios de Meta (1000 seguro sin timeout)'
         type: string
         default: '1000'
       run_classify:
@@ -24,9 +24,9 @@ on:
         type: boolean
         default: true
       classify_limit:
-        description: 'Tope de anuncios a clasificar (~USD 0.10 cada 250)'
+        description: 'Tope de anuncios a clasificar (60 evita rate-limit 429)'
         type: string
-        default: '250'
+        default: '60'
       trigger_deploy:
         description: 'Disparar rebuild en Cloudflare Pages al finalizar'
         type: boolean
@@ -84,28 +84,30 @@ jobs:
 
       - name: Classify pending ads with LLM
         if: ${{ inputs.run_classify }}
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://openrouter.ai/api/v1' }}
           LLM_MODEL_FAST: ${{ vars.LLM_MODEL_FAST || 'google/gemini-2.5-flash-lite' }}
-          LLM_MODEL_STRONG: ${{ vars.LLM_MODEL_STRONG || 'google/gemini-2.5-flash' }}
+          LLM_MODEL_STRONG: ${{ vars.LLM_MODEL_STRONG || 'openai/gpt-4o-mini' }}
           CLASSIFY_BATCH_LIMIT: ${{ inputs.classify_limit }}
         run: pnpm classify:ads
 
       - name: Recompute advertiser clusters
-        if: ${{ inputs.run_meta || inputs.run_classify }}
+        if: ${{ !cancelled() && (inputs.run_meta || inputs.run_classify) }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: pnpm classify:cluster
 
       - name: Update daily snapshot
+        if: ${{ !cancelled() }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: pnpm db:snapshot
 
       - name: Trigger Cloudflare Pages Deploy
-        if: ${{ inputs.trigger_deploy }}
+        if: ${{ !cancelled() && inputs.trigger_deploy }}
         env:
           CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
         run: |
