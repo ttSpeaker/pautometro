@@ -1,0 +1,19 @@
+packages/ingest/src/scripts/sample-google.test.ts
+  s_c23a95dd7357f1::t_bbcba374323633 1-2,15-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "147b5fbf5f48e106c03eee54cd6029c57601cd1b",
+  "prompts": {},
+  "sessions": {
+    "s_c23a95dd7357f1": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f6155772-03ea-470c-86c2-3fc876af2b1b",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
