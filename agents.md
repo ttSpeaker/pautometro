@@ -26,3 +26,12 @@ Principios irrenunciables: datos verificables, código abierto, cero sesgo edito
 - Al llamar a OpenRouter, enviar siempre `response_format` en modo `json_schema` estricto y `provider: { require_parameters: true }`. Validar toda salida con Zod antes de guardar.
 - Nunca commitear credenciales ni `.env`. Usar `.env.example` actualizado en cada etapa.
 - **Verificación obligatoria antes de cerrar cualquier etapa:** ejecutar `pnpm typecheck && pnpm test` y confirmar que ambos pasan sin errores.
+
+
+## Reglas Estrictas de UI y Copywriting (Anti-Slop)
+1. **Data-first desde el primer píxel:** Prohibido usar secciones "Hero" de marketing con eslóganes. El header debe medir hasta 64px y la portada debe mostrar inmediatamente los KPIs y el ranking principal sin necesidad de hacer scroll.
+2. **Estética de redacción de datos (no SaaS):** Prohibido usar gradientes, glassmorphism (`backdrop-blur`), sombras pronunciadas (`shadow-md` o superior), bordes gruesos de color ni esquinas muy redondeadas (`rounded-2xl`). Usar diseño plano (`#FAFAFA` / `#FFFFFF`), bordes `1px solid #E5E7EB`, radios sutiles (`rounded-md`) y tablas densas con `font-variant-numeric: tabular-nums`.
+3. **Cero emojis y cero decoración de IA:** Prohibido incluir emojis en títulos, KPIs, pestañas o tablas. Prohibido usar íconos de chispitas/estrellas o badges vacíos como "AI-Powered" o "Insights".
+4. **Gráficos honestos (ECharts):** Eje Y siempre iniciando en `0`, barras planas de color sólido sin gradientes, y tooltips que expliciten siempre `Rango oficial: min – max`.
+5. **Tono editorial neutro y verificable:** Redacción periodística sobria en español rioplatense neutro (sin voseo exagerado ni tono publicitario). Prohibido usar palabras como "pauta oscura", "trolls", "opereta" o "descubre". Toda clasificación automática debe mostrarse como dato auditable acompañado de su `evidence_quote` y el enlace directo al anuncio original.
+6. **Estados vacíos reales:** Si una sección aún no tiene registros (ej. clústeres o clasificaciones antes de correr el batch completo), mostrar un mensaje técnico claro explicando qué pipeline alimenta esa vista, nunca datos ficticios ni componentes rotos.

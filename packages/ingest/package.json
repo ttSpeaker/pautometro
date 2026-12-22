@@ -14,7 +14,8 @@
     "test": "vitest run",
     "sample:google": "tsx ./src/scripts/sample-google.ts",
     "ingest:google": "tsx ./src/scripts/ingest-google.ts",
-    "sample:meta": "tsx ./src/scripts/sample-meta.ts"
+    "sample:meta": "tsx ./src/scripts/sample-meta.ts",
+    "ingest:meta": "tsx ./src/scripts/ingest-meta.ts"
   },
   "dependencies": {
     "@gastos/db": "workspace:*",

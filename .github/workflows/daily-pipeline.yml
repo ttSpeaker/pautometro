@@ -1,0 +1,128 @@
+name: Daily Ingestion & Classification Pipeline
+
+on:
+  schedule:
+    # 07:00 UTC = 04:00 ART diario
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      skip_deploy:
+        description: 'Omitir deploy en Cloudflare Pages'
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+  GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  GCP_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
+  META_APP_ID: ${{ secrets.META_APP_ID }}
+  META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+  META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+  CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+  LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://openrouter.ai/api/v1' }}
+  LLM_MODEL_FAST: ${{ vars.LLM_MODEL_FAST || 'google/gemini-2.5-flash-lite' }}
+  LLM_MODEL_STRONG: ${{ vars.LLM_MODEL_STRONG || 'google/gemini-2.5-flash' }}
+
+jobs:
+  pipeline:
+    name: Run Ingestion, Classification & Snapshot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Meta Access Token Health
+        id: check_token
+        run: pnpm check:meta-token
+
+      - name: Alert on Meta Token Expiration / Renewal Required
+        if: steps.check_token.outputs.needs_renewal == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const daysRemaining = '${{ steps.check_token.outputs.days_remaining }}';
+            const isValid = '${{ steps.check_token.outputs.is_valid }}';
+            const title = '⚠️ Mantenimiento: Renovación requerida de META_ACCESS_TOKEN';
+
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: ['maintenance']
+            });
+
+            const body = `## ⚠️ Alerta de Mantenimiento: META_ACCESS_TOKEN\n\n` +
+              `El token de acceso de la Meta Ad Library API requiere renovación:\n` +
+              `- **Estado del token:** ${isValid === 'true' ? 'Válido (próximo a vencer)' : 'Expirado o Inválido'}\n` +
+              `- **Días restantes:** ${daysRemaining} días\n\n` +
+              `### Pasos para renovar el token:\n` +
+              `1. Ingresar con la cuenta de desarrollador verificada en [Facebook Graph API Explorer](https://developers.facebook.com/tools/explorer).\n` +
+              `2. Generar un User Access Token con permiso \`ads_read\` y canjearlo por un Long-Lived Token (60 días).\n` +
+              `3. Actualizar el Secret de GitHub \`META_ACCESS_TOKEN\` en Settings -> Secrets and variables -> Actions.\n` +
+              `4. Cerrar este Issue una vez actualizado.`;
+
+            const existing = issues.find(i => i.title.includes('META_ACCESS_TOKEN'));
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: body
+              });
+              console.log(`Issue de mantenimiento #${existing.number} actualizado.`);
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: ['maintenance']
+              });
+              console.log('Nuevo issue de mantenimiento creado.');
+            }
+
+      - name: Sync Entity Catalog
+        run: pnpm db:sync-entities
+
+      - name: Ingest Google Political Ads
+        run: pnpm ingest:google
+
+      - name: Ingest Meta Ad Library Ads
+        run: pnpm ingest:meta
+
+      - name: Classify Ads with OpenRouter
+        env:
+          CLASSIFY_BATCH_LIMIT: '150'
+        run: pnpm classify:ads
+
+      - name: Cluster Advertisers & Campaigns
+        run: pnpm classify:cluster
+
+      - name: Persist Daily Snapshot
+        run: pnpm db:snapshot
+
+      - name: Trigger Cloudflare Pages Deploy Hook
+        if: ${{ !inputs.skip_deploy && env.CF_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsS -X POST "$CF_DEPLOY_HOOK_URL"

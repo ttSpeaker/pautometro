@@ -1,0 +1,82 @@
+name: Weekly Triage & Entity Auto-Discovery Report
+
+on:
+  schedule:
+    # 12:00 UTC los lunes = 09:00 ART
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+jobs:
+  triage:
+    name: Generate & Publish Weekly Triage Report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync Entity Catalog
+        run: pnpm db:sync-entities
+
+      - name: Generate Triage Report
+        run: pnpm report:triage --out /tmp/triage-report.md
+
+      - name: Publish Triage Issue in GitHub
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = '/tmp/triage-report.md';
+            if (!fs.existsSync(reportPath)) {
+              console.log('No se encontró el reporte en /tmp/triage-report.md');
+              return;
+            }
+
+            const reportContent = fs.readFileSync(reportPath, 'utf8');
+            const title = '🗳️ Reporte Semanal de Triage y Auto-Descubrimiento de Pauta';
+
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: ['triage']
+            });
+
+            const existing = issues.find(i => i.title.includes('Triage'));
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: reportContent
+              });
+              console.log(`Issue de triage #${existing.number} actualizado.`);
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: reportContent,
+                labels: ['triage']
+              });
+              console.log('Nuevo issue de triage creado.');
+            }
