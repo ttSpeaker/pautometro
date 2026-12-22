@@ -1,355 +1,391 @@
-[
-  {
-    "id": "javier-milei",
-    "name": "Javier Milei",
-    "type": "person",
-    "affiliation": "La Libertad Avanza",
-    "current_role": "Presidente de la Nación",
-    "aliases": [
-      "Javier Gerardo Milei",
-      "Milei",
-      "Javier Milei 2023",
-      "Javier Milei Presidente",
-      "El León"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "right-libertarian"
+{
+  "schema_version": "1.2",
+  "country": "AR",
+  "entities": [
+    {
+      "id": "la-libertad-avanza",
+      "name": "La Libertad Avanza",
+      "type": "party",
+      "aliases": ["LLA", "La Libertad Avanza Orden Nacional", "La Libertad Avanza Buenos Aires", "Libertarios"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR09321012294353682433",
+          "AR09754699056608706561",
+          "AR16070886414601945089"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos"
+    },
+    {
+      "id": "fuerza-patria",
+      "name": "Fuerza Patria (ex Unión por la Patria)",
+      "type": "coalition",
+      "aliases": ["Fuerza Patria", "Unión por la Patria", "UxP", "Frente de Todos", "Peronismo", "Kirchnerismo"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR07274708712818737153"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR07274708712818737153?region=AR"
+    },
+    {
+      "id": "partido-justicialista",
+      "name": "Partido Justicialista",
+      "type": "party",
+      "aliases": ["PJ", "PJ Nacional", "PJ Bonaerense", "Justicialismo"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": {
+        "google": [
+          "AR06652961172511260673"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
+    },
+    {
+      "id": "pro",
+      "name": "PRO (Propuesta Republicana)",
+      "type": "party",
+      "aliases": ["PRO", "Propuesta Republicana", "PRO Argentina", "PRO CABA"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      },
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
+    },
+    {
+      "id": "ucr",
+      "name": "Unión Cívica Radical",
+      "type": "party",
+      "aliases": ["UCR", "Radicalismo", "Unión Cívica Radical Nacional"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      },
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
+    },
+    {
+      "id": "juntos-por-el-cambio",
+      "name": "Juntos por el Cambio",
+      "type": "coalition",
+      "aliases": ["JxC", "Juntos", "Juntos por el Cambio"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR17555048321200947201"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR17555048321200947201?region=AR"
+    },
+    {
+      "id": "provincias-unidas",
+      "name": "Provincias Unidas",
+      "type": "coalition",
+      "aliases": ["Provincias Unidas", "Provincias Unidas Córdoba", "Hacemos Unidos por Córdoba", "Ciudadanos Unidos"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR03526384874065756161",
+          "AR04893121807856435201",
+          "AR09254627149522927617",
+          "AR04730360173883817985",
+          "AR12347033925112037377",
+          "AR00724858469449990145",
+          "AR04585429612036620289"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR03526384874065756161?region=AR"
+    },
+    {
+      "id": "hacemos-por-nuestro-pais",
+      "name": "Hacemos por Nuestro País",
+      "type": "coalition",
+      "aliases": ["Hacemos por Nuestro País", "Hacemos por Nuestro País A.P."],
+      "parent_entity_id": "provincias-unidas",
+      "official_accounts": {
+        "google": [
+          "AR07519056480394280961"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR07519056480394280961?region=AR"
+    },
+    {
+      "id": "frente-de-izquierda",
+      "name": "Frente de Izquierda y de Trabajadores - Unidad",
+      "type": "coalition",
+      "aliases": ["FIT", "FIT-U", "FIT Unidad", "Frente de Izquierda"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      },
+      "evidence_url": "https://es.wikipedia.org/wiki/Frente_de_Izquierda_y_de_Trabajadores_-_Unidad"
+    },
+    {
+      "id": "pts",
+      "name": "Partido de Trabajadores por el Socialismo",
+      "type": "party",
+      "aliases": ["PTS", "Partido de los Trabajadores Socialistas", "Partido de Trabajadores por el Socialismo Orden Nacional"],
+      "parent_entity_id": "frente-de-izquierda",
+      "official_accounts": {
+        "google": [
+          "AR02887872581753372673"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR02887872581753372673?region=AR"
+    },
+    {
+      "id": "javier-milei",
+      "name": "Javier Milei",
+      "type": "person",
+      "aliases": ["Milei", "Presidente Milei", "Javier Milei"],
+      "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "karina-milei",
+      "name": "Karina Milei",
+      "type": "person",
+      "aliases": ["Karina Milei"],
+      "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "victoria-villarruel",
+      "name": "Victoria Villarruel",
+      "type": "person",
+      "aliases": ["Villarruel", "Victoria Villarruel"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "patricia-bullrich",
+      "name": "Patricia Bullrich",
+      "type": "person",
+      "aliases": ["Bullrich", "Patricia Bullrich"],
+      "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "manuel-adorni",
+      "name": "Manuel Adorni",
+      "type": "person",
+      "aliases": ["Adorni", "Manuel Adorni"],
+      "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "cristina-kirchner",
+      "name": "Cristina Fernández de Kirchner",
+      "type": "person",
+      "aliases": ["CFK", "Cristina Kirchner", "Cristina Fernández", "Cristina"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "axel-kicillof",
+      "name": "Axel Kicillof",
+      "type": "person",
+      "aliases": ["Kicillof", "Axel Kicillof"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "sergio-massa",
+      "name": "Sergio Massa",
+      "type": "person",
+      "aliases": ["Massa", "Sergio Massa"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "juan-grabois",
+      "name": "Juan Grabois",
+      "type": "person",
+      "aliases": ["Grabois", "Juan Grabois"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "mauricio-macri",
+      "name": "Mauricio Macri",
+      "type": "person",
+      "aliases": ["Macri", "Mauricio Macri"],
+      "parent_entity_id": "pro",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "jorge-macri",
+      "name": "Jorge Macri",
+      "type": "person",
+      "aliases": ["Jorge Macri"],
+      "parent_entity_id": "pro",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "martin-lousteau",
+      "name": "Martín Lousteau",
+      "type": "person",
+      "aliases": ["Lousteau", "Martín Lousteau"],
+      "parent_entity_id": "ucr",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "juan-schiaretti",
+      "name": "Juan Schiaretti",
+      "type": "person",
+      "aliases": ["Schiaretti", "Juan Schiaretti"],
+      "parent_entity_id": "provincias-unidas",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "martin-llaryora",
+      "name": "Martín Llaryora",
+      "type": "person",
+      "aliases": ["Llaryora", "Martín Llaryora"],
+      "parent_entity_id": "provincias-unidas",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "maximiliano-pullaro",
+      "name": "Maximiliano Pullaro",
+      "type": "person",
+      "aliases": ["Pullaro", "Maximiliano Pullaro"],
+      "parent_entity_id": "provincias-unidas",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "myriam-bregman",
+      "name": "Myriam Bregman",
+      "type": "person",
+      "aliases": ["Bregman", "Myriam Bregman"],
+      "parent_entity_id": "pts",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "nicolas-del-cano",
+      "name": "Nicolás del Caño",
+      "type": "person",
+      "aliases": ["Del Caño", "Nicolás del Caño"],
+      "parent_entity_id": "pts",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "gobierno-nacional",
+      "name": "Gobierno de la Nación Argentina",
+      "type": "state_org",
+      "aliases": ["Presidencia de la Nación", "Casa Rosada", "Gobierno Nacional", "Argentina.gob.ar"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] },
+      "evidence_url": "https://www.argentina.gob.ar/"
+    },
+    {
+      "id": "gobierno-pba",
+      "name": "Gobierno de la Provincia de Buenos Aires",
+      "type": "state_org",
+      "aliases": ["Provincia de Buenos Aires", "Gobierno PBA", "BA Provincia"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] },
+      "evidence_url": "https://www.gba.gob.ar/"
+    },
+    {
+      "id": "gobierno-caba",
+      "name": "Gobierno de la Ciudad de Buenos Aires",
+      "type": "state_org",
+      "aliases": ["GCBA", "Buenos Aires Ciudad", "Gobierno de la Ciudad"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] },
+      "evidence_url": "https://buenosaires.gob.ar/"
+    },
+    {
+      "id": "el-destape",
+      "name": "El Destape (Talar Producciones S.A.)",
+      "type": "media",
+      "aliases": ["Talar Producciones S.A.", "El Destape", "El Destape Web"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR13196351888146038785"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://www.eldestapeweb.com/politicas-de-privacidad"
+    },
+    {
+      "id": "agea-clarin",
+      "name": "AGEA / Grupo Clarín",
+      "type": "media",
+      "aliases": ["ARTE GRAFICO EDITORIAL ARGENTINO S.A.", "ARTE GRAFICO EDITORIAL ARGENTINO S A", "AGEA", "Clarín", "Diario Clarín"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR01381136172427771905"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR01381136172427771905?region=AR"
+    },
+    {
+      "id": "artear",
+      "name": "Artear (TN / El Trece)",
+      "type": "media",
+      "aliases": ["Arte Radiotelevisivo Argentino S.A.", "Artear", "TN", "Todo Noticias", "El Trece"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR17068028132532944897"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR17068028132532944897?region=AR"
+    },
+    {
+      "id": "la-nacion",
+      "name": "S.A. La Nación",
+      "type": "media",
+      "aliases": ["La Nación", "LN+", "S.A. La Nación"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "infobae",
+      "name": "Infobae (THX Medios S.A.)",
+      "type": "media",
+      "aliases": ["Infobae", "THX Medios"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "pagina-12",
+      "name": "Página/12",
+      "type": "media",
+      "aliases": ["Página 12", "Página/12", "Editorial La Página"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "persona-media-srl",
+      "name": "Persona Media SRL",
+      "type": "agency",
+      "aliases": ["Persona Media SRL", "Persona Media"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [
+          "AR12473007154149720065"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR12473007154149720065?region=AR"
     }
-  },
-  {
-    "id": "la-libertad-avanza",
-    "name": "La Libertad Avanza",
-    "type": "coalition",
-    "affiliation": "La Libertad Avanza",
-    "current_role": "Oficialismo Nacional",
-    "aliases": [
-      "LLA",
-      "LA LIBERTAD AVANZA ORDEN NACIONAL",
-      "LA LIBERTAD AVANZA (DISTRITO BS.AS) A. P. - ALIANZA",
-      "LA LIBERTAD AVANZA AP PARTIDO POLITICO",
-      "Alianza La Libertad Avanza"
-    ],
-    "cuit_candidates": ["30-71825129-8"],
-    "metadata": {
-      "spectrum": "right-libertarian"
-    }
-  },
-  {
-    "id": "victoria-villarruel",
-    "name": "Victoria Villarruel",
-    "type": "person",
-    "affiliation": "La Libertad Avanza",
-    "current_role": "Vicepresidenta de la Nación",
-    "aliases": [
-      "Victoria Eugenia Villarruel",
-      "Victoria Villarruel Vicepresidente"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "conservative"
-    }
-  },
-  {
-    "id": "sergio-massa",
-    "name": "Sergio Massa",
-    "type": "person",
-    "affiliation": "Unión por la Patria",
-    "current_role": "Líder Frente Renovador",
-    "aliases": [
-      "Sergio Tomás Massa",
-      "Massa",
-      "Sergio Massa Presidente",
-      "Frente Renovador"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "peronism-center-left"
-    }
-  },
-  {
-    "id": "union-por-la-patria",
-    "name": "Unión por la Patria",
-    "type": "coalition",
-    "affiliation": "Unión por la Patria",
-    "current_role": "Oposición Nacional",
-    "aliases": [
-      "UxP",
-      "Frente de Todos",
-      "FDT",
-      "ALIANZA UNION POR LA PATRIA",
-      "PARTIDO JUSTICIALISTA DISTRITO TUCUMAN",
-      "PARTIDO JUSTICIALISTA DISTRITO SANTA CRUZ",
-      "PARTIDO JUSTICIALISTA ORDEN NACIONAL"
-    ],
-    "cuit_candidates": ["30-71649234-4"],
-    "metadata": {
-      "spectrum": "center-left"
-    }
-  },
-  {
-    "id": "cristina-fernandez-de-kirchner",
-    "name": "Cristina Fernández de Kirchner",
-    "type": "person",
-    "affiliation": "Unión por la Patria",
-    "current_role": "Ex Presidenta y Presidenta del Partido Justicialista",
-    "aliases": [
-      "Cristina Kirchner",
-      "CFK",
-      "Cristina Fernández"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "kirchnerism-center-left"
-    }
-  },
-  {
-    "id": "axel-kicillof",
-    "name": "Axel Kicillof",
-    "type": "person",
-    "affiliation": "Unión por la Patria",
-    "current_role": "Gobernador de la Provincia de Buenos Aires",
-    "aliases": [
-      "Kicillof",
-      "Axel Kicillof Gobernador"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "center-left"
-    }
-  },
-  {
-    "id": "juan-grabois",
-    "name": "Juan Grabois",
-    "type": "person",
-    "affiliation": "Frente Patria Grande / Unión por la Patria",
-    "current_role": "Dirigente Social y Político",
-    "aliases": [
-      "Grabois",
-      "Juan Grabois Presidente",
-      "Frente Patria Grande",
-      "Argentina Humana"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "left-popular-movement"
-    }
-  },
-  {
-    "id": "patricia-bullrich",
-    "name": "Patricia Bullrich",
-    "type": "person",
-    "affiliation": "La Libertad Avanza / PRO",
-    "current_role": "Ministra de Seguridad de la Nación",
-    "aliases": [
-      "Bullrich",
-      "Patricia Bullrich Presidente",
-      "La Fuerza del Cambio"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "security-conservative"
-    }
-  },
-  {
-    "id": "juntos-por-el-cambio",
-    "name": "Juntos por el Cambio",
-    "type": "coalition",
-    "affiliation": "Juntos por el Cambio",
-    "current_role": "Coalición Centro-Derecha",
-    "aliases": [
-      "JxC",
-      "Juntos por el Cambio",
-      "Cambiemos",
-      "ALIANZA JUNTOS POR EL CAMBIO"
-    ],
-    "cuit_candidates": ["30-71649233-6"],
-    "metadata": {
-      "spectrum": "center-right"
-    }
-  },
-  {
-    "id": "propuesta-republicana",
-    "name": "PRO - Propuesta Republicana",
-    "type": "party",
-    "affiliation": "PRO",
-    "current_role": "Partido Político Nacional",
-    "aliases": [
-      "PRO",
-      "Propuesta Republicana",
-      "PRO Distrito Capital",
-      "PRO Orden Nacional"
-    ],
-    "cuit_candidates": ["30-70956972-2"],
-    "metadata": {
-      "spectrum": "center-right"
-    }
-  },
-  {
-    "id": "mauricio-macri",
-    "name": "Mauricio Macri",
-    "type": "person",
-    "affiliation": "PRO",
-    "current_role": "Presidente del PRO / Ex Presidente de la Nación",
-    "aliases": [
-      "Macri",
-      "Mauricio Macri Presidente"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "center-right"
-    }
-  },
-  {
-    "id": "horacio-rodriguez-larreta",
-    "name": "Horacio Rodríguez Larreta",
-    "type": "person",
-    "affiliation": "Movimiento al Desarrollo / ex-PRO",
-    "current_role": "Ex Jefe de Gobierno CABA",
-    "aliases": [
-      "Larreta",
-      "Horacio Larreta",
-      "El Cambio de Nuestras Vidas"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "center"
-    }
-  },
-  {
-    "id": "union-civica-radical",
-    "name": "Unión Cívica Radical",
-    "type": "party",
-    "affiliation": "UCR",
-    "current_role": "Partido Político Nacional",
-    "aliases": [
-      "UCR",
-      "Comité Nacional de la UCR",
-      "Unión Cívica Radical Comité Nacional",
-      "Fundación Lebensohn"
-    ],
-    "cuit_candidates": ["30-58045995-1"],
-    "metadata": {
-      "spectrum": "center-radicalism"
-    }
-  },
-  {
-    "id": "martin-lousteau",
-    "name": "Martín Lousteau",
-    "type": "person",
-    "affiliation": "Unión Cívica Radical",
-    "current_role": "Senador Nacional / Presidente de la UCR",
-    "aliases": [
-      "Lousteau",
-      "Evolución Radical",
-      "Martín Lousteau CABA"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "social-democracy"
-    }
-  },
-  {
-    "id": "juan-schiaretti",
-    "name": "Juan Schiaretti",
-    "type": "person",
-    "affiliation": "Hacemos por Nuestro País",
-    "current_role": "Ex Gobernador de Córdoba",
-    "aliases": [
-      "Schiaretti",
-      "Hacemos por Córdoba",
-      "Provincias Unidas - Distrito Córdoba A.P. Alianza"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "federal-peronism"
-    }
-  },
-  {
-    "id": "myriam-bregman",
-    "name": "Myriam Bregman",
-    "type": "person",
-    "affiliation": "Frente de Izquierda y de Trabajadores - Unidad",
-    "current_role": "Diputada Nacional / Dirigente PTS",
-    "aliases": [
-      "Bregman",
-      "La Rusa Bregman",
-      "PARTIDO DE TRABAJADORES POR EL SOCIALISMO ORDEN NACIONAL"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "left-socialism"
-    }
-  },
-  {
-    "id": "frente-de-izquierda",
-    "name": "Frente de Izquierda y de Trabajadores - Unidad",
-    "type": "coalition",
-    "affiliation": "FIT-U",
-    "current_role": "Coalición de Izquierda",
-    "aliases": [
-      "FIT-U",
-      "FIT Unidad",
-      "Partido de Trabajadores por el Socialismo",
-      "Partido Obrero",
-      "Izquierda Socialista",
-      "MST"
-    ],
-    "cuit_candidates": [],
-    "metadata": {
-      "spectrum": "left"
-    }
-  },
-  {
-    "id": "gobierno-nacional",
-    "name": "Presidencia de la Nación Argentina",
-    "type": "government",
-    "affiliation": "República Argentina",
-    "current_role": "Poder Ejecutivo Nacional",
-    "aliases": [
-      "Gobierno de la República Argentina",
-      "Casa Rosada",
-      "Presidencia de la Nación",
-      "Jefatura de Gabinete de Ministros",
-      "Vocería Presidencial"
-    ],
-    "cuit_candidates": ["30-67252814-1"],
-    "metadata": {
-      "scope": "national"
-    }
-  },
-  {
-    "id": "gobierno-caba",
-    "name": "Gobierno de la Ciudad Autónoma de Buenos Aires",
-    "type": "government",
-    "affiliation": "GCBA",
-    "current_role": "Poder Ejecutivo CABA",
-    "aliases": [
-      "GCBA",
-      "Gobierno de la Ciudad de Buenos Aires",
-      "Ciudad de Buenos Aires",
-      "Buenos Aires Ciudad"
-    ],
-    "cuit_candidates": ["34-99903208-9"],
-    "metadata": {
-      "scope": "district"
-    }
-  },
-  {
-    "id": "gobierno-pba",
-    "name": "Gobierno de la Provincia de Buenos Aires",
-    "type": "government",
-    "affiliation": "PBA",
-    "current_role": "Poder Ejecutivo PBA",
-    "aliases": [
-      "PBA",
-      "Gobierno de la Provincia de Buenos Aires",
-      "Provincia de Buenos Aires",
-      "Buenos Aires Provincia"
-    ],
-    "cuit_candidates": ["30-99902598-1"],
-    "metadata": {
-      "scope": "provincial"
-    }
-  }
-]
+  ]
+}

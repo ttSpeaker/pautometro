@@ -14,9 +14,12 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:check": "tsx ./src/scripts/test-connection.ts"
+    "db:check": "tsx ./src/scripts/test-connection.ts",
+    "db:sync-entities": "tsx ./src/scripts/sync-entities.ts",
+    "report:triage": "tsx ./src/scripts/report-triage.ts"
   },
   "dependencies": {
+    "@gastos/shared": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.39.3",

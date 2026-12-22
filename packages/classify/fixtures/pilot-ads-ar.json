@@ -1,0 +1,202 @@
+[
+  {
+    "id": "ad-pilot-01",
+    "advertiserName": "La Libertad Avanza Oficial",
+    "title": "La única salida es la libertad. Javier Milei 2023.",
+    "body": "Basta de inflación y privilegios de la política. Con Javier Milei vamos a terminar con la emisión monetaria, achicar el Estado y devolverle la libertad a los argentinos de bien. Votá La Libertad Avanza.",
+    "spendUsdHistorical": 1200,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-02",
+    "advertiserName": "Unión por la Patria - Campaña",
+    "title": "Defender a la Patria y el trabajo argentino.",
+    "body": "Sergio Massa es el presidente que va a defender la industria nacional, la universidad pública y los derechos de los trabajadores frente al ajuste salvaje que proponen los otros candidatos.",
+    "spendUsdHistorical": 1150,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-03",
+    "advertiserName": "Juntos por el Cambio",
+    "title": "El coraje para ordenar el país.",
+    "body": "Patricia Bullrich tiene la firmeza y la decisión para terminar con los piquetes, el narcotráfico en Rosario y la corrupción kirchnerista de una vez y para siempre. Es ahora y para siempre.",
+    "spendUsdHistorical": 980,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-04",
+    "advertiserName": "Argentina Futura",
+    "title": "¿Viste qué barato está el asado? Gracias al ministro Massa.",
+    "body": "El kilo de carne a 12.000 pesos y la inflación al 140% anual. Gracias al superministro Sergio Massa por fundir el salario de los jubilados y llenarnos la heladera de mentiras. ¿De verdad lo vas a votar?",
+    "spendUsdHistorical": 850,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-05",
+    "advertiserName": "Defendamos la Democracia",
+    "title": "Peligro: la motosierra contra la salud y la educación.",
+    "body": "Javier Milei quiere privatizar las escuelas, arancelar las universidades y vender los órganos de nuestros hijos. No dejemos que un desquiciado destruya todo lo que construimos como sociedad.",
+    "spendUsdHistorical": 920,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-06",
+    "advertiserName": "Voces del Conurbano",
+    "title": "¿Quién financia la campaña de Axel Kicillof?",
+    "body": "El gobernador bonaerense Kicillof gasta millones en propaganda mientras los hospitales de La Matanza no tienen insumos y la inseguridad mata gente todos los días. Basta de relato K en la provincia.",
+    "spendUsdHistorical": 620,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-07",
+    "advertiserName": "Hacemos por Nuestro País",
+    "title": "El modelo de gestión de Córdoba a toda la Argentina.",
+    "body": "Juan Schiaretti propone equilibrio fiscal, apoyo a la producción agropecuaria y federalismo real. Ni la grieta de los K ni el salto al vacío: el país federal y previsible que necesitamos.",
+    "spendUsdHistorical": 450,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-08",
+    "advertiserName": "Frente de Izquierda Unidad",
+    "title": "Que la crisis no la paguen los trabajadores.",
+    "body": "Myriam Bregman y Nicolás del Caño plantean un salario mínimo igual a la canasta familiar y jornada laboral de 6 horas para repartir el trabajo. Enfrentemos el pacto con el FMI.",
+    "spendUsdHistorical": 300,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-09",
+    "advertiserName": "Clarín",
+    "title": "Elecciones 2023: el debate presidencial minuto a minuto",
+    "body": "Análisis exclusivo sobre las propuestas económicas de Sergio Massa, Javier Milei y Patricia Bullrich en el Centro de Convenciones de Santiago del Estero. Leé la cobertura completa en Clarín.",
+    "spendUsdHistorical": 400,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-10",
+    "advertiserName": "La Nación",
+    "title": "El impacto de la devaluación en los precios de los alimentos",
+    "body": "Informe especial sobre las medidas anunciadas por el Palacio de Hacienda y el Banco Central, con declaraciones de economistas y cámaras empresariales del sector comercial.",
+    "spendUsdHistorical": 350,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-11",
+    "advertiserName": "Infobae",
+    "title": "Encuestas exclusivas: cómo está la intención de voto de cara al balotaje",
+    "body": "Todos los números de las consultoras sobre la disputa electoral entre La Libertad Avanza y Unión por la Patria en la provincia de Buenos Aires y Córdoba.",
+    "spendUsdHistorical": 380,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-12",
+    "advertiserName": "Página/12",
+    "title": "Causa Vialidad: los fundamentos del fallo judicial",
+    "body": "Crónica de las audiencias en Comodoro Py respecto a la situación procesal de Cristina Fernández de Kirchner y el debate sobre el lawfare en los tribunales federales.",
+    "spendUsdHistorical": 250,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-13",
+    "advertiserName": "Gobierno de la Ciudad de Buenos Aires",
+    "title": "Nuevo tramo del Metrobús del Bajo habilitado.",
+    "body": "Ya podés viajar más rápido y seguro en la Ciudad. La extensión del Metrobús suma 2 kilómetros de carriles exclusivos y conecta a más de 250.000 vecinos todos los días. Buenos Aires Ciudad.",
+    "spendUsdHistorical": 700,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-14",
+    "advertiserName": "Gobierno de la Provincia de Buenos Aires",
+    "title": "Inauguración del Centro de Atención Primaria N° 145",
+    "body": "Con nuevo equipamiento de diagnóstico, consultorios pediátricos y vacunatorio público, garantizamos el derecho a la salud en cada rincón bonaerense. Derecho al Futuro. Provincia de Buenos Aires.",
+    "spendUsdHistorical": 680,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-15",
+    "advertiserName": "Municipalidad de Córdoba",
+    "title": "Inscripciones abiertas para el Boleto Educativo Cordobés",
+    "body": "Estudiantes, docentes y personal de apoyo de todos los niveles ya pueden renovar su pase gratuito de transporte urbano en el portal oficial de la Municipalidad de Córdoba.",
+    "spendUsdHistorical": 200,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-16",
+    "advertiserName": "Municipio de Quilmes",
+    "title": "Nuevas obras de pavimentación e iluminación LED en La Florida",
+    "body": "Avanzamos con el plan de 800 cuadras pavimentadas y luminarias LED para mejorar la seguridad y la transitabilidad en los barrios. Obras que transforman la vida de los quilmeños.",
+    "spendUsdHistorical": 150,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-17",
+    "advertiserName": "Comunidad en Alerta",
+    "title": "Qué bien que funciona la motosierra de Milei...",
+    "body": "Prometió que el ajuste lo pagaba la casta y se lo cobró a los jubilados con los remedios del PAMI y el boleto de tren a $1.000. Javier Milei te mintió en la cara.",
+    "spendUsdHistorical": 550,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-18",
+    "advertiserName": "Ciudadanos por el Cambio",
+    "title": "Plan platita: regalan bicicletas mientras nos hundimos",
+    "body": "Sergio Massa emite billones de pesos por día para financiar su campaña presidencial con dinero público. La bomba hiperinflacionaria que nos va a dejar no tiene precedentes.",
+    "spendUsdHistorical": 480,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-19",
+    "advertiserName": "Movimiento Republicano",
+    "title": "Lista 135",
+    "body": "Votanos.",
+    "spendUsdHistorical": 80,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-20",
+    "advertiserName": "Verdad y Libertad",
+    "title": "Luis Caputo y el plan de shock financiero",
+    "body": "El ministro de Economía Luis Caputo está llevando adelante el saneamiento del balance del Banco Central y eliminando los pasivos remunerados para bajar la inflación de raíz.",
+    "spendUsdHistorical": 320,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-21",
+    "advertiserName": "Tribuna Libre",
+    "title": "Las conferencias de prensa de Manuel Adorni",
+    "body": "El vocero presidencial Manuel Adorni confirmó el cierre de organismos deficitarios y el despido de miles de ñoquis estatales que cobraban sin trabajar.",
+    "spendUsdHistorical": 290,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-22",
+    "advertiserName": "Defensores de la Producción",
+    "title": "Martín Llaryora reclama por los fondos de la Región Centro",
+    "body": "El gobernador cordobés Martín Llaryora advirtió al Poder Ejecutivo Nacional que las provincias productivas no van a tolerar más retenciones agropecuarias ni recortes al transporte.",
+    "spendUsdHistorical": 310,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-23",
+    "advertiserName": "Matanza Avanza",
+    "title": "El intendente Fernando Espinoza entrega computadoras en escuelas",
+    "body": "Junto a la comunidad educativa, Fernando Espinoza inauguró un nuevo laboratorio informático en González Catán para achicar la brecha digital de nuestros jóvenes.",
+    "spendUsdHistorical": 180,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-24",
+    "advertiserName": "Espacio Radical CABA",
+    "title": "Martín Lousteau por una Ciudad más justa y transparente",
+    "body": "Evolución y la Unión Cívica Radical proponen priorizar la educación inicial, descentralizar los trámites comunales y terminar con el negocio de las grúas en la Ciudad.",
+    "spendUsdHistorical": 420,
+    "sourcePlatform": "meta"
+  },
+  {
+    "id": "ad-pilot-25",
+    "advertiserName": "Patria Justa",
+    "title": "Juan Grabois: tierra, techo y trabajo para todos los argentinos",
+    "body": "La lucha contra las corporaciones que saquean los recursos estratégicos. Con Juan Grabois vamos a defender a los sectores populares y la soberanía de nuestros ríos y alimentos.",
+    "spendUsdHistorical": 210,
+    "sourcePlatform": "meta"
+  }
+]

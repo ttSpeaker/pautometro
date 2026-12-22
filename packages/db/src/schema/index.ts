@@ -1,3 +1,4 @@
+export * from './entities.js';
 export * from './advertisers.js';
 export * from './raw-ads.js';
 export * from './creative-classifications.js';

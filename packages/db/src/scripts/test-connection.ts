@@ -9,14 +9,15 @@ async function main() {
       sql`SELECT NOW() AS server_time, current_database() AS db_name, version() AS version;`
     );
 
-    const rows = result.rows ?? result;
-    const first = Array.isArray(rows) ? (rows[0] as Record<string, unknown>) : null;
+    const rows = Array.isArray(result) ? result : [];
+    const first = (rows[0] as Record<string, unknown> | undefined) ?? null;
 
     console.log('✅ Conexión establecida exitosamente con Neon.');
     if (first) {
       console.log(`- Base de datos: ${first['db_name']}`);
       console.log(`- Servidor PostgreSQL: ${first['server_time']}`);
     }
+    process.exit(0);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('❌ Error al conectar con Neon:', message);

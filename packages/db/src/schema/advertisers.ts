@@ -1,4 +1,5 @@
-import { pgTable, text, integer, numeric, timestamp, jsonb, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, numeric, timestamp, jsonb, boolean, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { entities } from './entities.js';
 
 export const advertisers = pgTable(
   'advertisers',
@@ -7,6 +8,12 @@ export const advertisers = pgTable(
     platform: text('platform').notNull(), // 'google' | 'meta'
     platformId: text('platform_id').notNull(),
     name: text('name').notNull(),
+    byline: text('byline'),
+    bylineNormalized: text('byline_normalized'),
+    entityId: text('entity_id').references(() => entities.id, { onDelete: 'set null' }),
+    isOfficial: boolean('is_official').default(false).notNull(),
+    matchSource: text('match_source').$type<'verified' | 'rule' | null>(),
+    inferredType: text('inferred_type').$type<'state_org' | 'party' | 'media' | 'agency' | null>(),
     publicIdsList: jsonb('public_ids_list').$type<string[]>(),
     regions: jsonb('regions').$type<string[]>(),
     elections: jsonb('elections').$type<string[]>(),
@@ -20,8 +27,11 @@ export const advertisers = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
-    index('advertisers_platform_platform_id_idx').on(table.platform, table.platformId),
+    uniqueIndex('advertisers_platform_platform_id_unique_idx').on(table.platform, table.platformId),
     index('advertisers_name_idx').on(table.name),
+    index('advertisers_entity_id_idx').on(table.entityId),
+    index('advertisers_match_source_idx').on(table.matchSource),
+    index('advertisers_inferred_type_idx').on(table.inferredType),
   ]
 );
 

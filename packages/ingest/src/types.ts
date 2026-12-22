@@ -3,6 +3,7 @@ export interface NormalizedAdvertiser {
   platform: 'google' | 'meta';
   platformId: string;
   name: string;
+  byline?: string | undefined;
   publicIdsList?: string[] | undefined;
   regions?: string[] | undefined;
   elections?: string[] | undefined;
@@ -20,6 +21,9 @@ export interface NormalizedAd {
   platform: 'google' | 'meta';
   platformAdId: string;
   advertiserId: string;
+  bodyText?: string | undefined;
+  titleText?: string | undefined;
+  creativeHash?: string | undefined;
   adUrl?: string | undefined;
   adType?: string | undefined;
   impressionsBucket?: string | undefined;

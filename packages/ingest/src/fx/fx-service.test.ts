@@ -66,4 +66,38 @@ describe('FxService Historical Conversions', () => {
     expect(rates?.usdMep).toBe(1150.5);
     expect(rates?.date).toBe('2026-10-20');
   });
+
+  it('fetches historical rates from ArgentinaDatos via provider', async () => {
+    const mockFetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('bolsa')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([
+              { casa: 'bolsa', compra: 880, venta: 890, fecha: '2023-10-20' },
+              { casa: 'bolsa', compra: 1000, venta: 1010, fecha: '2023-12-15' },
+            ]),
+            { status: 200 }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify([
+            { casa: 'oficial', compra: 350, venta: 365, fecha: '2023-10-20' },
+            { casa: 'oficial', compra: 800, venta: 820, fecha: '2023-12-15' },
+          ]),
+          { status: 200 }
+        )
+      );
+    });
+
+    const { ArgentinaDatosProvider } = await import('./argentina-datos.js');
+    const provider = new ArgentinaDatosProvider('https://api.test', mockFetch);
+    const rates = await provider.fetchHistoricalRates('2020-01-01');
+
+    expect(rates.length).toBe(2);
+    expect(rates[0]?.usdOficial).toBe(365);
+    expect(rates[0]?.usdMep).toBe(890);
+    expect(rates[0]?.date).toBe('2023-10-20');
+  });
 });

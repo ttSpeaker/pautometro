@@ -12,11 +12,27 @@ export interface ParseOptions {
   fxRateType?: FxRateType | undefined;
 }
 
+function toRawString(val: unknown): string | undefined {
+  if (val === null || val === undefined) return undefined;
+  if (typeof val === 'object' && 'value' in val) {
+    return String((val as { value: unknown }).value);
+  }
+  if (val instanceof Date) return val.toISOString();
+  return String(val);
+}
+
+function toRawNumber(val: unknown): number | undefined {
+  if (val === null || val === undefined) return undefined;
+  if (typeof val === 'number') return val;
+  const parsed = parseFloat(String(val));
+  return isNaN(parsed) ? undefined : parsed;
+}
+
 export function isArgentinaAdvertiser(row: GoogleAdvertiserStatsRow, regionFilter = 'AR'): boolean {
-  if (row.Regions && row.Regions.split(',').map((r) => r.trim()).includes(regionFilter)) {
+  if (row.Regions && String(row.Regions).split(',').map((r) => r.trim()).includes(regionFilter)) {
     return true;
   }
-  const spendArs = parseFloat(row.Spend_ARS ?? '0');
+  const spendArs = toRawNumber(row.Spend_ARS) ?? 0;
   return spendArs > 0;
 }
 
@@ -24,27 +40,31 @@ export function normalizeGoogleAdvertiser(
   row: GoogleAdvertiserStatsRow,
   historicalUsdSpend?: number | undefined
 ): NormalizedAdvertiser {
-  const publicIds = row.Public_IDs_List
-    ? row.Public_IDs_List.split(',').map((s) => s.trim()).filter(Boolean)
+  const rawPublicIds = toRawString(row.Public_IDs_List);
+  const rawRegions = toRawString(row.Regions);
+  const rawElections = toRawString(row.Elections);
+
+  const publicIds = rawPublicIds
+    ? rawPublicIds.split(',').map((s) => s.trim()).filter(Boolean)
     : undefined;
-  const regions = row.Regions
-    ? row.Regions.split(',').map((s) => s.trim()).filter(Boolean)
+  const regions = rawRegions
+    ? rawRegions.split(',').map((s) => s.trim()).filter(Boolean)
     : undefined;
-  const elections = row.Elections
-    ? row.Elections.split(',').map((s) => s.trim()).filter(Boolean)
+  const elections = rawElections
+    ? rawElections.split(',').map((s) => s.trim()).filter(Boolean)
     : undefined;
 
   return {
     id: `google:${row.Advertiser_ID}`,
     platform: 'google',
-    platformId: row.Advertiser_ID,
-    name: row.Advertiser_Name || 'Desconocido',
+    platformId: String(row.Advertiser_ID),
+    name: String(row.Advertiser_Name || 'Desconocido'),
     publicIdsList: publicIds,
     regions: regions,
     elections: elections,
-    totalCreatives: parseInt(row.Total_Creatives ?? '0', 10) || 0,
-    spendArs: parseFloat(row.Spend_ARS ?? '0') || 0,
-    spendUsd: parseFloat(row.Spend_USD ?? '0') || 0,
+    totalCreatives: Math.round(toRawNumber(row.Total_Creatives) ?? 0),
+    spendArs: toRawNumber(row.Spend_ARS) ?? 0,
+    spendUsd: toRawNumber(row.Spend_USD) ?? 0,
     spendUsdHistorical: historicalUsdSpend,
   };
 }
@@ -54,12 +74,12 @@ export function normalizeGoogleAd(
   fxService?: FxService | undefined,
   fxRateType: FxRateType = 'oficial'
 ): NormalizedAd {
-  const minArs = row.Spend_Range_Min_ARS ? parseFloat(row.Spend_Range_Min_ARS) : undefined;
-  const maxArs = row.Spend_Range_Max_ARS ? parseFloat(row.Spend_Range_Max_ARS) : undefined;
-  const minUsd = row.Spend_Range_Min_USD ? parseFloat(row.Spend_Range_Min_USD) : undefined;
-  const maxUsd = row.Spend_Range_Max_USD ? parseFloat(row.Spend_Range_Max_USD) : undefined;
+  const minArs = toRawNumber(row.Spend_Range_Min_ARS);
+  const maxArs = toRawNumber(row.Spend_Range_Max_ARS);
+  const minUsd = toRawNumber(row.Spend_Range_Min_USD);
+  const maxUsd = toRawNumber(row.Spend_Range_Max_USD);
 
-  const servedDate = row.First_Served_Timestamp || row.Date_Range_Start;
+  const servedDate = toRawString(row.First_Served_Timestamp) || toRawString(row.Date_Range_Start);
   let minUsdHistorical: number | undefined;
   let maxUsdHistorical: number | undefined;
   let fxRateApplied: number | undefined;
@@ -82,14 +102,21 @@ export function normalizeGoogleAd(
     }
   }
 
+  const firstServedStr = toRawString(row.First_Served_Timestamp);
+  const lastServedStr = toRawString(row.Last_Served_Timestamp);
+  const ageTargetingStr = toRawString(row.Age_Targeting);
+  const genderTargetingStr = toRawString(row.Gender_Targeting);
+  const geoIncStr = toRawString(row.Geo_Targeting_Included);
+  const geoExcStr = toRawString(row.Geo_Targeting_Excluded);
+
   return {
     id: `google:${row.Ad_ID}`,
     platform: 'google',
-    platformAdId: row.Ad_ID,
+    platformAdId: String(row.Ad_ID),
     advertiserId: `google:${row.Advertiser_ID}`,
-    adUrl: row.Ad_URL,
-    adType: row.Ad_Type,
-    impressionsBucket: row.Impressions,
+    adUrl: toRawString(row.Ad_URL),
+    adType: toRawString(row.Ad_Type),
+    impressionsBucket: toRawString(row.Impressions),
     spendRangeMinArs: minArs,
     spendRangeMaxArs: maxArs,
     spendRangeMinUsd: minUsd,
@@ -98,14 +125,14 @@ export function normalizeGoogleAd(
     spendRangeMaxUsdHistorical: maxUsdHistorical,
     fxRateApplied,
     fxRateDate,
-    firstServed: row.First_Served_Timestamp ? new Date(row.First_Served_Timestamp) : undefined,
-    lastServed: row.Last_Served_Timestamp ? new Date(row.Last_Served_Timestamp) : undefined,
-    numOfDays: row.Num_of_Days ? parseInt(row.Num_of_Days, 10) : undefined,
-    ageTargeting: row.Age_Targeting ? row.Age_Targeting.split(',').map((s) => s.trim()) : undefined,
-    genderTargeting: row.Gender_Targeting ? row.Gender_Targeting.split(',').map((s) => s.trim()) : undefined,
-    geoTargetingIncluded: row.Geo_Targeting_Included ? row.Geo_Targeting_Included.split(',').map((s) => s.trim()) : undefined,
-    geoTargetingExcluded: row.Geo_Targeting_Excluded ? row.Geo_Targeting_Excluded.split(',').map((s) => s.trim()) : undefined,
-    isFundedByGrants: row.Is_Funded_By_Google_Ad_Grants?.toLowerCase() === 'true',
+    firstServed: firstServedStr ? new Date(firstServedStr) : undefined,
+    lastServed: lastServedStr ? new Date(lastServedStr) : undefined,
+    numOfDays: toRawNumber(row.Num_of_Days),
+    ageTargeting: ageTargetingStr ? ageTargetingStr.split(',').map((s) => s.trim()) : undefined,
+    genderTargeting: genderTargetingStr ? genderTargetingStr.split(',').map((s) => s.trim()) : undefined,
+    geoTargetingIncluded: geoIncStr ? geoIncStr.split(',').map((s) => s.trim()) : undefined,
+    geoTargetingExcluded: geoExcStr ? geoExcStr.split(',').map((s) => s.trim()) : undefined,
+    isFundedByGrants: toRawString(row.Is_Funded_By_Google_Ad_Grants)?.toLowerCase() === 'true',
     rawPayload: row as unknown as Record<string, unknown>,
   };
 }
@@ -192,4 +219,48 @@ export async function parseGoogleWeeklySpendFile(
 ): Promise<NormalizedWeeklySpend[]> {
   const stream = fs.createReadStream(filePath);
   return parseGoogleWeeklySpendStream(stream, options);
+}
+
+export async function parseGoogleCreativesStream(
+  inputStream: NodeJS.ReadableStream,
+  options: ParseOptions = {}
+): Promise<NormalizedAd[]> {
+  const region = options.regionFilter ?? 'AR';
+  const limit = options.limit ?? Infinity;
+  const fxService = options.fxService ?? new FxService();
+  const fxRateType = options.fxRateType ?? 'oficial';
+  const results: NormalizedAd[] = [];
+
+  const parser = inputStream.pipe(
+    parse({
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+      relax_column_count: true,
+    })
+  );
+
+  for await (const record of parser) {
+    const row = record as GoogleCreativeStatsRow;
+    const isAr =
+      (row.Regions && row.Regions.split(',').map((r) => r.trim()).includes(region)) ||
+      parseFloat(row.Spend_Range_Min_ARS ?? '0') > 0;
+
+    if (isAr) {
+      results.push(normalizeGoogleAd(row, fxService, fxRateType));
+      if (results.length >= limit) {
+        break;
+      }
+    }
+  }
+
+  return results;
+}
+
+export async function parseGoogleCreativesFile(
+  filePath: string,
+  options: ParseOptions = {}
+): Promise<NormalizedAd[]> {
+  const stream = fs.createReadStream(filePath);
+  return parseGoogleCreativesStream(stream, options);
 }

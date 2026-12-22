@@ -7,22 +7,26 @@ import type {
 } from './types.js';
 import { FxService } from '../fx/fx-service.js';
 import type { FxRateType } from '../fx/types.js';
+import { computeCreativeHash } from '@gastos/shared';
 
 export const DEFAULT_META_FIELDS = [
   'id',
-  'ad_creation_time',
-  'ad_delivery_start_time',
-  'ad_delivery_stop_time',
-  'ad_creative_bodies',
   'page_id',
   'page_name',
   'bylines',
   'currency',
   'spend',
   'impressions',
-  'demographic_distribution',
-  'region_distribution',
+  'ad_creation_time',
+  'ad_delivery_start_time',
+  'ad_delivery_stop_time',
+  'ad_creative_bodies',
+  'ad_creative_link_titles',
+  'ad_creative_link_descriptions',
+  'ad_snapshot_url',
   'publisher_platforms',
+  'demographic_distribution',
+  'delivery_by_region',
 ];
 
 export class MetaAdsClient {
@@ -147,7 +151,7 @@ export class MetaAdsClient {
   normalizeAd(
     item: MetaAdItem,
     fxService?: FxService | undefined,
-    fxRateType: FxRateType = 'oficial'
+    fxRateType: FxRateType = 'mep'
   ): NormalizedAd {
     const isArs = item.currency === 'ARS';
     const isUsd = item.currency === 'USD';
@@ -161,7 +165,7 @@ export class MetaAdsClient {
       ? `${minImpressions}-${maxImpressions}`
       : minImpressions ?? undefined;
 
-    const geoIncluded = item.region_distribution?.map((r) => r.region);
+    const geoIncluded = (item.delivery_by_region || item.region_distribution)?.map((r) => r.region);
 
     let minUsdHistorical: number | undefined;
     let maxUsdHistorical: number | undefined;
@@ -189,12 +193,20 @@ export class MetaAdsClient {
       maxUsdHistorical = maxSpend;
     }
 
+    const bodyText = item.ad_creative_bodies?.[0];
+    const titleText = item.ad_creative_link_titles?.[0];
+    const creativeHash = computeCreativeHash(bodyText ?? '', titleText ?? '');
+    const adUrl = item.ad_snapshot_url || `https://www.facebook.com/ads/library/?id=${item.id}`;
+
     return {
       id: `meta:${item.id}`,
       platform: 'meta',
       platformAdId: item.id,
       advertiserId: `meta:${item.page_id}`,
-      adUrl: `https://www.facebook.com/ads/library/?id=${item.id}`,
+      bodyText,
+      titleText,
+      creativeHash,
+      adUrl,
       impressionsBucket,
       spendRangeMinArs: isArs ? minSpend : undefined,
       spendRangeMaxArs: isArs ? maxSpend : undefined,
@@ -221,6 +233,7 @@ export class MetaAdsClient {
       platform: 'meta',
       platformId: item.page_id,
       name: item.page_name,
+      byline: item.bylines,
       regions: ['AR'],
       totalCreatives: 1,
       spendArs: isArs ? minSpend : 0,

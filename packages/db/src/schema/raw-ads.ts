@@ -1,4 +1,4 @@
-import { pgTable, text, integer, numeric, timestamp, jsonb, boolean, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, numeric, timestamp, jsonb, boolean, index, uniqueIndex } from 'drizzle-orm/pg-core';
 import { advertisers } from './advertisers.js';
 
 export const rawAds = pgTable(
@@ -10,6 +10,9 @@ export const rawAds = pgTable(
     advertiserId: text('advertiser_id')
       .references(() => advertisers.id, { onDelete: 'cascade' })
       .notNull(),
+    bodyText: text('body_text'),
+    titleText: text('title_text'),
+    creativeHash: text('creative_hash'),
     adUrl: text('ad_url'),
     adType: text('ad_type'), // 'TEXT' | 'IMAGE' | 'VIDEO'
     impressionsBucket: text('impressions_bucket'),
@@ -33,8 +36,9 @@ export const rawAds = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
-    index('raw_ads_platform_platform_ad_id_idx').on(table.platform, table.platformAdId),
+    uniqueIndex('raw_ads_platform_platform_ad_id_unique_idx').on(table.platform, table.platformAdId),
     index('raw_ads_advertiser_id_idx').on(table.advertiserId),
+    index('raw_ads_creative_hash_idx').on(table.creativeHash),
     index('raw_ads_first_served_idx').on(table.firstServed),
   ]
 );

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  entities,
   advertisers,
   rawAds,
   creativeClassifications,
@@ -10,11 +11,24 @@ import {
 } from './index.js';
 
 describe('Database Schema Definitions', () => {
+  it('defines entities table with expected columns', () => {
+    expect(entities.id).toBeDefined();
+    expect(entities.name).toBeDefined();
+    expect(entities.type).toBeDefined();
+    expect(entities.aliases).toBeDefined();
+  });
+
   it('defines advertisers table with expected columns', () => {
     expect(advertisers.id).toBeDefined();
     expect(advertisers.platform).toBeDefined();
     expect(advertisers.platformId).toBeDefined();
     expect(advertisers.name).toBeDefined();
+    expect(advertisers.byline).toBeDefined();
+    expect(advertisers.bylineNormalized).toBeDefined();
+    expect(advertisers.entityId).toBeDefined();
+    expect(advertisers.isOfficial).toBeDefined();
+    expect(advertisers.matchSource).toBeDefined();
+    expect(advertisers.inferredType).toBeDefined();
   });
 
   it('defines raw_ads table with spend, foreign key and historical FX columns', () => {
@@ -33,6 +47,7 @@ describe('Database Schema Definitions', () => {
     expect(creativeClassifications.topic).toBeDefined();
     expect(creativeClassifications.tone).toBeDefined();
     expect(creativeClassifications.confidence).toBeDefined();
+    expect(creativeClassifications.unlistedTargetsJson).toBeDefined();
   });
 
   it('defines clusters and cluster_members relations', () => {

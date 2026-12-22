@@ -5,11 +5,19 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",
+    "typecheck": "pnpm -r exec tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:push": "pnpm --filter @gastos/db run db:push",
     "db:check": "pnpm --filter @gastos/db run db:check",
-    "ingest:google:sample": "pnpm --filter @gastos/ingest run sample:google"
+    "db:sync-entities": "pnpm --filter @gastos/db run db:sync-entities",
+    "ingest:google:sample": "pnpm --filter @gastos/ingest run sample:google",
+    "ingest:google": "pnpm --filter @gastos/ingest run ingest:google",
+    "ingest:meta:sample": "pnpm --filter @gastos/ingest run sample:meta",
+    "classify:pilot": "pnpm --filter @gastos/classify run classify:pilot",
+    "classify:ads": "pnpm --filter @gastos/classify run classify:ads",
+    "classify:cluster": "pnpm --filter @gastos/classify run classify:cluster",
+    "report:triage": "pnpm --filter @gastos/db run report:triage"
   },
   "devDependencies": {
     "@types/node": "^22.13.5",

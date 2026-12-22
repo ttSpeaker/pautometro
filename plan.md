@@ -31,20 +31,23 @@ Ejecutar una etapa a la vez. Al finalizar cada etapa, verificar todos los ítems
 
 **Tablas Drizzle en `/packages/db`:**
 1. `entities`: `id` (slug PK), `name`, `type` (`person | party | coalition | state_org | media`), `aliases_json`, `official_accounts_json`, `parent_entity_id`, `updated_at`.
-2. `advertisers`: `id` (PK), `platform` (`meta | google`), `external_id`, `name`, `byline`, `byline_normalized`, `entity_id` (FK nullable), `is_official` (boolean), `first_seen_at`, `last_seen_at`. Índice único en `(platform, external_id)`.
+2. `advertisers`: `id` (PK), `platform` (`meta | google`), `external_id`, `name`, `byline`, `byline_normalized`, `entity_id` (FK nullable), `is_official` (boolean), `match_source` (`'verified' | 'rule' | null`, nullable), `inferred_type` (`'state_org' | 'party' | 'media' | 'agency' | null`, nullable), `first_seen_at`, `last_seen_at`. Índice único en `(platform, external_id)`. Regla estricta: `is_official = true` SOLO puede asignarse cuando `match_source = 'verified'` (match exacto de `official_accounts` en `/data/entities.json`). Los matches por regla nunca sobrescriben un `verified` ni marcan `is_official = true`.
 3. `raw_ads`: `id` (PK), `platform`, `external_ad_id`, `advertiser_id` (FK), `creative_hash`, `body_text`, `title_text`, `ad_format`, `snapshot_url`, `currency`, `spend_lower`, `spend_upper`, `spend_usd_lower`, `spend_usd_upper`, `impressions_lower`, `impressions_upper`, `start_date`, `end_date`, `regions_json`, `demographics_json`, `platforms_json`, `raw_payload`, `ingested_at`. Índice único en `(platform, external_ad_id)`.
-4. `creative_classifications`: `creative_hash` (PK), `category` (`campaign | attack | news_coverage | institutional | other`), `targets_json`, `topics_json`, `evidence_quote`, `confidence`, `model_version`, `classified_at`.
+4. `creative_classifications`: `creative_hash` (PK), `category` (`campaign | attack | news_coverage | institutional | other`), `targets_json`, `unlisted_targets_json` (JSONB, default `'[]'`), `topics_json`, `evidence_quote`, `confidence`, `model_version`, `classified_at`.
 5. `clusters`: `id` (PK), `cluster_type` (`hard_metadata | behavioral`), `label`, `primary_target_entity_id`, `primary_stance`, `metrics_json`, `computed_at`.
 6. `cluster_members`: `cluster_id` (FK), `advertiser_id` (FK), `link_reason`, `similarity_score`.
 7. `fx_rates`: `rate_date` (PK), `currency`, `usd_oficial`, `usd_mep`, `source`.
 8. `daily_snapshots`: `snapshot_date` (PK), `payload_json`, `created_at`.
 
 **Tareas adicionales:**
-- En `/packages/shared`: implementar normalizador de texto + `sha256` (`computeCreativeHash`), calculadora de rangos (suma conservadora de `lower`, `upper` y `mid`) y normalizador de `byline`.
+- En `/packages/shared`: implementar normalizador de texto + `sha256` (`computeCreativeHash`), calculadora de rangos (suma conservadora de `lower`, `upper` y `mid`), normalizador de `byline` y motor de reglas deterministas `inferAdvertiserRule(name, byline, entities)`:
+  * Organismos públicos: detección de patrones de Estado (`MUNICIPALIDAD DE ...`, `GOBIERNO DE LA PROVINCIA DE ...`, `GOBIERNO DE LA CIUDAD ...`, `MINISTERIO DE ...`, `HONORABLE CONCEJO ...`, `LEGISLATURA ...`, `SENADO DE ...`, `CAMARA DE DIPUTADOS ...`) -> `inferred_type = 'state_org'`, `match_source = 'rule'`.
+  * Variantes distritales de partidos (`type = 'party'`) seguidos de `DISTRITO`, `ORDEN NACIONAL` o nombre de provincia argentina -> `entity_id` al partido, `match_source = 'rule'`, `inferred_type = 'party'` (`is_official = false`).
+- Script de bandeja de triage `pnpm report:triage`: genera reporte en Markdown con Top 10 anunciantes sin verificar por gasto USD estimado y Top 10 `unlisted_targets` detectados por el clasificador.
 - Crear `/data/entities.json` con ~20 entidades semilla representativas de Argentina (principales espacios nacionales, figuras clave, organismos estatales y medios) + script `pnpm db:sync-entities` validado con Zod.
 - Crear `/data/keywords.json` con el diccionario inicial de términos electorales y distritos argentinos (cada término <= 100 caracteres para respetar el límite de Meta).
 
-**Definition of Done:** Migraciones generadas en Drizzle, tests unitarios de `packages/shared` (hashing, rangos, validación de `entities.json`) en verde.
+**Definition of Done:** Migraciones aplicadas en Neon, tests unitarios de `packages/shared` (hashing, rangos, validación de `entities.json`, reglas deterministas y prioridad `verified > rule`) en verde, y `pnpm report:triage` ejecutable.
 
 ---
 
@@ -74,9 +77,13 @@ Ejecutar una etapa a la vez. Al finalizar cada etapa, verificar todos los ítems
 1. **Clasificador Batch (`classify:ads`):**
    - Selecciona únicamente `creative_hash` presentes en `raw_ads` que aún no existan en `creative_classifications` (y que tengan texto suficiente para analizar).
    - Construye el prompt inyectando el catálogo cerrado de IDs/alias de `/data/entities.json`.
+   - Instrucciones del prompt del sistema:
+     * `targets` debe usar EXCLUSIVAMENTE IDs válidos del catálogo cerrado `/data/entities.json`.
+     * Si el anuncio menciona explícitamente a una figura política, partido, coalición u organismo argentino real que NO figura en `/data/entities.json`, registrarlo en `unlisted_targets` con su nombre propio normalizado (ej. `"Juan Pérez"`, nunca apodos ambiguos ni instituciones genéricas).
    - Esquema Zod + JSON Schema estricto:
      - `category`: `'campaign' | 'attack' | 'news_coverage' | 'institutional' | 'other'`
-     - `targets`: array de `{ entity_id: string, stance: 'for' | 'against' | 'neutral', confidence: number }`
+     - `targets`: array de `{ entity_id: string, stance: 'for' | 'against' | 'neutral', confidence: number }` (IDs exclusivos del catálogo cerrado).
+     - `unlisted_targets`: array de hasta 5 objetos `{ name: string, stance: 'for' | 'against' | 'neutral' }` para entidades políticas argentinas no catalogadas.
      - `topics`: array de hasta 3 temas (ej. `economia`, `seguridad`, `salud`, `impuestos`, `obra_publica`, `institucional`)
      - `evidence_quote`: fragmento textual exacto extraído del aviso (máx. 180 caracteres)
    - Enrutamiento de 2 niveles vía OpenRouter: primera pasada con `LLM_MODEL_FAST`; si `confidence < 0.75` y el anuncio está en el top 20% de gasto, re-evaluar con `LLM_MODEL_STRONG`.
@@ -88,7 +95,7 @@ Ejecutar una etapa a la vez. Al finalizar cada etapa, verificar todos los ítems
    - **Capa C (Comportamental — Similitud Coseno):** Para anunciantes no oficiales (`is_official = false`) con al menos 3 anuncios clasificados, construye un vector normalizado de gasto por `(entity_id + stance)` y provincia. Agrupa cuentas con similitud coseno >= 0.80.
    - Genera etiquetas estrictamente métricas (ej. `"Clúster no oficial #03 · 5 cuentas · 92% del gasto en contra de [Entidad]"`).
 
-**Definition of Done:** Tests unitarios sobre Union-Find, similitud coseno, parsing Zod y mocks de OpenRouter en verde; script de calibración operativo.
+**Definition of Done:** Tests unitarios sobre Union-Find, similitud coseno, parsing Zod (incluyendo `unlisted_targets`) y mocks de OpenRouter en verde; script de calibración operativo.
 
 ---
 
@@ -116,6 +123,7 @@ Ejecutar una etapa a la vez. Al finalizar cada etapa, verificar todos los ítems
 - Estética sobria de periodismo de datos (fondo limpio, tipografía clara, números tabulares `tabular-nums`, sin colores partidarios en la marca propia).
 - Selector global de moneda (**ARS nominal / USD aprox.**) y ventana temporal (**7d / 30d / 90d / Todo**).
 - Cada monto muestra el rango oficial en tooltip o subtítulo.
+- En cada cuenta sin mapear (`unmapped`) o inferida por regla (`match_source = 'rule'`), incluir un botón/enlace `"¿Sabés quién está detrás? Aportá evidencia en GitHub"` que abra un Issue prellenado con `platform`, `external_id` y `name` para sumar la cuenta a `/data/entities.json`.
 
 **5 Vistas del MVP:**
 1. **`/` (Portada — Termómetro Electoral):**
@@ -148,5 +156,8 @@ Ejecutar una etapa a la vez. Al finalizar cada etapa, verificar todos los ítems
 2. Implementar chequeo de salud del token de Meta (`scripts/check-meta-token.ts`) usando `/debug_token`:
    - Si faltan menos de 10 días para vencer (expira cada 60 días), crea automáticamente un Issue en GitHub etiquetado `ops-alert` avisando que hay que renovarlo.
 3. Si el pipeline diario falla, abre o comenta un Issue de alerta con el paso fallido.
+4. **Bandeja semanal de triage (`.github/workflows/weekly-triage.yml`):**
+   - Ejecución programada los lunes a las 12:00 UTC (y manual vía `workflow_dispatch`).
+   - Ejecuta `pnpm report:triage` y abre automáticamente un Issue semanal etiquetado `triage` únicamente si hay anunciantes sin verificar o `unlisted_targets` por encima de un umbral mínimo (USD 500 o 5 avisos).
 
 **Definition of Done:** Ejecución manual exitosa del workflow en GitHub Actions de punta a punta y sitio desplegado en Cloudflare Pages.

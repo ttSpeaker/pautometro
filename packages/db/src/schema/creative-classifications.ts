@@ -14,6 +14,10 @@ export const creativeClassifications = pgTable(
     stance: text('stance'), // Postura respecto al tema o candidato
     classificationSource: text('classification_source').notNull(), // 'manual' | 'llm' | 'rule'
     confidence: numeric('confidence', { precision: 5, scale: 4 }),
+    unlistedTargetsJson: jsonb('unlisted_targets_json')
+      .$type<Array<{ name: string; stance: 'for' | 'against' | 'neutral' }>>()
+      .default([])
+      .notNull(),
     metadata: jsonb('metadata').$type<Record<string, unknown>>(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },

@@ -1,0 +1,33 @@
+{
+  "name": "@gastos/classify",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./llm": "./src/llm/index.ts",
+    "./clustering": "./src/clustering/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "test": "vitest run",
+    "classify:pilot": "tsx ./src/scripts/pilot.ts",
+    "classify:ads": "tsx ./src/scripts/classify-ads.ts",
+    "classify:cluster": "tsx ./src/scripts/cluster.ts"
+  },
+  "dependencies": {
+    "@gastos/db": "workspace:*",
+    "@gastos/shared": "workspace:*",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.39.3",
+    "openai": "^4.85.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}

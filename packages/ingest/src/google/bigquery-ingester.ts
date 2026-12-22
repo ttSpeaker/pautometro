@@ -1,3 +1,7 @@
+import path from 'node:path';
+import fs from 'node:fs';
+import dotenv from 'dotenv';
+import { BigQuery } from '@google-cloud/bigquery';
 import type { NormalizedAdvertiser, NormalizedAd } from '../types.js';
 import type { GoogleAdvertiserStatsRow, GoogleCreativeStatsRow } from './types.js';
 import { normalizeGoogleAdvertiser, normalizeGoogleAd } from './csv-ingester.js';
@@ -5,7 +9,58 @@ import { FxService } from '../fx/fx-service.js';
 import type { FxRateType } from '../fx/types.js';
 
 export interface BigQueryClientInterface {
-  query(sql: string, params?: Record<string, unknown>): Promise<[unknown[]]>;
+  query(queryOptions: string | { query: string; location?: string; params?: Record<string, unknown> }): Promise<[unknown[]]>;
+}
+
+function ensureEnvLoaded(): void {
+  if (process.env['GCP_PROJECT_ID'] && process.env['GCP_SERVICE_ACCOUNT_JSON']) {
+    return;
+  }
+  const envCandidates = [
+    path.resolve(process.cwd(), '.env'),
+    path.resolve(process.cwd(), '../../.env'),
+    path.resolve(process.cwd(), '../.env'),
+  ];
+  for (const cand of envCandidates) {
+    if (fs.existsSync(cand)) {
+      dotenv.config({ path: cand, override: true });
+      break;
+    }
+  }
+}
+
+export function createBigQueryClient(): BigQueryClientInterface | undefined {
+  ensureEnvLoaded();
+  const raw = process.env['GCP_SERVICE_ACCOUNT_JSON']?.trim();
+  let credentials: Record<string, unknown> | undefined;
+  if (raw) {
+    const clean =
+      (raw.startsWith("'") && raw.endsWith("'")) ||
+      (raw.startsWith('"') && raw.endsWith('"'))
+        ? raw.slice(1, -1)
+        : raw;
+    try {
+      credentials = JSON.parse(clean) as Record<string, unknown>;
+    } catch {
+      // ignore
+    }
+  }
+
+  const projectId =
+    process.env['GCP_PROJECT_ID'] || (credentials?.['project_id'] as string | undefined);
+  if (!projectId && !credentials) {
+    return undefined;
+  }
+
+  const options: Record<string, unknown> = {};
+  if (projectId) {
+    options['projectId'] = projectId;
+  }
+  if (credentials) {
+    options['credentials'] = credentials;
+  }
+
+  return new BigQuery(options) as unknown as BigQueryClientInterface;
 }
 
 export class GoogleBigQueryIngester {
@@ -18,7 +73,7 @@ export class GoogleBigQueryIngester {
     dataset?: string | undefined,
     fxService?: FxService | undefined
   ) {
-    this.client = client;
+    this.client = client ?? createBigQueryClient();
     if (dataset) this.dataset = dataset;
     this.fxService = fxService ?? new FxService();
   }
@@ -40,10 +95,28 @@ export class GoogleBigQueryIngester {
     `.trim();
   }
 
-  buildCreativesQuery(advertiserId?: string | undefined, limit = 100): string {
+  buildWeeklySpendQuery(): string {
+    return `
+      SELECT
+        advertiser_id AS Advertiser_ID,
+        advertiser_name AS Advertiser_Name,
+        week_start_date AS Week_Start_Date,
+        spend_ars AS Spend_ARS
+      FROM \`${this.dataset}.advertiser_weekly_spend\`
+      WHERE spend_ars > 0
+      ORDER BY week_start_date ASC
+    `.trim();
+  }
+
+  buildCreativesQuery(advertiserIds?: string[] | string | undefined, limit = 100): string {
     let whereClause = "WHERE (regions LIKE '%AR%' OR spend_range_min_ars > 0)";
-    if (advertiserId) {
-      whereClause += ` AND advertiser_id = '${advertiserId}'`;
+    if (advertiserIds) {
+      if (Array.isArray(advertiserIds) && advertiserIds.length > 0) {
+        const list = advertiserIds.map((id) => `'${id}'`).join(', ');
+        whereClause += ` AND advertiser_id IN (${list})`;
+      } else if (typeof advertiserIds === 'string' && advertiserIds) {
+        whereClause += ` AND advertiser_id = '${advertiserIds}'`;
+      }
     }
     return `
       SELECT
@@ -80,20 +153,54 @@ export class GoogleBigQueryIngester {
       throw new Error('BigQuery client not provided');
     }
     const sql = this.buildAdvertiserQuery(region);
-    const [rows] = await this.client.query(sql);
+    const [rows] = await this.client.query({ query: sql, location: 'US' });
     return (rows as GoogleAdvertiserStatsRow[]).map((row) => normalizeGoogleAdvertiser(row));
   }
 
+  async fetchWeeklySpends(): Promise<
+    Array<{
+      advertiserId: string;
+      advertiserName: string;
+      weekStartDate: string;
+      spendArs: number;
+    }>
+  > {
+    if (!this.client) {
+      throw new Error('BigQuery client not provided');
+    }
+    const sql = this.buildWeeklySpendQuery();
+    const [rows] = await this.client.query({ query: sql, location: 'US' });
+    return (
+      rows as Array<{
+        Advertiser_ID: string;
+        Advertiser_Name: string;
+        Week_Start_Date: unknown;
+        Spend_ARS: unknown;
+      }>
+    ).map((row) => {
+      const dateVal =
+        typeof row.Week_Start_Date === 'object' && row.Week_Start_Date !== null && 'value' in row.Week_Start_Date
+          ? String((row.Week_Start_Date as { value: unknown }).value)
+          : String(row.Week_Start_Date ?? '');
+      return {
+        advertiserId: `google:${row.Advertiser_ID}`,
+        advertiserName: String(row.Advertiser_Name || 'Desconocido'),
+        weekStartDate: dateVal,
+        spendArs: parseFloat(String(row.Spend_ARS ?? '0')) || 0,
+      };
+    });
+  }
+
   async fetchCreatives(
-    advertiserId?: string | undefined,
+    advertiserIds?: string[] | string | undefined,
     limit = 100,
     fxRateType: FxRateType = 'oficial'
   ): Promise<NormalizedAd[]> {
     if (!this.client) {
       throw new Error('BigQuery client not provided');
     }
-    const sql = this.buildCreativesQuery(advertiserId, limit);
-    const [rows] = await this.client.query(sql);
+    const sql = this.buildCreativesQuery(advertiserIds, limit);
+    const [rows] = await this.client.query({ query: sql, location: 'US' });
     return (rows as GoogleCreativeStatsRow[]).map((row) =>
       normalizeGoogleAd(row, this.fxService, fxRateType)
     );

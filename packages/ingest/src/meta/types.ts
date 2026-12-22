@@ -7,6 +7,7 @@ export interface MetaAdItem {
   ad_creative_link_captions?: string[] | undefined;
   ad_creative_link_descriptions?: string[] | undefined;
   ad_creative_link_titles?: string[] | undefined;
+  ad_snapshot_url?: string | undefined;
   page_id: string;
   page_name: string;
   bylines?: string | undefined;
@@ -25,6 +26,10 @@ export interface MetaAdItem {
     gender: string;
   }> | undefined;
   region_distribution?: Array<{
+    percentage: string;
+    region: string;
+  }> | undefined;
+  delivery_by_region?: Array<{
     percentage: string;
     region: string;
   }> | undefined;
