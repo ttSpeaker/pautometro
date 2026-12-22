@@ -18,6 +18,7 @@ for (const cand of envCandidates) {
 import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
 import { clusters, clusterMembers } from '@gastos/db/schema';
+import { isPlatformBoilerplateText } from '@gastos/shared';
 import {
   buildHardClusters,
   buildBehavioralClusters,
@@ -47,7 +48,8 @@ export async function runClustering(): Promise<{
 
   const adsWithCreatives = (await db.execute(
     sql.raw(`
-      SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date
+      SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date,
+             body_text, title_text
       FROM raw_ads
       WHERE creative_hash IS NOT NULL
     `)
@@ -55,10 +57,20 @@ export async function runClustering(): Promise<{
     advertiser_id: string;
     creative_hash: string;
     pub_date: string | Date;
+    body_text: string | null;
+    title_text: string | null;
   }>;
 
   const creativesByAdv = new Map<string, Array<{ creativeHash: string; publishedDate: string | Date }>>();
   for (const row of adsWithCreatives) {
+    const combined = `${row.title_text ?? ''} ${row.body_text ?? ''}`.trim();
+    if (
+      isPlatformBoilerplateText(combined) ||
+      isPlatformBoilerplateText(row.body_text) ||
+      isPlatformBoilerplateText(row.title_text)
+    ) {
+      continue;
+    }
     const list = creativesByAdv.get(row.advertiser_id) ?? [];
     list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
     creativesByAdv.set(row.advertiser_id, list);

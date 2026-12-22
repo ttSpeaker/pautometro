@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import OpenAI from 'openai';
+import { isPlatformBoilerplateText } from '@gastos/shared';
 import {
   adClassificationSchema,
   type AdClassification,
   type AdToClassify,
   type ClassifiedAdResult,
 } from '../types.js';
+import { normalizeClassificationTargets } from './catalog-normalizer.js';
 
 export interface EntitySummary {
   id: string;
@@ -30,13 +32,12 @@ export function loadCatalogEntities(customPath?: string): EntitySummary[] {
 
   try {
     const raw = fs.readFileSync(foundPath, 'utf-8');
-    const parsed = JSON.parse(raw) as Array<{
-      id: string;
-      name: string;
-      type: string;
-      aliases?: string[];
-    }>;
-    return parsed.map((e) => ({
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed)
+      ? (parsed as Array<{ id: string; name: string; type: string; aliases?: string[] }>)
+      : ((parsed.entities ?? []) as Array<{ id: string; name: string; type: string; aliases?: string[] }>);
+
+    return list.map((e) => ({
       id: e.id,
       name: e.name,
       type: e.type,
@@ -195,12 +196,10 @@ export class AdClassifier {
       process.env['LLM_MODEL_FAST'] ||
       'google/gemini-2.5-flash-lite';
 
-    const envStrong = process.env['LLM_MODEL_STRONG'];
     this.strongModel =
       options.strongModel ||
-      (envStrong && envStrong !== 'google/gemini-2.5-flash'
-        ? envStrong
-        : 'google/gemini-2.5-pro-preview');
+      process.env['LLM_MODEL_STRONG'] ||
+      'google/gemini-2.5-flash';
 
     this.entitiesCatalog = options.entitiesCatalog ?? loadCatalogEntities();
     this.confidenceThreshold = options.confidenceThreshold ?? 0.75;
@@ -212,8 +211,13 @@ export class AdClassifier {
   async classifySingle(ad: AdToClassify): Promise<ClassifiedAdResult> {
     const combinedText = `${ad.title ?? ''} ${ad.body ?? ''}`.trim();
 
-    // 1. REGLA ESTRICTA: Salto automático si tiene < 20 caracteres analizables
-    if (combinedText.length < 20) {
+    // 1. REGLA ESTRICTA: Salto automático si tiene < 20 caracteres analizables o es boilerplate de plataforma
+    const isBoilerplate =
+      isPlatformBoilerplateText(combinedText) ||
+      isPlatformBoilerplateText(ad.body) ||
+      isPlatformBoilerplateText(ad.title);
+
+    if (combinedText.length < 20 || isBoilerplate) {
       return {
         ad,
         classification: {
@@ -221,7 +225,9 @@ export class AdClassifier {
           targets: [],
           unlisted_targets: [],
           topics: [],
-          evidence_quote: 'Texto insuficiente (<20 caracteres)',
+          evidence_quote: isBoilerplate
+            ? 'Aviso institucional de plataforma / perfil sin copy político'
+            : 'Texto insuficiente (<20 caracteres)',
           overall_confidence: 1.0,
         },
         modelUsed: 'none',
@@ -278,9 +284,14 @@ export class AdClassifier {
       }
     }
 
+    const normalizedClassification = normalizeClassificationTargets(
+      resFast.parsed,
+      this.entitiesCatalog
+    );
+
     return {
       ad,
-      classification: resFast.parsed,
+      classification: normalizedClassification,
       modelUsed,
       executionTier: tier,
       inputTokens: resFast.inputTokens,

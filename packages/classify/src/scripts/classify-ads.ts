@@ -21,47 +21,72 @@ import { creativeClassifications } from '@gastos/db/schema';
 import { AdClassifier } from '../llm/client.js';
 import type { AdToClassify } from '../types.js';
 
+export interface BatchClassifyItem {
+  pageName: string;
+  byline: string | null;
+  textSnippet: string;
+  category: string;
+  targets: string;
+  unlistedTargets: string;
+  stance: string;
+  confidence: string;
+  evidenceQuote: string;
+  modelUsed: string;
+}
+
 export async function runBatchClassification(): Promise<{
   processed: number;
   classified: number;
   skipped: number;
+  tableData: BatchClassifyItem[];
 }> {
-  const batchLimit = parseInt(process.env['CLASSIFY_BATCH_LIMIT'] || '50', 10);
+  const batchLimit = parseInt(process.env['CLASSIFY_BATCH_LIMIT'] || '25', 10);
   const db = getDb();
 
-  // Find unclassified raw_ads that have creative_hash
+  // Find unclassified raw_ads with text, prioritizing Meta ads as requested
   const unclassified = await db.execute(
     sql.raw(`
-      SELECT r.id, r.creative_hash, r.body_text, r.title_text, a.name as advertiser_name,
+      SELECT r.id, r.platform, r.creative_hash, r.body_text, r.title_text,
+             a.name as advertiser_name, a.byline,
              r.spend_range_max_usd_historical
       FROM raw_ads r
       JOIN advertisers a ON r.advertiser_id = a.id
       LEFT JOIN creative_classifications c ON r.id = c.raw_ad_id
       WHERE c.id IS NULL
+        AND r.platform = 'meta'
+        AND (length(coalesce(r.body_text, '')) + length(coalesce(r.title_text, ''))) >= 20
       ORDER BY coalesce(r.spend_range_max_usd_historical, 0) DESC
-      LIMIT ${batchLimit}
+      LIMIT ${batchLimit * 2}
     `)
   );
 
   const rows = unclassified as unknown as Array<{
     id: string;
+    platform: string;
     creative_hash: string | null;
     body_text: string | null;
     title_text: string | null;
     advertiser_name: string;
+    byline: string | null;
     spend_range_max_usd_historical: string | null;
   }>;
 
   if (rows.length === 0) {
     console.log('No hay anuncios pendientes de clasificación en Neon.');
-    return { processed: 0, classified: 0, skipped: 0 };
+    return { processed: 0, classified: 0, skipped: 0, tableData: [] };
   }
+
+  console.log(`Clasificando anuncios reales de Meta con OpenRouter (objetivo: ${batchLimit} clasificados)...`);
 
   const classifier = new AdClassifier();
   let classifiedCount = 0;
   let skippedCount = 0;
+  const tableData: BatchClassifyItem[] = [];
 
-  for (const row of rows) {
+  for (let i = 0; i < rows.length; i++) {
+    if (tableData.length >= batchLimit) break;
+
+    const row = rows[i]!;
     const ad: AdToClassify = {
       id: row.id,
       advertiserName: row.advertiser_name,
@@ -70,16 +95,21 @@ export async function runBatchClassification(): Promise<{
       spendUsdHistorical: parseFloat(row.spend_range_max_usd_historical || '0'),
     };
 
+    process.stdout.write(`[${tableData.length + 1}/${batchLimit}] Analizando "${ad.id}" (${ad.advertiserName})... `);
     const res = await classifier.classifySingle(ad);
 
     if (res.executionTier === 'skipped_short_text') {
       skippedCount++;
+      console.log(`SALTADO (texto corto o boilerplate)`);
       continue;
     }
 
     const firstTarget = res.classification.targets[0];
     const entityId = firstTarget?.entity_id ?? null;
-    const stance = firstTarget?.stance ?? 'neutral';
+    const stance =
+      firstTarget?.stance ??
+      res.classification.unlisted_targets[0]?.stance ??
+      'neutral';
     const topic = res.classification.topics[0] ?? null;
 
     await db
@@ -128,18 +158,65 @@ export async function runBatchClassification(): Promise<{
       });
 
     classifiedCount++;
+    console.log(`OK -> ${res.classification.category} (${res.executionTier}, ${res.latencyMs}ms)`);
+
+    const fullText = `${row.title_text ?? ''} ${row.body_text ?? ''}`.trim();
+    const shortText = fullText.length > 36 ? `${fullText.slice(0, 33)}...` : fullText;
+
+    const targetStr = res.classification.targets
+      .map((t) => `${t.entity_id} (${t.stance})`)
+      .join(', ');
+
+    const unlistedStr = res.classification.unlisted_targets
+      .map((u) => `${u.name} (${u.stance})`)
+      .join(', ');
+
+    tableData.push({
+      pageName: row.advertiser_name,
+      byline: row.byline,
+      textSnippet: shortText,
+      category: res.classification.category,
+      targets: targetStr || '-',
+      unlistedTargets: unlistedStr || '-',
+      stance,
+      confidence: res.classification.overall_confidence.toFixed(2),
+      evidenceQuote: res.classification.evidence_quote,
+      modelUsed: res.modelUsed,
+    });
   }
 
   return {
     processed: rows.length,
     classified: classifiedCount,
     skipped: skippedCount,
+    tableData,
   };
 }
 
 async function main() {
   const result = await runBatchClassification();
-  console.log(`Clasificación batch finalizada: ${result.classified} guardados, ${result.skipped} salteados por texto corto.`);
+  console.log('\n' + '='.repeat(120));
+  console.log('📋 CLASIFICACIONES DE ANUNCIOS REALES DE META EN NEON');
+  console.log('='.repeat(120));
+
+  console.table(
+    result.tableData.map((d, index) => ({
+      '#': index + 1,
+      Página: d.pageName.length > 20 ? `${d.pageName.slice(0, 18)}..` : d.pageName,
+      Byline: d.byline ? (d.byline.length > 18 ? `${d.byline.slice(0, 16)}..` : d.byline) : '-',
+      Texto: d.textSnippet,
+      Categoría: d.category,
+      Targets: d.targets,
+      Unlisted: d.unlistedTargets,
+      Postura: d.stance,
+      Conf: d.confidence,
+      Cita: d.evidenceQuote.length > 35 ? `${d.evidenceQuote.slice(0, 32)}...` : d.evidenceQuote,
+    }))
+  );
+
+  console.log('='.repeat(120));
+  console.log(`Clasificación batch finalizada: ${result.classified} guardados en Neon, ${result.skipped} salteados por texto corto.`);
+  console.log('='.repeat(120));
   process.exit(0);
 }
 

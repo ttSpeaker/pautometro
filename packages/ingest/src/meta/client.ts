@@ -205,7 +205,7 @@ export class MetaAdsClient {
       advertiserId: `meta:${item.page_id}`,
       bodyText,
       titleText,
-      creativeHash,
+      creativeHash: creativeHash ?? undefined,
       adUrl,
       impressionsBucket,
       spendRangeMinArs: isArs ? minSpend : undefined,

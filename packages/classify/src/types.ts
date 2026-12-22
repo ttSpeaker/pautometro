@@ -37,12 +37,12 @@ export const adClassificationSchema = z.object({
     .describe('Figuras políticas mencionadas con postura clara que no están en el catálogo oficial'),
   topics: z
     .array(z.string())
-    .max(3)
     .default([])
+    .transform((arr) => arr.slice(0, 3))
     .describe('Hasta 3 temas prioritarios (ej: economia, seguridad, salud, corrupcion, obra_publica, etc.)'),
   evidence_quote: z
     .string()
-    .max(180)
+    .transform((val) => (val.length > 180 ? `${val.slice(0, 177)}...` : val))
     .describe('Cita textual exacta del anuncio (máx. 180 caracteres) que fundamenta la postura asignada'),
   overall_confidence: z
     .number()

@@ -21,6 +21,20 @@ async function main() {
     const count = (rows[0] as { count: number } | undefined)?.count ?? 0;
     console.log(`- ${t}: ${count} filas`);
   }
+
+  console.log('\nDesglose por plataforma en anunciantes y anuncios:');
+  const advPlatform = await db.execute(
+    sql.raw(`SELECT platform, count(*)::int AS count FROM advertisers GROUP BY platform ORDER BY platform`)
+  );
+  console.log('Advertisers:');
+  console.table(advPlatform);
+
+  const adsPlatform = await db.execute(
+    sql.raw(`SELECT platform, count(*)::int AS count FROM raw_ads GROUP BY platform ORDER BY platform`)
+  );
+  console.log('Raw Ads:');
+  console.table(adsPlatform);
+
   process.exit(0);
 }
 
