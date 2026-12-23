@@ -1,0 +1,19 @@
+status.md
+  s_db16a5d1acc59a::t_3ffdc6aff0306b 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2ca2eb36fb1ada75ab23bcf2c9094fc0709cf8fb",
+  "prompts": {},
+  "sessions": {
+    "s_db16a5d1acc59a": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "fa054aa9-b709-4184-832c-d68aa02762ea",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
