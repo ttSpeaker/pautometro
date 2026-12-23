@@ -1,0 +1,137 @@
+packages/ingest/src/meta/mocks.ts
+  s_c23a95dd7357f1::t_6b7b38e3671503 113-117,128,130
+packages/ingest/src/google/bigquery-ingester.ts
+  s_1020eba1affca1::t_472faaa41a85f7 213-215,220
+  s_c23a95dd7357f1::t_caaa1cd8390b7d 135-137,163,212
+  s_1020eba1affca1::t_ef7c571b7f977b 111-116,126-133
+  h_56caba9aebbab5 134
+packages/ingest/src/scripts/backfill-google.ts
+  s_c23a95dd7357f1::t_c4aea6ca6895e4 1-19,35,39-40,46-52,56-73
+  s_1020eba1affca1::t_ed2af1f9dbdca8 20
+  s_1020eba1affca1::t_53dbaca2c14ca0 21-34,36-38,41-45,53-55
+packages/classify/vitest.config.ts
+  s_1020eba1affca1::t_77601dd56ad360 1-9
+package.json
+  s_c23a95dd7357f1::t_3b736a6f1bf20c 18,21
+packages/ingest/vitest.config.ts
+  s_1020eba1affca1::t_764f88b12d83a8 1-9
+packages/ingest/src/watermark.test.ts
+  s_1020eba1affca1::t_6305d6a240749e 2-3,12,14,23,25
+  s_1020eba1affca1::t_89a846d2bd7141 1,4-11,13,15-22,24,26-30
+packages/ingest/src/google/bigquery-ingester.test.ts
+  s_1020eba1affca1::t_a3f18a67279455 27-30
+  s_c23a95dd7357f1::t_6fcb2c9f25df30 23-26
+packages/ingest/src/watermark.ts
+  s_1020eba1affca1::t_0a13221f711aaa 2,6,15-16
+  s_1020eba1affca1::t_a52aa6d542c852 1,3-5,7-14,17-28
+packages/classify/src/scripts/classify-ads.test.ts
+  s_c23a95dd7357f1::t_454bc05e65e031 1-67
+packages/ingest/src/scripts/ingest-meta.ts
+  s_1020eba1affca1::t_db45f473592d9e 30-36
+  s_1020eba1affca1::t_824ff80bad4ab9 18-27,29,37-53,56-57,60-62,64-127,134-280,283-285
+  s_1020eba1affca1::t_bfd5d3c0163874 128-133
+packages/ingest/src/google/csv-ingester.ts
+  s_1020eba1affca1::t_74c871785de212 13-14
+  s_1020eba1affca1::t_d39368e55d6f2d 252-260
+  s_c23a95dd7357f1::t_de4b750961e1ee 10
+.github/workflows/daily-pipeline.yml
+  s_1020eba1affca1::t_306650169f6c6d 33
+packages/classify/src/scripts/classify-ads.ts
+  s_1020eba1affca1::t_21b16fe66249c9 40-41
+  s_c23a95dd7357f1::t_7941f32a486365 37-39,42-89,96,99-101,112
+packages/ingest/src/meta/types.ts
+  s_1020eba1affca1::t_6e6bdc084e5f4a 77
+  s_c23a95dd7357f1::t_6ffd2b88e0d783 80-81
+data/entities.json
+  h_56caba9aebbab5 389-425
+packages/ingest/src/scripts/ingest-google.ts
+  s_c23a95dd7357f1::t_294f8ae604c6ea 149,151
+  s_c23a95dd7357f1::t_a2f8fa1ada3f7c 54
+  s_c23a95dd7357f1::t_4478de1e4e0b6e 296-297,299-318
+  s_1020eba1affca1::t_95eaf62c109596 61
+  s_1020eba1affca1::t_0989cf87950878 63,66-75,96-107,150,152,182-183
+  s_1020eba1affca1::t_07d35ed0cdce85 19
+  s_1020eba1affca1::t_20cbfa36afb4c6 36-42
+  s_c23a95dd7357f1::t_41cff87afd6318 50-53,55-59
+  s_1020eba1affca1::t_b65fbf81b30475 32-33
+  s_1020eba1affca1::t_3d1a8ed9b0c98d 291-295
+  s_1020eba1affca1::t_848f7fc86948e5 298
+  s_1020eba1affca1::t_e27a87002a8b7d 108
+  h_56caba9aebbab5 60
+packages/classify/src/scripts/pilot.ts
+  s_1020eba1affca1::t_26954a0b252db4 51-52
+packages/ingest/src/upsert.test.ts
+  s_1020eba1affca1::t_c9ae1bea63907c 1,4-10,12-26,28-53,55-66,68-85,87-95,97-115
+  s_1020eba1affca1::t_4239a149c07eb3 54,67,86,96
+  s_1020eba1affca1::t_f17d03cac7ac6d 2-3,11,27
+packages/classify/src/llm/client.test.ts
+  s_1020eba1affca1::t_2972479c879a63 110-167
+packages/ingest/src/meta/client.test.ts
+  s_1020eba1affca1::t_e09f5c5aeae618 21,27-41
+  s_c23a95dd7357f1::t_636369b810a5c3 94-103
+  s_c23a95dd7357f1::t_8eb33ce75ebef5 42,44-62,104,183
+  s_1020eba1affca1::t_71536bfdadbc8d 150-182
+  s_c23a95dd7357f1::t_64fd2a5fcfbead 43
+  s_c23a95dd7357f1::t_7293d52ff9ba1c 105
+packages/ingest/src/meta/client.ts
+  s_c23a95dd7357f1::t_407569f0080c01 64-65,70-75,93-94,98,106-108,137,139-142,145-146,155-165,171-179
+  s_1020eba1affca1::t_1284af10ec9181 53,58,105
+  s_338a797843b531::t_e5f23c672dfb71 180-181
+status.md
+  s_1020eba1affca1::t_4cd0392c39230d 10,14-16
+packages/ingest/src/scripts/backfill-meta.ts
+  s_1020eba1affca1::t_09aa4c8c01eac5 29
+  s_c23a95dd7357f1::t_71f8de1fff7cc0 1-17,20-23,25-28,30-48,59-82
+  s_1020eba1affca1::t_eec46f5c9c7cb8 18-19,24,49-58
+.github/workflows/backfill-historical.yml
+  s_1020eba1affca1::t_c1b0984eac028c 1-79
+packages/ingest/src/index.ts
+  s_1020eba1affca1::t_5708c0f9c06088 2-3
+packages/ingest/package.json
+  s_c23a95dd7357f1::t_94da67c7b05351 17,19-20
+packages/ingest/src/upsert.ts
+  s_1020eba1affca1::t_cdf61b4b669445 1-2,4-6,9-48,50-108,110-111,117-118,120-175
+  s_1020eba1affca1::t_661bffaaea9d8d 3,7-8,49,109,112-116,119
+packages/classify/src/llm/client.ts
+  s_1020eba1affca1::t_c2d6531177dfe4 330,332-389,394-396
+  s_1020eba1affca1::t_facd6d60d2f9b2 168-169,180-181,198-200,220-225
+  s_1020eba1affca1::t_f0ace06490edaa 206,209-211
+  s_1020eba1affca1::t_c0f36a7a7c1041 226-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "de09fd6f2adaeaec06338d43435f779550e9beae",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_1020eba1affca1": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "25a0bf36-ac4a-4787-9749-b555bad2594f",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    },
+    "s_338a797843b531": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f368f291-f01f-4a07-9030-20003c0f1dff",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    },
+    "s_c23a95dd7357f1": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f6155772-03ea-470c-86c2-3fc876af2b1b",
+        "model": "gemini-3.1-pro-preview"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
