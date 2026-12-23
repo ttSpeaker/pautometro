@@ -17,11 +17,18 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
   const [selectedProvince, setSelectedProvince] = useState<ProvinceData | null>(null);
 
   const provinces = useMemo(() => {
+    let list: ProvinceData[] = [];
     if (initialData.by_window && initialData.by_window[activeWindow]) {
-      return initialData.by_window[activeWindow]!.provinces;
+      list = initialData.by_window[activeWindow]!.provinces;
+    } else {
+      list = initialData.provinces;
     }
-    return initialData.provinces;
-  }, [initialData, activeWindow]);
+    return [...list].sort((a, b) => {
+      const valA = currency === 'usd' ? a.spend_usd_midpoint : a.spend_ars_midpoint;
+      const valB = currency === 'usd' ? b.spend_usd_midpoint : b.spend_ars_midpoint;
+      return valB - valA;
+    });
+  }, [initialData, activeWindow, currency]);
 
   const formatMoney = (val: number) => {
     if (currency === 'usd') {
@@ -38,6 +45,9 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
     return map;
   }, [provinces]);
 
+  const provinceByNameRef = useRef(provinceByName);
+  provinceByNameRef.current = provinceByName;
+
   useEffect(() => {
     if (!chartRef.current) return;
 
@@ -49,7 +59,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       chartInstance.current = echarts.init(chartRef.current);
       chartInstance.current.on('click', (params: any) => {
         if (params.name) {
-          const match = provinceByName.get(params.name);
+          const match = provinceByNameRef.current.get(params.name);
           if (match) setSelectedProvince(match);
         }
       });
@@ -132,14 +142,33 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       ],
     };
 
-    chartInstance.current.setOption(option);
+    chartInstance.current.setOption(option, true);
 
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
+
+    const resizeObserver = new ResizeObserver(() => {
+      chartInstance.current?.resize();
+    });
+    if (chartRef.current) {
+      resizeObserver.observe(chartRef.current);
+    }
+
+    // Garantizar ajuste de tamaño tras el primer ciclo de render
+    const t = setTimeout(() => chartInstance.current?.resize(), 50);
     return () => {
+      clearTimeout(t);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
     };
   }, [provinces, currency, provinceByName]);
+
+  useEffect(() => {
+    if (selectedProvince) {
+      const updated = provinceByName.get(selectedProvince.name);
+      if (updated) setSelectedProvince(updated);
+    }
+  }, [provinces, provinceByName]);
 
   return (
     <div>

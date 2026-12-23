@@ -41,3 +41,8 @@ export function initFilters() {
     $window.set(savedW);
   }
 }
+
+if (typeof window !== 'undefined') {
+  initFilters();
+}
+

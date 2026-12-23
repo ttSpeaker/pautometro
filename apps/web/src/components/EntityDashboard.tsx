@@ -144,7 +144,19 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
     chart.setOption(option);
     const handleResize = () => chart.resize();
     window.addEventListener('resize', handleResize);
+
+    const resizeObserver = new ResizeObserver(() => {
+      chart.resize();
+    });
+    if (weeklyChartRef.current) {
+      resizeObserver.observe(weeklyChartRef.current);
+    }
+
+    const t = setTimeout(() => chart.resize(), 50);
+
     return () => {
+      clearTimeout(t);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       chart.dispose();
     };
@@ -155,14 +167,37 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
     if (!platformChartRef.current) return;
     const chart = echarts.init(platformChartRef.current);
 
-    const metaVal = entity.distribution.platforms.meta;
-    const googleVal = entity.distribution.platforms.google;
+    const fxRate =
+      kpis.own_official_spend.ars_midpoint > 0
+        ? kpis.own_official_spend.usd_midpoint / kpis.own_official_spend.ars_midpoint
+        : kpis.third_party_against.ars_midpoint > 0
+        ? kpis.third_party_against.usd_midpoint / kpis.third_party_against.ars_midpoint
+        : kpis.third_party_for.ars_midpoint > 0
+        ? kpis.third_party_for.usd_midpoint / kpis.third_party_for.ars_midpoint
+        : 1 / 1200;
+
+    const rawMeta = entity.distribution.platforms.meta;
+    const rawGoogle = entity.distribution.platforms.google;
+    const metaVal = currency === 'usd' ? Math.round(rawMeta * fxRate) : rawMeta;
+    const googleVal = currency === 'usd' ? Math.round(rawGoogle * fxRate) : rawGoogle;
+    const total = metaVal + googleVal;
+
+    const pieData =
+      total > 0
+        ? [
+            { value: metaVal, name: 'Meta Ads', itemStyle: { color: '#0064e0' } },
+            { value: googleVal, name: 'Google Ads', itemStyle: { color: '#ea4335' } },
+          ]
+        : [{ value: 1, name: 'Sin registros', itemStyle: { color: '#E5E7EB' } }];
 
     const option: echarts.EChartsOption = {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
         formatter: (params: any) => {
+          if (params.name === 'Sin registros') {
+            return '<div style="font-size:12px; font-family:inherit; padding:2px;">Sin pauta registrada en plataformas</div>';
+          }
           return `<div style="font-size:12px; font-family:inherit;"><b>${params.name}</b><br/>${formatMoney(params.value)} (${params.percent}%)</div>`;
         },
       },
@@ -180,24 +215,33 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
           avoidLabelOverlap: false,
           label: { show: false },
           emphasis: {
-            label: { show: true, fontSize: 12, fontWeight: 'bold' },
+            label: { show: total > 0, fontSize: 12, fontWeight: 'bold' },
           },
-          data: [
-            { value: metaVal, name: 'Meta Ads', itemStyle: { color: '#0064e0' } },
-            { value: googleVal, name: 'Google Ads', itemStyle: { color: '#ea4335' } },
-          ],
+          data: pieData,
         },
       ],
     };
 
-    chart.setOption(option);
+    chart.setOption(option, true);
     const handleResize = () => chart.resize();
     window.addEventListener('resize', handleResize);
+
+    const resizeObserver = new ResizeObserver(() => {
+      chart.resize();
+    });
+    if (platformChartRef.current) {
+      resizeObserver.observe(platformChartRef.current);
+    }
+
+    const t = setTimeout(() => chart.resize(), 50);
+
     return () => {
+      clearTimeout(t);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       chart.dispose();
     };
-  }, [entity, currency]);
+  }, [entity, currency, kpis]);
 
   const ownMid = currency === 'usd' ? kpis.own_official_spend.usd_midpoint : kpis.own_official_spend.ars_midpoint;
   const ownMin = currency === 'usd' ? kpis.own_official_spend.usd_min : kpis.own_official_spend.ars_min;
