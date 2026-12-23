@@ -1,0 +1,58 @@
+apps/web/src/stores/filterStore.ts
+  s_73e65e17edddf1::t_881ba548941f3f 44-48
+packages/build-data/src/og-builder.ts
+  s_aca9eb01c030d5::t_6eb6af89b08906 5,8,14,19-38,41,66-86,96-97,102,104,106-145,148,150,152-177,179-214,216-228,230-251,253-272,275,279-286,289-300,304-330,340-341,346,348,350-395,398,400,402-427,429-464,466-501,503-522,525-598,602-633,635-636,639
+  s_73e65e17edddf1::t_f553ee3e62d358 428,465,502
+  s_73e65e17edddf1::t_bec474ad3057ef 599-601
+  s_73e65e17edddf1::t_da0cf7b0506bf3 178,215,229,252
+status.md
+  h_56caba9aebbab5 1-8,10-12
+  s_73e65e17edddf1::t_ea3e86f9ccd8a7 9,13-16
+apps/web/src/components/MapDashboard.tsx
+  s_73e65e17edddf1::t_b5d5da796a901c 20,22-24,26-31,48-50,62,149-156,161
+  s_aca9eb01c030d5::t_d27bb5c48adb73 145,157-158,160,166-171
+  s_338a797843b531::t_4f21243182caf2 172
+packages/build-data/src/json-builder.ts
+  s_aca9eb01c030d5::t_ab36b31c260a74 72-99,225-226,434-451,455-456,459-481,606-607,750-756,759-781,783-791,845-846,869-871,903-904
+  s_73e65e17edddf1::t_5e9cf59d3d731b 782,841-844,847-868
+apps/web/src/components/EntityDashboard.tsx
+  s_73e65e17edddf1::t_bdd2bfe5507fd7 147-156,158-159,170-182,228-237,239-240,244
+  s_aca9eb01c030d5::t_edd7b02ef843b4 183-191,198-200,218,220,225
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6827bdeac948a3a68366ec162e8e033d0f541d8c",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_338a797843b531": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f368f291-f01f-4a07-9030-20003c0f1dff",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    },
+    "s_73e65e17edddf1": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "27de30f4-a8c9-48c3-88c4-0593e4b993a3",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    },
+    "s_aca9eb01c030d5": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "64479462-3135-4899-9aa1-e9983b7ad6a0",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
