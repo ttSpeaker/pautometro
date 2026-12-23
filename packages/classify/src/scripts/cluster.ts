@@ -18,7 +18,7 @@ for (const cand of envCandidates) {
 import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
 import { clusters, clusterMembers } from '@gastos/db/schema';
-import { isPlatformBoilerplateText, loadEntitiesJson } from '@gastos/shared';
+import { loadEntitiesJson } from '@gastos/shared';
 import {
   buildHardClusters,
   buildBehavioralClusters,
@@ -104,17 +104,23 @@ export async function runClustering(): Promise<{
   const adsWithCreatives = (await db.execute(
     sql.raw(`
       SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date,
-             body_text, title_text, ad_url
+             ad_url as link_caption
       FROM raw_ads
-      WHERE creative_hash IS NOT NULL OR ad_url IS NOT NULL
+      WHERE (creative_hash IS NOT NULL OR ad_url IS NOT NULL)
+        AND (body_text IS NULL OR (
+          body_text NOT ILIKE '%without%disclaimer%'
+          AND body_text NOT ILIKE '%sin%descargo%'
+        ))
+        AND (title_text IS NULL OR (
+          title_text NOT ILIKE '%instagram photos and videos%'
+          AND title_text NOT ILIKE '%fotos y videos de instagram%'
+        ))
     `)
   )) as unknown as Array<{
     advertiser_id: string;
     creative_hash: string | null;
     pub_date: string | Date;
-    body_text: string | null;
-    title_text: string | null;
-    ad_url: string | null;
+    link_caption: string | null;
   }>;
 
   const creativesByAdv = new Map<string, Array<{ creativeHash: string; publishedDate: string | Date }>>();
@@ -122,21 +128,14 @@ export async function runClustering(): Promise<{
 
   for (const row of adsWithCreatives) {
     if (row.creative_hash) {
-      const combined = `${row.title_text ?? ''} ${row.body_text ?? ''}`.trim();
-      if (
-        !isPlatformBoilerplateText(combined) &&
-        !isPlatformBoilerplateText(row.body_text) &&
-        !isPlatformBoilerplateText(row.title_text)
-      ) {
-        const list = creativesByAdv.get(row.advertiser_id) ?? [];
-        list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
-        creativesByAdv.set(row.advertiser_id, list);
-      }
+      const list = creativesByAdv.get(row.advertiser_id) ?? [];
+      list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
+      creativesByAdv.set(row.advertiser_id, list);
     }
 
-    if (row.ad_url) {
+    if (row.link_caption) {
       const domainList = domainsByAdv.get(row.advertiser_id) ?? [];
-      domainList.push(row.ad_url);
+      domainList.push(row.link_caption);
       domainsByAdv.set(row.advertiser_id, domainList);
     }
   }
@@ -154,7 +153,7 @@ export async function runClustering(): Promise<{
 
   const { clusters: hardClusters } = buildHardClusters(hardInputs);
 
-  // 2. CAPA C: Behavioral Clustering
+  // 2. CAPA C: Behavioral Clustering (proyecta únicamente advertiser_id, entity_id, stance, objective, spend)
   const behavioralRows = (await db.execute(
     sql.raw(`
       SELECT 
@@ -163,6 +162,7 @@ export async function runClustering(): Promise<{
         a.is_official,
         c.entity_id,
         c.stance,
+        c.topic as objective,
         coalesce(r.spend_range_max_usd_historical, 0) as spend_usd
       FROM creative_classifications c
       JOIN raw_ads r ON c.raw_ad_id = r.id
@@ -175,6 +175,7 @@ export async function runClustering(): Promise<{
     is_official: boolean;
     entity_id: string;
     stance: string;
+    objective: string | null;
     spend_usd: string | number;
   }>;
 

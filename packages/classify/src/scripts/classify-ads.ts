@@ -17,7 +17,7 @@ for (const cand of envCandidates) {
 
 import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
-import { creativeClassifications } from '@gastos/db/schema';
+import { creativeClassifications, rawAdsScalarColumns } from '@gastos/db/schema';
 import { AdClassifier } from '../llm/client.js';
 import type { AdToClassify } from '../types.js';
 
@@ -73,10 +73,22 @@ export function sortAdsBySpendPriority<T extends PrioritizedAdCandidate>(ads: T[
 }
 
 export function buildPendingAdsQuery(limit: number): string {
+  // Proyección explícita de columnas escalares basada en rawAdsScalarColumns
+  // excluyendo estrictamente raw_payload y limitando la consulta directamente en SQL
+  const cols = [
+    `r.${rawAdsScalarColumns.id.name}`,
+    `r.${rawAdsScalarColumns.platform.name}`,
+    `r.${rawAdsScalarColumns.creativeHash.name}`,
+    `r.${rawAdsScalarColumns.bodyText.name}`,
+    `r.${rawAdsScalarColumns.titleText.name}`,
+    'a.name as advertiser_name',
+    'a.byline',
+    `r.${rawAdsScalarColumns.spendRangeMaxUsdHistorical.name}`,
+    `r.${rawAdsScalarColumns.firstServed.name}`,
+  ].join(', ');
+
   return `
-    SELECT r.id, r.platform, r.creative_hash, r.body_text, r.title_text,
-           a.name as advertiser_name, a.byline,
-           r.spend_range_max_usd_historical, r.first_served
+    SELECT ${cols}
     FROM raw_ads r
     JOIN advertisers a ON r.advertiser_id = a.id
     LEFT JOIN creative_classifications c ON r.id = c.raw_ad_id
@@ -97,7 +109,7 @@ export async function runBatchClassification(): Promise<{
   const db = getDb();
 
   // Find unclassified raw_ads with text, prioritized by highest historical USD spend and first_served
-  const querySql = buildPendingAdsQuery(batchLimit * 2);
+  const querySql = buildPendingAdsQuery(batchLimit);
   const unclassified = await db.execute(sql.raw(querySql));
 
   const rows = unclassified as unknown as Array<{

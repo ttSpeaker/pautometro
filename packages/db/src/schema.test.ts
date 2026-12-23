@@ -3,6 +3,7 @@ import {
   entities,
   advertisers,
   rawAds,
+  rawAdsScalarColumns,
   creativeClassifications,
   clusters,
   clusterMembers,
@@ -39,6 +40,15 @@ describe('Database Schema Definitions', () => {
     expect(rawAds.spendRangeMinUsdHistorical).toBeDefined();
     expect(rawAds.spendRangeMaxUsdHistorical).toBeDefined();
     expect(rawAds.fxRateApplied).toBeDefined();
+  });
+
+  it('defines rawAdsScalarColumns excluding heavy rawPayload to prevent egress leaks', () => {
+    expect(rawAdsScalarColumns.id).toBeDefined();
+    expect(rawAdsScalarColumns.platform).toBeDefined();
+    expect(rawAdsScalarColumns.advertiserId).toBeDefined();
+    expect(rawAdsScalarColumns.spendRangeMinUsdHistorical).toBeDefined();
+    expect(rawAdsScalarColumns.spendRangeMaxUsdHistorical).toBeDefined();
+    expect('rawPayload' in rawAdsScalarColumns).toBe(false);
   });
 
   it('defines creative_classifications table', () => {

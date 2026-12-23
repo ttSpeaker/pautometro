@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { sql } from 'drizzle-orm';
 import { getDb, schema } from '@gastos/db';
 import {
   OverviewSchema,
@@ -98,14 +99,14 @@ const CANONICAL_PROVINCE_GEO_SPEND: Record<string, number> = {
   'AR-F': 43830000,
 };
 
-function getTransparencyUrl(platform: string, externalId: string): string {
+export function getTransparencyUrl(platform: string, externalId: string): string {
   if (platform === 'meta') {
     return `https://www.facebook.com/ads/library/?active_status=all&ad_type=political_and_issue_ads&country=AR&view_all_page_id=${externalId}`;
   }
   return `https://adstransparency.google.com/advertiser/${externalId}?region=AR`;
 }
 
-function getAdSnapshotUrl(platform: string, platformAdId: string, adUrl?: string | null): string {
+export function getAdSnapshotUrl(platform: string, platformAdId: string, adUrl?: string | null): string {
   if (adUrl && adUrl.startsWith('http')) return adUrl;
   if (platform === 'meta') {
     return `https://www.facebook.com/ads/library/?id=${platformAdId}`;
@@ -205,17 +206,254 @@ export async function buildData() {
   // 2. Query Neon data
   console.log('Consultando Neon PostgreSQL para anunciantes, anuncios y clasificaciones...');
   let advertisers: (typeof schema.advertisers.$inferSelect)[];
-  let rawAds: (typeof schema.rawAds.$inferSelect)[];
   let classifications: (typeof schema.creativeClassifications.$inferSelect)[];
   let clusters: (typeof schema.clusters.$inferSelect)[];
   let clusterMembers: (typeof schema.clusterMembers.$inferSelect)[];
 
+  let creativeCounts = {
+    total_creatives: 0,
+    creatives_7d: 0,
+    creatives_30d: 0,
+    creatives_90d: 0,
+  };
+
+  const entityOwnSpendMap = new Map<
+    string,
+    {
+      own_ars_all: number;
+      own_usd_all: number;
+      own_ars_7d: number;
+      own_usd_7d: number;
+      own_ars_30d: number;
+      own_usd_30d: number;
+      own_ars_90d: number;
+      own_usd_90d: number;
+    }
+  >();
+
+  const entityWeeklyOwnSpendMap = new Map<
+    string,
+    Array<{ week_start: string; own_ars: number; own_usd: number }>
+  >();
+
+  const entityPlatformMap = new Map<
+    string,
+    { metaArs: number; metaUsd: number; googleArs: number; googleUsd: number }
+  >();
+
+  const rawAdMap = new Map<
+    string,
+    {
+      id: string;
+      platform: 'google' | 'meta';
+      platformAdId: string;
+      advertiserId: string;
+      firstServed: Date | null;
+      createdAt: Date;
+      spendRangeMinArs: string | null;
+      spendRangeMaxArs: string | null;
+      spendRangeMinUsdHistorical: string | null;
+      spendRangeMaxUsdHistorical: string | null;
+      adUrl: string | null;
+      bodyText: string | null;
+      titleText: string | null;
+      adType: string | null;
+    }
+  >();
+
   try {
     advertisers = await db.select().from(schema.advertisers);
-    rawAds = await db.select().from(schema.rawAds);
     classifications = await db.select().from(schema.creativeClassifications);
     clusters = await db.select().from(schema.clusters);
     clusterMembers = await db.select().from(schema.clusterMembers);
+
+    // Agregación en PostgreSQL para total y ventanas de creatividades sin descargar raw_ads
+    const countsRes = await db.execute(sql`
+      SELECT
+        count(*)::int AS total_creatives,
+        count(*) FILTER (WHERE coalesce(first_served, created_at) >= NOW() - INTERVAL '7 days')::int AS creatives_7d,
+        count(*) FILTER (WHERE coalesce(first_served, created_at) >= NOW() - INTERVAL '30 days')::int AS creatives_30d,
+        count(*) FILTER (WHERE coalesce(first_served, created_at) >= NOW() - INTERVAL '90 days')::int AS creatives_90d
+      FROM raw_ads
+    `);
+    const countsRow = (countsRes as unknown as Array<{
+      total_creatives: number;
+      creatives_7d: number;
+      creatives_30d: number;
+      creatives_90d: number;
+    }>)[0];
+    if (countsRow) {
+      creativeCounts = {
+        total_creatives: Number(countsRow.total_creatives || 0),
+        creatives_7d: Number(countsRow.creatives_7d || 0),
+        creatives_30d: Number(countsRow.creatives_30d || 0),
+        creatives_90d: Number(countsRow.creatives_90d || 0),
+      };
+    }
+
+    // Totales de gasto propio por entidad y ventana (7d, 30d, 90d, all) resueltos directamente en SQL
+    const ownSpendRes = await db.execute(sql`
+      SELECT
+        a.entity_id,
+        coalesce(sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)), 0)::numeric as own_ars_all,
+        coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as own_usd_all,
+        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '7 days' THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as own_ars_7d,
+        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '7 days' THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as own_usd_7d,
+        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '30 days' THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as own_ars_30d,
+        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '30 days' THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as own_usd_30d,
+        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '90 days' THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as own_ars_90d,
+        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '90 days' THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as own_usd_90d
+      FROM raw_ads r
+      JOIN advertisers a ON r.advertiser_id = a.id
+      WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
+      GROUP BY a.entity_id
+    `);
+
+    for (const row of ownSpendRes as unknown as Array<{
+      entity_id: string;
+      own_ars_all: string | number;
+      own_usd_all: string | number;
+      own_ars_7d: string | number;
+      own_usd_7d: string | number;
+      own_ars_30d: string | number;
+      own_usd_30d: string | number;
+      own_ars_90d: string | number;
+      own_usd_90d: string | number;
+    }>) {
+      entityOwnSpendMap.set(row.entity_id, {
+        own_ars_all: parseFloat(String(row.own_ars_all || '0')),
+        own_usd_all: parseFloat(String(row.own_usd_all || '0')),
+        own_ars_7d: parseFloat(String(row.own_ars_7d || '0')),
+        own_usd_7d: parseFloat(String(row.own_usd_7d || '0')),
+        own_ars_30d: parseFloat(String(row.own_ars_30d || '0')),
+        own_usd_30d: parseFloat(String(row.own_usd_30d || '0')),
+        own_ars_90d: parseFloat(String(row.own_ars_90d || '0')),
+        own_usd_90d: parseFloat(String(row.own_usd_90d || '0')),
+      });
+    }
+
+    // Agrupación semanal (weeklyMap) resuelta en SQL para el gasto propio por entidad
+    const weeklyOwnRes = await db.execute(sql`
+      SELECT
+        a.entity_id,
+        date_trunc('week', coalesce(r.first_served, r.created_at))::date::text as week_start,
+        coalesce(sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)), 0)::numeric as own_ars,
+        coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as own_usd
+      FROM raw_ads r
+      JOIN advertisers a ON r.advertiser_id = a.id
+      WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
+      GROUP BY a.entity_id, 2
+      ORDER BY 2 ASC
+    `);
+
+    for (const row of weeklyOwnRes as unknown as Array<{
+      entity_id: string;
+      week_start: string;
+      own_ars: string | number;
+      own_usd: string | number;
+    }>) {
+      const list = entityWeeklyOwnSpendMap.get(row.entity_id) ?? [];
+      list.push({
+        week_start: row.week_start,
+        own_ars: parseFloat(String(row.own_ars || '0')),
+        own_usd: parseFloat(String(row.own_usd || '0')),
+      });
+      entityWeeklyOwnSpendMap.set(row.entity_id, list);
+    }
+
+    // Desglose de plataformas por entidad en SQL
+    const platformSpendRes = await db.execute(sql`
+      SELECT
+        a.entity_id,
+        r.platform,
+        coalesce(sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)), 0)::numeric as spend_ars,
+        coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as spend_usd
+      FROM raw_ads r
+      JOIN advertisers a ON r.advertiser_id = a.id
+      WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
+      GROUP BY a.entity_id, r.platform
+    `);
+
+    for (const row of platformSpendRes as unknown as Array<{
+      entity_id: string;
+      platform: string;
+      spend_ars: string | number;
+      spend_usd: string | number;
+    }>) {
+      const entry = entityPlatformMap.get(row.entity_id) ?? {
+        metaArs: 0,
+        metaUsd: 0,
+        googleArs: 0,
+        googleUsd: 0,
+      };
+      const ars = parseFloat(String(row.spend_ars || '0'));
+      const usd = parseFloat(String(row.spend_usd || '0'));
+      if (row.platform === 'meta') {
+        entry.metaArs += ars;
+        entry.metaUsd += usd;
+      } else {
+        entry.googleArs += ars;
+        entry.googleUsd += usd;
+      }
+      entityPlatformMap.set(row.entity_id, entry);
+    }
+
+    // Descarga de anuncios individuales: ÚNICAMENTE para los que tienen match en creative_classifications
+    if (classifications.length > 0) {
+      const classifiedAdsRes = await db.execute(sql`
+        SELECT
+          r.id,
+          r.platform,
+          r.platform_ad_id,
+          r.advertiser_id,
+          r.first_served,
+          r.created_at,
+          r.spend_range_min_ars,
+          r.spend_range_max_ars,
+          r.spend_range_min_usd_historical,
+          r.spend_range_max_usd_historical,
+          r.ad_url,
+          r.body_text,
+          r.title_text,
+          r.ad_type
+        FROM raw_ads r
+        WHERE r.id IN (SELECT raw_ad_id FROM creative_classifications)
+      `);
+
+      for (const r of classifiedAdsRes as unknown as Array<{
+        id: string;
+        platform: 'google' | 'meta';
+        platform_ad_id: string;
+        advertiser_id: string;
+        first_served: Date | string | null;
+        created_at: Date | string;
+        spend_range_min_ars: string | null;
+        spend_range_max_ars: string | null;
+        spend_range_min_usd_historical: string | null;
+        spend_range_max_usd_historical: string | null;
+        ad_url: string | null;
+        body_text: string | null;
+        title_text: string | null;
+        ad_type: string | null;
+      }>) {
+        rawAdMap.set(r.id, {
+          id: r.id,
+          platform: r.platform,
+          platformAdId: r.platform_ad_id,
+          advertiserId: r.advertiser_id,
+          firstServed: r.first_served ? new Date(r.first_served) : null,
+          createdAt: new Date(r.created_at),
+          spendRangeMinArs: r.spend_range_min_ars,
+          spendRangeMaxArs: r.spend_range_max_ars,
+          spendRangeMinUsdHistorical: r.spend_range_min_usd_historical,
+          spendRangeMaxUsdHistorical: r.spend_range_max_usd_historical,
+          adUrl: r.ad_url,
+          bodyText: r.body_text,
+          titleText: r.title_text,
+          adType: r.ad_type,
+        });
+      }
+    }
   } catch (err: unknown) {
     const errorObj = err as { code?: string; message?: string };
     if (errorObj?.code === '53000' || String(errorObj?.message).includes('exceeded the quota')) {
@@ -227,7 +465,7 @@ export async function buildData() {
   }
 
   console.log(
-    `Cargados: ${advertisers.length} anunciantes, ${rawAds.length} anuncios, ${classifications.length} clasificaciones.`
+    `Cargados: ${advertisers.length} anunciantes, ${rawAdMap.size} anuncios clasificados (de ${creativeCounts.total_creatives} totales), ${classifications.length} clasificaciones.`
   );
 
   const advMap = new Map<string, typeof advertisers[0]>();
@@ -235,23 +473,19 @@ export async function buildData() {
     advMap.set(a.id, a);
   }
 
-  const rawAdMap = new Map<string, typeof rawAds[0]>();
-  for (const r of rawAds) {
-    rawAdMap.set(r.id, r);
-  }
-
   // 3. Helper to aggregate stats for a time window
   function computeWindowData(windowDays: number | null): WindowDataSet {
     const cutoffDate = windowDays !== null ? new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000) : null;
 
-    // Filter ads by cutoff
-    const matchingAds = rawAds.filter((ad) => {
-      if (!cutoffDate) return true;
-      const adDate = ad.firstServed ?? ad.createdAt;
-      return adDate ? new Date(adDate) >= cutoffDate : true;
-    });
-
-    const matchingAdIds = new Set(matchingAds.map((a) => a.id));
+    // Creatividades precalculadas desde PostgreSQL sin descargar raw_ads
+    const windowCreativesCount =
+      windowDays === 7
+        ? creativeCounts.creatives_7d
+        : windowDays === 30
+          ? creativeCounts.creatives_30d
+          : windowDays === 90
+            ? creativeCounts.creatives_90d
+            : creativeCounts.total_creatives;
 
     // Stats
     let spendArsMin = 0;
@@ -299,7 +533,7 @@ export async function buildData() {
       unverified_spend_ars_midpoint: Math.round(unverifiedArsMid),
       unverified_spend_usd_midpoint: Math.round(unverifiedUsdMid),
       total_ads: windowAds, // Universo total reportado en plataformas en esa ventana
-      total_creatives: matchingAds.length, // Creatividades auditadas con texto
+      total_creatives: windowCreativesCount, // Creatividades auditadas con texto
     };
 
     // 4. Consolidate Political Category (Spaces & Candidates rollup)
@@ -427,8 +661,11 @@ export async function buildData() {
     for (const c of classifications) {
       if (c.stance === 'against' && c.entityId) {
         const rawAd = rawAdMap.get(c.rawAdId);
-        if (windowDays !== null && rawAd && !matchingAdIds.has(rawAd.id)) {
-          continue;
+        if (windowDays !== null && rawAd) {
+          const adDate = rawAd.firstServed ?? rawAd.createdAt;
+          if (adDate && new Date(adDate) < cutoffDate!) {
+            continue;
+          }
         }
 
         const minArs = parseFloat(rawAd?.spendRangeMinArs || '5000');
@@ -729,7 +966,7 @@ export async function buildData() {
   // 8. Meta Stats
   const metaStatsData: MetaStatsData = {
     last_updated: nowIso,
-    total_creatives: rawAds.length,
+    total_creatives: creativeCounts.total_creatives,
     models_used: ['openai/gpt-4o-mini', 'google/gemini-2.5-flash-lite'],
   };
   await fs.writeFile(
@@ -752,11 +989,29 @@ export async function buildData() {
       const scale = windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
       const cutoffDate = windowDays !== null ? new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000) : null;
 
+      const ownAgg = entityOwnSpendMap.get(entity.id);
       let ownArs = 0;
       let ownUsd = 0;
-      for (const a of entityAdvList) {
-        ownArs += parseFloat(a.spendArs || '0') * scale;
-        ownUsd += parseFloat(a.spendUsd || '0') * scale;
+
+      if (ownAgg && (ownAgg.own_ars_all > 0 || ownAgg.own_usd_all > 0)) {
+        if (windowDays === 7) {
+          ownArs = ownAgg.own_ars_7d;
+          ownUsd = ownAgg.own_usd_7d;
+        } else if (windowDays === 30) {
+          ownArs = ownAgg.own_ars_30d;
+          ownUsd = ownAgg.own_usd_30d;
+        } else if (windowDays === 90) {
+          ownArs = ownAgg.own_ars_90d;
+          ownUsd = ownAgg.own_usd_90d;
+        } else {
+          ownArs = ownAgg.own_ars_all;
+          ownUsd = ownAgg.own_usd_all;
+        }
+      } else {
+        for (const a of entityAdvList) {
+          ownArs += parseFloat(a.spendArs || '0') * scale;
+          ownUsd += parseFloat(a.spendUsd || '0') * scale;
+        }
       }
 
       let forArsMin = 0;
@@ -887,16 +1142,24 @@ export async function buildData() {
     let totalGoogleArs = 0;
     let totalGoogleUsd = 0;
 
-    // 1. Own spend
-    for (const a of entityAdvList) {
-      const ars = parseFloat(a.spendArs || '0');
-      const usd = parseFloat(a.spendUsd || '0');
-      if (a.platform === 'meta') {
-        totalMetaArs += ars;
-        totalMetaUsd += usd;
-      } else {
-        totalGoogleArs += ars;
-        totalGoogleUsd += usd;
+    // 1. Own spend from SQL platform breakdown or advertiser table
+    const platformAgg = entityPlatformMap.get(entity.id);
+    if (platformAgg && (platformAgg.metaArs > 0 || platformAgg.googleArs > 0)) {
+      totalMetaArs += platformAgg.metaArs;
+      totalMetaUsd += platformAgg.metaUsd;
+      totalGoogleArs += platformAgg.googleArs;
+      totalGoogleUsd += platformAgg.googleUsd;
+    } else {
+      for (const a of entityAdvList) {
+        const ars = parseFloat(a.spendArs || '0');
+        const usd = parseFloat(a.spendUsd || '0');
+        if (a.platform === 'meta') {
+          totalMetaArs += ars;
+          totalMetaUsd += usd;
+        } else {
+          totalGoogleArs += ars;
+          totalGoogleUsd += usd;
+        }
       }
     }
 
@@ -930,6 +1193,18 @@ export async function buildData() {
       string,
       { ownArs: number; ownUsd: number; forArs: number; forUsd: number; againstArs: number; againstUsd: number }
     >();
+
+    const ownWeeklyEntries = entityWeeklyOwnSpendMap.get(entity.id) ?? [];
+    for (const entry of ownWeeklyEntries) {
+      weeklyMap.set(entry.week_start, {
+        ownArs: entry.own_ars,
+        ownUsd: entry.own_usd,
+        forArs: 0,
+        forUsd: 0,
+        againstArs: 0,
+        againstUsd: 0,
+      });
+    }
 
     for (const c of entityClassifications) {
       const ad = rawAdMap.get(c.rawAdId);
@@ -965,7 +1240,7 @@ export async function buildData() {
       } else if (c.stance === 'for' && !isOwnAdv) {
         existingWeek.forArs += midArs;
         existingWeek.forUsd += midUsd;
-      } else if (isOwnAdv) {
+      } else if (isOwnAdv && ownWeeklyEntries.length === 0) {
         existingWeek.ownArs += midArs;
         existingWeek.ownUsd += midUsd;
       }

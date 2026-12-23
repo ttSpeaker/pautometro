@@ -107,11 +107,13 @@ jobs:
         run: pnpm db:sync-entities
 
       - name: Ingest Google Political Ads
+        env:
+          GOOGLE_INGEST_LIMIT: '2000'
         run: pnpm ingest:google
 
       - name: Ingest Meta Ad Library Ads
         env:
-          META_INGEST_LIMIT: '2500'
+          META_INGEST_LIMIT: '1500'
         run: pnpm ingest:meta
 
       - name: Classify Ads with OpenRouter

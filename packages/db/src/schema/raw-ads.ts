@@ -45,3 +45,42 @@ export const rawAds = pgTable(
 
 export type RawAd = typeof rawAds.$inferSelect;
 export type NewRawAd = typeof rawAds.$inferInsert;
+
+/**
+ * Proyección de columnas escalares de raw_ads que EXCLUYE explícitamente `rawPayload`.
+ * Usar siempre en selects para evitar transferencias de red pesadas desde Neon.
+ */
+export const rawAdsScalarColumns = {
+  id: rawAds.id,
+  platform: rawAds.platform,
+  platformAdId: rawAds.platformAdId,
+  advertiserId: rawAds.advertiserId,
+  bodyText: rawAds.bodyText,
+  titleText: rawAds.titleText,
+  creativeHash: rawAds.creativeHash,
+  adUrl: rawAds.adUrl,
+  adType: rawAds.adType,
+  impressionsBucket: rawAds.impressionsBucket,
+  spendRangeMinArs: rawAds.spendRangeMinArs,
+  spendRangeMaxArs: rawAds.spendRangeMaxArs,
+  spendRangeMinUsd: rawAds.spendRangeMinUsd,
+  spendRangeMaxUsd: rawAds.spendRangeMaxUsd,
+  spendRangeMinUsdHistorical: rawAds.spendRangeMinUsdHistorical,
+  spendRangeMaxUsdHistorical: rawAds.spendRangeMaxUsdHistorical,
+  fxRateApplied: rawAds.fxRateApplied,
+  firstServed: rawAds.firstServed,
+  lastServed: rawAds.lastServed,
+  numOfDays: rawAds.numOfDays,
+  ageTargeting: rawAds.ageTargeting,
+  genderTargeting: rawAds.genderTargeting,
+  geoTargetingIncluded: rawAds.geoTargetingIncluded,
+  geoTargetingExcluded: rawAds.geoTargetingExcluded,
+  isFundedByGrants: rawAds.isFundedByGrants,
+  createdAt: rawAds.createdAt,
+  updatedAt: rawAds.updatedAt,
+};
+
+export type RawAdScalar = {
+  [K in keyof typeof rawAdsScalarColumns]: (typeof rawAdsScalarColumns)[K]['_']['data'];
+};
+
