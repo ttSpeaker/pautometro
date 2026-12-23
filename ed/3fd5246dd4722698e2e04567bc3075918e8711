@@ -1,0 +1,29 @@
+packages/ingest/src/scripts/ingest-meta.ts
+  s_1020eba1affca1::t_a68f6d12558f5e 143,157,178-179,181-206,209-213
+  s_1020eba1affca1::t_2b3a2db8d0c497 21-25,41
+packages/ingest/src/meta/client.ts
+  s_1020eba1affca1::t_784b7099ccedbe 69-70,150,152,173
+  s_1020eba1affca1::t_507ea51cc2a118 32-42
+packages/ingest/src/scripts/ingest-meta.test.ts
+  s_1020eba1affca1::t_382bb619f9edd5 1-104
+status.md
+  s_1020eba1affca1::t_af59fc627eaa8a 10,14-16
+packages/ingest/src/meta/client.test.ts
+  s_1020eba1affca1::t_d24e7a52afac4e 2,6-18,40,46,49-73,77-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ed3fd5246dd4722698e2e04567bc3075918e8711",
+  "prompts": {},
+  "sessions": {
+    "s_1020eba1affca1": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "25a0bf36-ac4a-4787-9749-b555bad2594f",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
