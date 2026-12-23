@@ -206,6 +206,21 @@
       "evidence_url": "https://adstransparency.google.com/advertiser/AR06844847804351774721?region=AR"
     },
     {
+      "id": "frente-renovador",
+      "name": "Frente Renovador",
+      "type": "party",
+      "aliases": ["Frente Renovador", "Frente Renovador Orden Nacional", "Partido Frente Renovador"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": {
+        "google": [
+          "AR15859753673530802177",
+          "AR06090167538719653889"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR15859753673530802177?region=AR"
+    },
+    {
       "id": "javier-milei",
       "name": "Javier Milei",
       "type": "person",
@@ -307,7 +322,10 @@
       "type": "person",
       "aliases": ["Rodrigo de Loredo", "De Loredo"],
       "parent_entity_id": "ucr",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": ["148539931942743"]
+      }
     },
     {
       "id": "juan-schiaretti",
@@ -339,7 +357,10 @@
       "type": "person",
       "aliases": ["Bregman", "Myriam Bregman"],
       "parent_entity_id": "pts",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": ["185922194792026"]
+      }
     },
     {
       "id": "nicolas-del-cano",
@@ -347,7 +368,43 @@
       "type": "person",
       "aliases": ["Del Caño", "Nicolás del Caño"],
       "parent_entity_id": "pts",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": ["452525851510103"]
+      }
+    },
+    {
+      "id": "sergio-unac",
+      "name": "Sergio Uñac",
+      "type": "person",
+      "aliases": ["Uñac", "Sergio Uñac"],
+      "parent_entity_id": "partido-justicialista",
+      "official_accounts": {
+        "google": [],
+        "meta": ["274062822714291"]
+      }
+    },
+    {
+      "id": "carmen-alvarez-rivero",
+      "name": "Carmen Álvarez Rivero",
+      "type": "person",
+      "aliases": ["Carmen Álvarez Rivero", "Álvarez Rivero", "Carmen Alvarez Rivero"],
+      "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": {
+        "google": [],
+        "meta": ["1264211050309709"]
+      }
+    },
+    {
+      "id": "alberto-weretilneck",
+      "name": "Alberto Weretilneck",
+      "type": "person",
+      "aliases": ["Alberto Weretilneck", "Weretilneck"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["610852822271706"]
+      }
     },
     {
       "id": "gobierno-nacional",
@@ -373,8 +430,201 @@
       "type": "state_org",
       "aliases": ["GCBA", "Buenos Aires Ciudad", "Gobierno de la Ciudad"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] },
+      "official_accounts": {
+        "google": [],
+        "meta": ["113686738612"]
+      },
       "evidence_url": "https://buenosaires.gob.ar/"
+    },
+    {
+      "id": "gobierno-cordoba",
+      "name": "Gobierno de la Provincia de Córdoba",
+      "type": "state_org",
+      "aliases": ["Gobierno de Córdoba", "Gobierno de la Provincia de Córdoba", "Provincia de Córdoba", "Córdoba Entre Todos"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR09162031554451472385"],
+        "meta": ["301506776559902"]
+      },
+      "evidence_url": "https://www.cba.gov.ar/"
+    },
+    {
+      "id": "gobierno-santa-fe",
+      "name": "Gobierno de la Provincia de Santa Fe",
+      "type": "state_org",
+      "aliases": ["Gobierno de Santa Fe", "Provincia de Santa Fe"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["174545086044880"]
+      },
+      "evidence_url": "https://www.santafe.gob.ar/"
+    },
+    {
+      "id": "gobierno-neuquen",
+      "name": "Gobierno de la Provincia del Neuquén",
+      "type": "state_org",
+      "aliases": ["Gobierno de Neuquén", "Gobierno del Neuquén", "Gobierno de la Provincia del Neuquén"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["1507832839518229"]
+      },
+      "evidence_url": "https://www.neuquen.gob.ar/"
+    },
+    {
+      "id": "gobierno-tucuman",
+      "name": "Gobierno de la Provincia de Tucumán",
+      "type": "state_org",
+      "aliases": ["Gobierno de Tucumán", "Provincia de Tucumán"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["289910177711776"]
+      },
+      "evidence_url": "https://www.tucuman.gob.ar/"
+    },
+    {
+      "id": "gobierno-jujuy",
+      "name": "Gobierno de la Provincia de Jujuy",
+      "type": "state_org",
+      "aliases": ["Gobierno de Jujuy", "Provincia de Jujuy"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["1689208734631579"]
+      },
+      "evidence_url": "https://jujuy.gob.ar/"
+    },
+    {
+      "id": "gobierno-san-luis",
+      "name": "Gobierno de la Provincia de San Luis",
+      "type": "state_org",
+      "aliases": ["Gobierno de San Luis", "Provincia de San Luis"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["1120123988007891"]
+      },
+      "evidence_url": "https://sanluis.gov.ar/"
+    },
+    {
+      "id": "gobierno-rio-negro",
+      "name": "Gobierno de la Provincia de Río Negro",
+      "type": "state_org",
+      "aliases": ["Gobierno de Río Negro", "Gobierno de Rio Negro", "Provincia de Río Negro"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["393029947474606"]
+      },
+      "evidence_url": "https://rionegro.gov.ar/"
+    },
+    {
+      "id": "gobierno-corrientes",
+      "name": "Gobierno de la Provincia de Corrientes",
+      "type": "state_org",
+      "aliases": ["Gobierno de Corrientes", "Provincia de Corrientes"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["291254690958520"]
+      },
+      "evidence_url": "https://www.corrientes.gob.ar/"
+    },
+    {
+      "id": "gobierno-chubut",
+      "name": "Gobierno de la Provincia del Chubut",
+      "type": "state_org",
+      "aliases": ["Gobierno del Chubut", "Gobierno de Chubut", "Provincia del Chubut"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["346625951629", "1793818610846739"]
+      },
+      "evidence_url": "https://www.chubut.gov.ar/"
+    },
+    {
+      "id": "gobierno-santiago-del-estero",
+      "name": "Gobierno de la Provincia de Santiago del Estero",
+      "type": "state_org",
+      "aliases": ["Gobierno de Santiago del Estero", "Provincia de Santiago del Estero"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["1228444987284670"]
+      },
+      "evidence_url": "https://sde.gob.ar/"
+    },
+    {
+      "id": "gobierno-chaco",
+      "name": "Gobierno de la Provincia del Chaco",
+      "type": "state_org",
+      "aliases": ["Gobierno del Chaco", "Gobierno de Chaco", "Provincia del Chaco"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["316538378371170"]
+      },
+      "evidence_url": "https://chaco.gov.ar/"
+    },
+    {
+      "id": "gobierno-entre-rios",
+      "name": "Gobierno de la Provincia de Entre Ríos",
+      "type": "state_org",
+      "aliases": ["Gobierno de Entre Ríos", "Gobierno de Entre Rios", "Provincia de Entre Ríos"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["1002311333139930"]
+      },
+      "evidence_url": "https://www.entrerios.gov.ar/"
+    },
+    {
+      "id": "gobierno-salta",
+      "name": "Gobierno de la Provincia de Salta",
+      "type": "state_org",
+      "aliases": ["Gobierno de Salta", "Provincia de Salta"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["256803881073240"]
+      },
+      "evidence_url": "https://www.salta.gob.ar/"
+    },
+    {
+      "id": "gobierno-la-pampa",
+      "name": "Gobierno de la Provincia de La Pampa",
+      "type": "state_org",
+      "aliases": ["Gobierno de La Pampa", "Gobierno de la Pampa", "Gobierno de la Provincia de La Pampa"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": [
+          "1688491141369349",
+          "105960568377813",
+          "947697181983026",
+          "2003697709923162",
+          "1033484550055433",
+          "256387424757136",
+          "1724549447807950",
+          "122100052934003795",
+          "1604154116540141"
+        ]
+      },
+      "evidence_url": "https://www.lapampa.gob.ar/"
+    },
+    {
+      "id": "gobierno-formosa",
+      "name": "Gobierno de la Provincia de Formosa",
+      "type": "state_org",
+      "aliases": ["Gobierno de Formosa", "Provincia de Formosa"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["255392011709766"]
+      },
+      "evidence_url": "https://www.formosa.gob.ar/"
     },
     {
       "id": "el-destape",
@@ -383,10 +633,8 @@
       "aliases": ["Talar Producciones S.A.", "El Destape", "El Destape Web"],
       "parent_entity_id": null,
       "official_accounts": {
-        "google": [
-          "AR13196351888146038785"
-        ],
-        "meta": []
+        "google": ["AR13196351888146038785"],
+        "meta": ["154165617977336"]
       },
       "evidence_url": "https://www.eldestapeweb.com/politicas-de-privacidad"
     },
@@ -397,10 +645,8 @@
       "aliases": ["ARTE GRAFICO EDITORIAL ARGENTINO S.A.", "ARTE GRAFICO EDITORIAL ARGENTINO S A", "AGEA", "Clarín", "Diario Clarín"],
       "parent_entity_id": null,
       "official_accounts": {
-        "google": [
-          "AR01381136172427771905"
-        ],
-        "meta": []
+        "google": ["AR01381136172427771905"],
+        "meta": ["156057357762712"]
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR01381136172427771905?region=AR"
     },
@@ -411,9 +657,7 @@
       "aliases": ["Arte Radiotelevisivo Argentino S.A.", "Artear", "TN", "Todo Noticias", "El Trece"],
       "parent_entity_id": null,
       "official_accounts": {
-        "google": [
-          "AR17068028132532944897"
-        ],
+        "google": ["AR17068028132532944897"],
         "meta": []
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR17068028132532944897?region=AR"
@@ -440,7 +684,10 @@
       "type": "media",
       "aliases": ["Página 12", "Página/12", "Editorial La Página"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": ["1541638399393436"]
+      }
     },
     {
       "id": "persona-media-srl",
@@ -449,65 +696,10 @@
       "aliases": ["Persona Media SRL", "Persona Media"],
       "parent_entity_id": null,
       "official_accounts": {
-        "google": [
-          "AR12473007154149720065"
-        ],
+        "google": ["AR12473007154149720065"],
         "meta": []
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR12473007154149720065?region=AR"
-    },
-    {
-      "id": "frente-renovador",
-      "name": "Frente Renovador",
-      "type": "party",
-      "aliases": ["Frente Renovador", "Frente Renovador Orden Nacional", "Partido Frente Renovador"],
-      "parent_entity_id": "fuerza-patria",
-      "official_accounts": {
-        "google": [
-          "AR15859753673530802177",
-          "AR06090167538719653889"
-        ],
-        "meta": []
-      },
-      "evidence_url": "https://adstransparency.google.com/advertiser/AR15859753673530802177?region=AR"
-    },
-    {
-      "id": "gobierno-cordoba",
-      "name": "Gobierno de la Provincia de Córdoba",
-      "type": "state_org",
-      "aliases": ["Gobierno de Córdoba", "Gobierno de la Provincia de Córdoba", "Provincia de Córdoba", "Córdoba Entre Todos"],
-      "parent_entity_id": null,
-      "official_accounts": {
-        "google": [
-          "AR09162031554451472385"
-        ],
-        "meta": []
-      },
-      "evidence_url": "https://www.cba.gov.ar/"
-    },
-    {
-      "id": "sergio-unac",
-      "name": "Sergio Uñac",
-      "type": "person",
-      "aliases": ["Uñac", "Sergio Uñac"],
-      "parent_entity_id": "partido-justicialista",
-      "official_accounts": { "google": [], "meta": [] }
-    },
-    {
-      "id": "carmen-alvarez-rivero",
-      "name": "Carmen Álvarez Rivero",
-      "type": "person",
-      "aliases": ["Carmen Álvarez Rivero", "Álvarez Rivero", "Carmen Alvarez Rivero"],
-      "parent_entity_id": "la-libertad-avanza",
-      "official_accounts": { "google": [], "meta": [] }
-    },
-    {
-      "id": "alberto-weretilneck",
-      "name": "Alberto Weretilneck",
-      "type": "person",
-      "aliases": ["Alberto Weretilneck", "Weretilneck"],
-      "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] }
     }
   ]
 }
