@@ -45,11 +45,25 @@
       "id": "fuerza-patria",
       "name": "Fuerza Patria (ex Unión por la Patria)",
       "type": "coalition",
-      "aliases": ["Fuerza Patria", "Unión por la Patria", "UxP", "Frente de Todos", "Peronismo", "Kirchnerismo"],
+      "aliases": [
+        "Fuerza Patria",
+        "Fuerza Patria Capital Federal",
+        "Fuerza Patria PBA",
+        "Fuerza Entre Ríos",
+        "Unión por la Patria",
+        "UxP",
+        "Frente de Todos",
+        "Peronismo",
+        "Kirchnerismo"
+      ],
       "parent_entity_id": null,
       "official_accounts": {
         "google": [
-          "AR07274708712818737153"
+          "AR07274708712818737153",
+          "AR13605727812655775745",
+          "AR03608428782462959617",
+          "AR07946901004794986497",
+          "AR00397208505498468353"
         ],
         "meta": []
       },
@@ -79,6 +93,30 @@
         "meta": []
       },
       "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
+    },
+    {
+      "id": "santa-fe-para-todos",
+      "name": "Santa Fe para Todos",
+      "type": "coalition",
+      "aliases": ["Santa Fe para Todos"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": {
+        "google": ["AR01317523686684622849"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR01317523686684622849?region=AR"
+    },
+    {
+      "id": "union-por-san-luis",
+      "name": "Unión por San Luis",
+      "type": "coalition",
+      "aliases": ["Unión Por San Luis", "Unión por San Luis"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": {
+        "google": ["AR10541413181199220737"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR10541413181199220737?region=AR"
     },
     {
       "id": "pro",
@@ -130,7 +168,15 @@
       "id": "provincias-unidas",
       "name": "Provincias Unidas",
       "type": "coalition",
-      "aliases": ["Provincias Unidas", "Provincias Unidas Córdoba", "Hacemos Unidos por Córdoba", "Ciudadanos Unidos"],
+      "aliases": [
+        "Provincias Unidas",
+        "Provincias Unidas Córdoba",
+        "Hacemos Unidos por Córdoba",
+        "Ciudadanos Unidos",
+        "Santa Fe Puede",
+        "Un País Normal",
+        "Despierta Chubut"
+      ],
       "parent_entity_id": null,
       "official_accounts": {
         "google": [
@@ -161,6 +207,90 @@
       "evidence_url": "https://adstransparency.google.com/advertiser/AR07519056480394280961?region=AR"
     },
     {
+      "id": "vamos-corrientes",
+      "name": "Vamos Corrientes",
+      "type": "coalition",
+      "aliases": ["Vamos Corrientes", "VAMOS CORRIENTES A. P."],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR06634407480728223745"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR06634407480728223745?region=AR"
+    },
+    {
+      "id": "nuevos-aires",
+      "name": "Nuevos Aires",
+      "type": "coalition",
+      "aliases": ["Nuevos Aires", "NUEVOS AIRES A. P."],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR14994202194406801409"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR14994202194406801409?region=AR"
+    },
+    {
+      "id": "frente-participacion-neuquina",
+      "name": "El Frente y la Participación Neuquina",
+      "type": "party",
+      "aliases": ["El Frente y la Participación Neuquina", "El Frente y la Participacion Neuquina"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR03257167751197753345"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR03257167751197753345?region=AR"
+    },
+    {
+      "id": "movimiento-popular-neuquino",
+      "name": "Movimiento Popular Neuquino",
+      "type": "party",
+      "aliases": ["Movimiento Popular Neuquino", "MPN"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["1353807607809707"]
+      },
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
+    },
+    {
+      "id": "ser-santa-cruz",
+      "name": "Somos Energía para Renovar Santa Cruz (SER)",
+      "type": "party",
+      "aliases": ["SER Santa Cruz", "Somos Energía para Renovar Santa Cruz", "SOMOS ENERGIA PARA RENOVAR SANTA CRUZ (SER)"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR09938899913192505345"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR09938899913192505345?region=AR"
+    },
+    {
+      "id": "es-ahora",
+      "name": "Es Ahora",
+      "type": "coalition",
+      "aliases": ["Es Ahora", "ES AHORA A. P."],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR00059331245162627073"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR00059331245162627073?region=AR"
+    },
+    {
+      "id": "defendamos-cordoba",
+      "name": "Defendamos Córdoba",
+      "type": "coalition",
+      "aliases": ["Defendamos Córdoba", "DEFENDAMOS CORDOBA A. P. - ALIANZA"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR14407005432612651009"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR14407005432612651009?region=AR"
+    },
+    {
       "id": "frente-de-izquierda",
       "name": "Frente de Izquierda y de Trabajadores - Unidad",
       "type": "coalition",
@@ -180,7 +310,8 @@
       "parent_entity_id": "frente-de-izquierda",
       "official_accounts": {
         "google": [
-          "AR02887872581753372673"
+          "AR02887872581753372673",
+          "AR08001709958632570881"
         ],
         "meta": []
       },
@@ -331,9 +462,12 @@
       "id": "juan-schiaretti",
       "name": "Juan Schiaretti",
       "type": "person",
-      "aliases": ["Schiaretti", "Juan Schiaretti"],
+      "aliases": ["Schiaretti", "Juan Schiaretti", "Un País Normal"],
       "parent_entity_id": "provincias-unidas",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": ["AR01562599846353829889"],
+        "meta": []
+      }
     },
     {
       "id": "martin-llaryora",
@@ -347,9 +481,56 @@
       "id": "maximiliano-pullaro",
       "name": "Maximiliano Pullaro",
       "type": "person",
-      "aliases": ["Pullaro", "Maximiliano Pullaro"],
+      "aliases": ["Pullaro", "Maximiliano Pullaro", "Maxi Pullaro", "Santa Fe Puede"],
       "parent_entity_id": "provincias-unidas",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": ["AR16254887469307133953"],
+        "meta": ["465558466800210"]
+      }
+    },
+    {
+      "id": "ignacio-torres",
+      "name": "Ignacio Torres",
+      "type": "person",
+      "aliases": ["Ignacio Torres", "Nacho Torres", "Despierta Chubut"],
+      "parent_entity_id": "provincias-unidas",
+      "official_accounts": {
+        "google": ["AR01542213973061926913"],
+        "meta": ["227513130941976"]
+      }
+    },
+    {
+      "id": "alfredo-cornejo",
+      "name": "Alfredo Cornejo",
+      "type": "person",
+      "aliases": ["Alfredo Cornejo", "Cornejo"],
+      "parent_entity_id": "ucr",
+      "official_accounts": {
+        "google": [],
+        "meta": ["714605368619727"]
+      }
+    },
+    {
+      "id": "claudio-poggi",
+      "name": "Claudio Poggi",
+      "type": "person",
+      "aliases": ["Claudio Poggi", "Gobernador Claudio Poggi", "Poggi"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["172332092636723"]
+      }
+    },
+    {
+      "id": "gustavo-saenz",
+      "name": "Gustavo Sáenz",
+      "type": "person",
+      "aliases": ["Gustavo Sáenz", "Gustavo Saenz", "Sáenz"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["903786839489290"]
+      }
     },
     {
       "id": "myriam-bregman",
@@ -399,10 +580,10 @@
       "id": "alberto-weretilneck",
       "name": "Alberto Weretilneck",
       "type": "person",
-      "aliases": ["Alberto Weretilneck", "Weretilneck"],
+      "aliases": ["Alberto Weretilneck", "Weretilneck", "Juntos Somos Río Negro"],
       "parent_entity_id": null,
       "official_accounts": {
-        "google": [],
+        "google": ["AR04320320041271689217"],
         "meta": ["610852822271706"]
       }
     },
@@ -459,6 +640,18 @@
         "meta": ["174545086044880"]
       },
       "evidence_url": "https://www.santafe.gob.ar/"
+    },
+    {
+      "id": "gobierno-mendoza",
+      "name": "Gobierno de la Provincia de Mendoza",
+      "type": "state_org",
+      "aliases": ["Mendoza Gobierno", "Gobierno de Mendoza", "Provincia de Mendoza"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": ["512943395534500"]
+      },
+      "evidence_url": "https://www.mendoza.gov.ar/"
     },
     {
       "id": "gobierno-neuquen",
@@ -649,6 +842,18 @@
         "meta": ["156057357762712"]
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR01381136172427771905?region=AR"
+    },
+    {
+      "id": "el-litoral",
+      "name": "El Litoral S.R.L.",
+      "type": "media",
+      "aliases": ["El Litoral", "El Litoral S.R.L.", "Diario El Litoral"],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": ["AR06989997873387536385"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR06989997873387536385?region=AR"
     },
     {
       "id": "artear",
