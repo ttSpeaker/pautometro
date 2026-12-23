@@ -20,6 +20,14 @@ describe('Google BigQuery Ingester', () => {
     expect(sql).toContain('bigquery-public-data.google_political_ads.creative_stats');
     expect(sql).toContain("advertiser_id = 'AR123'");
     expect(sql).toContain('LIMIT 50');
+
+    const sqlNoLimit = ingester.buildCreativesQuery(undefined, null);
+    expect(sqlNoLimit).not.toContain('LIMIT');
+    expect(sqlNoLimit).toContain("regions LIKE '%AR%'");
+
+    const sqlWithDates = ingester.buildCreativesQuery(undefined, 100, '2023-01-01', '2023-12-31');
+    expect(sqlWithDates).toContain("first_served_timestamp >= TIMESTAMP('2023-01-01')");
+    expect(sqlWithDates).toContain("first_served_timestamp <= TIMESTAMP('2023-12-31 23:59:59')");
   });
 
   it('fetches and normalizes advertisers using client interface', async () => {

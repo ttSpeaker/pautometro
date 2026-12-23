@@ -16,7 +16,7 @@ for (const cand of envCandidates) {
 }
 
 import { getDb } from '@gastos/db/client';
-import { advertisers, rawAds } from '@gastos/db/schema';
+import { advertisers } from '@gastos/db/schema';
 import { sql } from 'drizzle-orm';
 import { resolveAdvertiserMatch, loadEntitiesJson } from '@gastos/shared';
 import { GoogleBigQueryIngester, createBigQueryClient } from '../google/bigquery-ingester.js';
@@ -29,21 +29,49 @@ import { FxService } from '../fx/fx-service.js';
 import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
 import { DolarApiProvider } from '../fx/dolar-api.js';
 import type { NormalizedAdvertiser, NormalizedAd } from '../types.js';
+import { upsertRawAdsInChunks } from '../upsert.js';
+import { getPlatformWatermark, formatWatermarkDate } from '../watermark.js';
 
 export interface IngestGoogleOptions {
-  creativesLimit?: number;
-  rateType?: 'oficial' | 'mep';
+  creativesLimit?: number | null | undefined;
+  rateType?: 'oficial' | 'mep' | undefined;
+  batchSize?: number | undefined;
+  recalculateAdvertisers?: boolean | undefined;
+  dateMin?: string | Date | undefined;
+  dateMax?: string | Date | undefined;
+  skipExisting?: boolean | undefined;
 }
-
 export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Promise<{
   advertisersCount: number;
   adsCount: number;
   fxCount: number;
 }> {
   const rateType = options.rateType ?? 'oficial';
-  const creativesLimit = options.creativesLimit ?? (process.env['GOOGLE_INGEST_LIMIT'] ? parseInt(process.env['GOOGLE_INGEST_LIMIT'], 10) : 1000);
+  let creativesLimit: number | null = 1000;
+  if (options.creativesLimit !== undefined) {
+    creativesLimit = options.creativesLimit;
+  } else if (process.env['GOOGLE_INGEST_LIMIT']) {
+    if (process.env['GOOGLE_INGEST_LIMIT'].toLowerCase() === 'none' || process.env['GOOGLE_INGEST_LIMIT'].toLowerCase() === 'all' || process.env['GOOGLE_INGEST_LIMIT'].toLowerCase() === 'null') {
+      creativesLimit = null;
+    } else {
+      creativesLimit = parseInt(process.env['GOOGLE_INGEST_LIMIT'], 10);
+    }
+  }
 
+  const recalculateAdvertisers = options.recalculateAdvertisers ?? true;
+
+  const db = getDb();
   const fxService = new FxService();
+
+  // Precargar tasas de Neon en memoria
+  try {
+    const loadedCount = await fxService.loadFromDatabase();
+    if (loadedCount > 0) {
+      console.log(`Tasas FX precargadas en memoria desde base de datos: ${loadedCount}`);
+    }
+  } catch {
+    // Continuar si la base de datos no está disponible aún
+  }
 
   // 1. Sync FX rates from ArgentinaDatos
   try {
@@ -64,6 +92,19 @@ export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Pro
 
   const fxCount = await fxService.syncToDatabase();
   console.log(`✅ ${fxCount} tasas de cambio sincronizadas en Neon.`);
+
+  // Watermark incremental: si no se especifica dateMin ni es full backfill ilimitado
+  let dateMin = options.dateMin ?? process.env['GOOGLE_DATE_MIN'];
+  const dateMax = options.dateMax ?? process.env['GOOGLE_DATE_MAX'];
+  const skipExisting = options.skipExisting ?? process.env['BACKFILL_SKIP_EXISTING'] === 'true';
+
+  if (!dateMin && creativesLimit !== null) {
+    const watermark = await getPlatformWatermark('google', db);
+    if (watermark) {
+      dateMin = formatWatermarkDate(watermark);
+      console.log(`⏱️ Watermark incremental Google: avisos desde ${dateMin} (MAX(first_served) - 3 días)`);
+    }
+  }
 
   let normalizedAdvertisers: NormalizedAdvertiser[] = [];
   let normalizedAds: NormalizedAd[] = [];
@@ -105,8 +146,10 @@ export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Pro
 
     normalizedAdvertisers = advs;
 
-    console.log(`Consultando creativos de Argentina (límite: ${creativesLimit})...`);
-    normalizedAds = await bq.fetchCreatives(undefined, creativesLimit, rateType);
+    console.log(
+      `Consultando creativos de Argentina (${creativesLimit === null ? 'sin límite - todos los registros históricos' : `límite: ${creativesLimit}`}${dateMin ? ` desde ${dateMin}` : ''}${dateMax ? ` hasta ${dateMax}` : ''})...`
+    );
+    normalizedAds = await bq.fetchCreatives(undefined, creativesLimit, rateType, dateMin, dateMax);
   } else {
     console.log('📁 Modo CSV Bundle activo: procesando archivos locales...');
     const statsPath = path.resolve(process.cwd(), 'google-political-ads-transparency-bundle/google-political-ads-advertiser-stats.csv');
@@ -136,12 +179,13 @@ export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Pro
         limit: creativesLimit,
         fxService,
         fxRateType: rateType,
+        dateMin: typeof dateMin === 'string' ? dateMin : dateMin?.toISOString().slice(0, 10),
+        dateMax: typeof dateMax === 'string' ? dateMax : dateMax?.toISOString().slice(0, 10),
       });
     }
   }
 
   // Persist into Neon database idempotently
-  const db = getDb();
   const knownAdvertisers = new Set<string>();
   const entities = loadEntitiesJson();
 
@@ -244,64 +288,34 @@ export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Pro
     }
   }
 
-  // Upsert ads in batches
-  const adBatchSize = 100;
-  for (let i = 0; i < normalizedAds.length; i += adBatchSize) {
-    const chunk = normalizedAds.slice(i, i + adBatchSize);
-    for (const ad of chunk) {
-      await db
-        .insert(rawAds)
-        .values({
-          id: ad.id,
-          platform: ad.platform,
-          platformAdId: ad.platformAdId,
-          advertiserId: ad.advertiserId,
-          adUrl: ad.adUrl,
-          adType: ad.adType,
-          impressionsBucket: ad.impressionsBucket,
-          spendRangeMinArs: ad.spendRangeMinArs !== undefined ? ad.spendRangeMinArs.toFixed(2) : null,
-          spendRangeMaxArs: ad.spendRangeMaxArs !== undefined ? ad.spendRangeMaxArs.toFixed(2) : null,
-          spendRangeMinUsd: ad.spendRangeMinUsd !== undefined ? ad.spendRangeMinUsd.toFixed(2) : null,
-          spendRangeMaxUsd: ad.spendRangeMaxUsd !== undefined ? ad.spendRangeMaxUsd.toFixed(2) : null,
-          spendRangeMinUsdHistorical:
-            ad.spendRangeMinUsdHistorical !== undefined
-              ? ad.spendRangeMinUsdHistorical.toFixed(2)
-              : null,
-          spendRangeMaxUsdHistorical:
-            ad.spendRangeMaxUsdHistorical !== undefined
-              ? ad.spendRangeMaxUsdHistorical.toFixed(2)
-              : null,
-          fxRateApplied: ad.fxRateApplied !== undefined ? ad.fxRateApplied.toFixed(4) : null,
-          firstServed: ad.firstServed,
-          lastServed: ad.lastServed,
-          numOfDays: ad.numOfDays,
-          ageTargeting: ad.ageTargeting,
-          genderTargeting: ad.genderTargeting,
-          geoTargetingIncluded: ad.geoTargetingIncluded,
-          geoTargetingExcluded: ad.geoTargetingExcluded,
-          isFundedByGrants: ad.isFundedByGrants ?? false,
-          rawPayload: ad.rawPayload,
-        })
-        .onConflictDoUpdate({
-          target: [rawAds.platform, rawAds.platformAdId],
-          set: {
-            spendRangeMinArs: ad.spendRangeMinArs !== undefined ? ad.spendRangeMinArs.toFixed(2) : null,
-            spendRangeMaxArs: ad.spendRangeMaxArs !== undefined ? ad.spendRangeMaxArs.toFixed(2) : null,
-            spendRangeMinUsdHistorical:
-              ad.spendRangeMinUsdHistorical !== undefined
-                ? ad.spendRangeMinUsdHistorical.toFixed(2)
-                : null,
-            spendRangeMaxUsdHistorical:
-              ad.spendRangeMaxUsdHistorical !== undefined
-                ? ad.spendRangeMaxUsdHistorical.toFixed(2)
-                : null,
-            fxRateApplied: ad.fxRateApplied !== undefined ? ad.fxRateApplied.toFixed(4) : null,
-            firstServed: ad.firstServed,
-            lastServed: ad.lastServed,
-            updatedAt: new Date(),
-          },
-        });
-    }
+  // Upsert ads in chunks of 500
+  console.log(
+    `Persistiendo ${normalizedAds.length} anuncios en raw_ads en chunks de 500 (skipExisting: ${skipExisting})...`
+  );
+  await upsertRawAdsInChunks(db, normalizedAds, { chunkSize: 500, skipExisting });
+
+  // Recalcular agregados de anunciantes en Neon si corresponde
+  if (recalculateAdvertisers) {
+    console.log('Recalculando agregados de anunciantes en Neon...');
+    await db.execute(sql`
+      UPDATE advertisers a
+      SET 
+        total_creatives = sub.cnt,
+        spend_ars = sub.sum_ars,
+        spend_usd = sub.sum_usd,
+        updated_at = NOW()
+      FROM (
+        SELECT 
+          advertiser_id,
+          count(distinct id)::int as cnt,
+          coalesce(sum(coalesce(spend_range_max_ars, spend_range_min_ars, 0)), 0)::numeric(18,2) as sum_ars,
+          coalesce(sum(coalesce(spend_range_max_usd_historical, spend_range_min_usd_historical, 0)), 0)::numeric(18,2) as sum_usd
+        FROM raw_ads
+        WHERE platform = 'google'
+        GROUP BY advertiser_id
+      ) sub
+      WHERE a.id = sub.advertiser_id AND a.platform = 'google';
+    `);
   }
 
   return {

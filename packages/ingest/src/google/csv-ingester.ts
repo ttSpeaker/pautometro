@@ -7,9 +7,11 @@ import type { FxRateType } from '../fx/types.js';
 
 export interface ParseOptions {
   regionFilter?: string | undefined; // Default: 'AR'
-  limit?: number | undefined;
+  limit?: number | null | undefined;
   fxService?: FxService | undefined;
   fxRateType?: FxRateType | undefined;
+  dateMin?: string | undefined;
+  dateMax?: string | undefined;
 }
 
 function toRawString(val: unknown): string | undefined {
@@ -247,6 +249,15 @@ export async function parseGoogleCreativesStream(
       parseFloat(row.Spend_Range_Min_ARS ?? '0') > 0;
 
     if (isAr) {
+      const servedDate = toRawString(row.First_Served_Timestamp) || toRawString(row.Date_Range_Start);
+      const servedDateStr = servedDate ? servedDate.slice(0, 10) : undefined;
+      if (options.dateMin && servedDateStr && servedDateStr < options.dateMin) {
+        continue;
+      }
+      if (options.dateMax && servedDateStr && servedDateStr > options.dateMax) {
+        continue;
+      }
+
       results.push(normalizeGoogleAd(row, fxService, fxRateType));
       if (results.length >= limit) {
         break;

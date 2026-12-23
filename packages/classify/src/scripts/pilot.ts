@@ -48,8 +48,8 @@ export async function runPilotClassification(): Promise<{
   const adsToProcess = allAds.slice(0, batchLimit);
 
   console.log(`Iniciando piloto de clasificación IA con OpenRouter sobre ${adsToProcess.length} anuncios...`);
-  console.log(`Modelo Rápido (L1): ${process.env['LLM_MODEL_FAST'] || 'google/gemini-2.5-flash'}`);
-  console.log(`Modelo Fuerte (L2): ${process.env['LLM_MODEL_STRONG'] || 'anthropic/claude-3.5-sonnet'}`);
+  console.log(`Modelo Rápido (L1): ${process.env['LLM_MODEL_FAST'] || 'google/gemini-2.5-flash-lite'}`);
+  console.log(`Modelo Fuerte (L2): ${process.env['LLM_MODEL_STRONG'] || 'openai/gpt-4o-mini'}`);
   console.log(`Freno de seguridad: CLASSIFY_BATCH_LIMIT=${batchLimit}\n`);
 
   const classifier = new AdClassifier();

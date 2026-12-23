@@ -15,24 +15,274 @@ for (const cand of envCandidates) {
   }
 }
 
-import { runMetaSampleIngestion } from './sample-meta.js';
+import { getDb } from '@gastos/db/client';
+import { sql } from 'drizzle-orm';
+import { resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
+import { MetaAdsClient, DEFAULT_META_FIELDS } from '../meta/client.js';
+import type { MetaAdItem } from '../meta/types.js';
+import { FxService } from '../fx/fx-service.js';
+import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
+import { DolarApiProvider } from '../fx/dolar-api.js';
+import { upsertRawAdsInChunks, upsertAdvertisersInChunks } from '../upsert.js';
+import { getPlatformWatermark, formatWatermarkDate } from '../watermark.js';
 
-async function main() {
+export interface IngestMetaOptions {
+  limit?: number | null | undefined;
+  dateMin?: string | undefined;
+  dateMax?: string | undefined;
+  skipExisting?: boolean | undefined;
+  client?: MetaAdsClient | undefined;
+  fxService?: FxService | undefined;
+  maxPagesPerQuery?: number | undefined;
+}
+
+export function parseMetaLimit(envVal?: string): number | null {
+  if (!envVal) return null;
+  const lower = envVal.trim().toLowerCase();
+  if (lower === 'none' || lower === 'all' || lower === 'null' || lower === '0') {
+    return null;
+  }
+  const parsed = parseInt(envVal, 10);
+  return isNaN(parsed) ? null : parsed;
+}
+
+export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise<{
+  adsCollected: number;
+  advertisersSaved: number;
+  adsSaved: number;
+}> {
   const token = process.env['META_ACCESS_TOKEN'];
   if (!token) {
-    console.log('⚠️ META_ACCESS_TOKEN no está configurado. Omitiendo paso de ingesta de Meta.');
-    process.exit(0);
+    console.warn('⚠️ META_ACCESS_TOKEN no está definido en el entorno. Omitiendo ingesta de Meta.');
+    return { adsCollected: 0, advertisersSaved: 0, adsSaved: 0 };
   }
 
-  const limit = parseInt(process.env['META_INGEST_LIMIT'] || '300', 10);
-  console.log(`🚀 Iniciando ingesta de producción de Meta Ad Library (límite: ${limit} anuncios)...`);
+  const client = options.client ?? new MetaAdsClient({ accessToken: token });
+  const maxPages = options.maxPagesPerQuery ?? 100;
+  const db = getDb();
 
-  const result = await runMetaSampleIngestion({ limit });
+  // 1. Precargar tasas de cambio en memoria
+  const fxService = options.fxService ?? new FxService();
+  try {
+    const loadedCount = await fxService.loadFromDatabase();
+    if (loadedCount > 0) {
+      console.log(`Tasas FX precargadas en memoria desde base de datos: ${loadedCount}`);
+    }
+  } catch {
+    // Continuar
+  }
+
+  try {
+    const argentinaDatos = new ArgentinaDatosProvider();
+    const fetchedRates = await argentinaDatos.fetchHistoricalRates('2022-01-01');
+    fxService.addRates(fetchedRates);
+  } catch {
+    // Continuar con tasas existentes
+  }
+
+  try {
+    const dolarApi = new DolarApiProvider();
+    const today = await dolarApi.fetchCurrentRates();
+    if (today) fxService.addRates([today]);
+  } catch {
+    // Continuar
+  }
+
+  try {
+    await fxService.syncToDatabase();
+  } catch {
+    // Continuar
+  }
+
+  // 2. Determinar límites y fechas (Watermark incremental)
+  let limit: number | null = null;
+  if (options.limit !== undefined) {
+    limit = options.limit;
+  } else if (process.env['META_INGEST_LIMIT']) {
+    limit = parseMetaLimit(process.env['META_INGEST_LIMIT']);
+  }
+
+  let dateMin = options.dateMin ?? process.env['META_DATE_MIN'];
+  const dateMax = options.dateMax ?? process.env['META_DATE_MAX'];
+  const skipExisting = options.skipExisting ?? process.env['BACKFILL_SKIP_EXISTING'] === 'true';
+
+  if (!dateMin && limit !== null) {
+    const watermark = await getPlatformWatermark('meta', db);
+    if (watermark) {
+      dateMin = formatWatermarkDate(watermark);
+      console.log(`⏱️ Watermark incremental Meta: avisos desde ${dateMin} (MAX(first_served) - 3 días)`);
+    }
+  }
 
   console.log('='.repeat(80));
-  console.log(`✅ INGESTA DE META (PRODUCCIÓN) COMPLETADA:`);
-  console.log(`- Anuncios procesados: ${result.adsProcessed}`);
-  console.log(`- Anunciantes actualizados: ${result.advertisersSaved}`);
+  console.log('🚀 INGESTA DE META AD LIBRARY (ARGENTINA)');
+  console.log(`- ad_active_status: ALL`);
+  console.log(`- Límite de avisos: ${limit === null ? 'Ilimitado (hasta agotar páginas)' : limit}`);
+  if (dateMin || dateMax) {
+    console.log(`- Ventana de entrega: ${dateMin ?? 'inicio'} -> ${dateMax ?? 'actualidad'}`);
+  }
+  console.log(`- skipExisting: ${skipExisting}`);
+  console.log('='.repeat(80));
+
+  const entitiesList = loadEntitiesJson();
+  const metaPageIds = entitiesList.flatMap((e: EntityData) => {
+    const acc = e.official_accounts;
+    if (!acc) return [];
+    if (Array.isArray(acc)) return acc;
+    return acc.meta ?? [];
+  });
+  const collectedAds = new Map<string, MetaAdItem>();
+
+  // 3. Consultar páginas oficiales registradas en data/entities.json (lotes de 10)
+  if (metaPageIds.length > 0) {
+    console.log(`Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10...`);
+    const pageIdBatchSize = 10;
+    for (let i = 0; i < metaPageIds.length; i += pageIdBatchSize) {
+      if (limit !== null && collectedAds.size >= limit) break;
+
+      const batch = metaPageIds.slice(i, i + pageIdBatchSize);
+      try {
+        for await (const pageItems of client.iterateAds(
+          {
+            searchPageIds: batch,
+            adReachedCountries: ['AR'],
+            adType: 'POLITICAL_AND_ISSUE_ADS',
+            adActiveStatus: 'ALL',
+            fields: DEFAULT_META_FIELDS,
+            limit: 500,
+            adDeliveryDateMin: dateMin,
+            adDeliveryDateMax: dateMax,
+          },
+          maxPages
+        )) {
+          for (const item of pageItems) {
+            collectedAds.set(item.id, item);
+            if (limit !== null && collectedAds.size >= limit) break;
+          }
+          if (limit !== null && collectedAds.size >= limit) break;
+        }
+      } catch (err) {
+        console.warn(
+          `[Meta Ingest] Error consultando páginas [${batch.join(', ')}]:`,
+          err instanceof Error ? err.message : err
+        );
+      }
+    }
+  }
+
+  // 4. Consultar archivo general de Argentina con search_terms=""
+  if (limit === null || collectedAds.size < limit) {
+    console.log('Consultando archivo general de Meta para Argentina con search_terms="" (limit=500)...');
+    try {
+      for await (const pageItems of client.iterateAds(
+        {
+          searchTerms: '',
+          adReachedCountries: ['AR'],
+          adType: 'POLITICAL_AND_ISSUE_ADS',
+          adActiveStatus: 'ALL',
+          fields: DEFAULT_META_FIELDS,
+          limit: 500,
+          adDeliveryDateMin: dateMin,
+          adDeliveryDateMax: dateMax,
+        },
+        maxPages
+      )) {
+        for (const item of pageItems) {
+          collectedAds.set(item.id, item);
+          if (limit !== null && collectedAds.size >= limit) break;
+        }
+        if (limit !== null && collectedAds.size >= limit) break;
+      }
+    } catch (err) {
+      console.warn(
+        '[Meta Ingest] Error consultando search_terms="":',
+        err instanceof Error ? err.message : err
+      );
+    }
+  }
+
+  console.log(`✅ Total de anuncios únicos recopilados de Meta: ${collectedAds.size}`);
+
+  // 5. Preparar anunciantes y anuncios normalizados
+  const advertisersMap = new Map<string, ReturnType<typeof client.normalizeAdvertiser> & {
+    bylineNormalized?: string | null;
+    entityId?: string | null;
+    isOfficial?: boolean;
+    matchSource?: 'verified' | 'rule' | null;
+    inferredType?: 'state_org' | 'party' | 'media' | 'agency' | null;
+  }>();
+
+  for (const item of collectedAds.values()) {
+    if (!advertisersMap.has(item.page_id)) {
+      const match = resolveAdvertiserMatch(
+        {
+          platform: 'meta',
+          platformId: item.page_id,
+          name: item.page_name,
+          byline: item.bylines ?? null,
+        },
+        entitiesList
+      );
+
+      const normAdv = client.normalizeAdvertiser(item);
+      advertisersMap.set(item.page_id, {
+        ...normAdv,
+        entityId: match.entityId,
+        isOfficial: match.isOfficial,
+        matchSource: match.matchSource,
+        inferredType: match.inferredType,
+      });
+    }
+  }
+
+  // 6. Bulk upsert de anunciantes en chunks de 500
+  const advList = Array.from(advertisersMap.values());
+  console.log(`Guardando ${advList.length} anunciantes en chunks de 500...`);
+  const advertisersSaved = await upsertAdvertisersInChunks(db, advList, { chunkSize: 500 });
+
+  // 7. Bulk upsert de raw_ads en chunks de 500
+  const adsList = Array.from(collectedAds.values()).map((item) =>
+    client.normalizeAd(item, fxService, 'mep')
+  );
+  console.log(`Guardando ${adsList.length} anuncios en raw_ads en chunks de 500 (skipExisting: ${skipExisting})...`);
+  const adsSaved = await upsertRawAdsInChunks(db, adsList, { chunkSize: 500, skipExisting });
+
+  // 8. Recalcular agregados de anunciantes de Meta
+  console.log('Recalculando agregados de anunciantes de Meta en Neon...');
+  await db.execute(sql`
+    UPDATE advertisers a
+    SET 
+      total_creatives = sub.cnt,
+      spend_ars = sub.sum_ars,
+      spend_usd = sub.sum_usd,
+      updated_at = NOW()
+    FROM (
+      SELECT 
+        advertiser_id,
+        count(distinct id)::int as cnt,
+        coalesce(sum(coalesce(spend_range_max_ars, spend_range_min_ars, 0)), 0)::numeric(18,2) as sum_ars,
+        coalesce(sum(coalesce(spend_range_max_usd_historical, spend_range_min_usd_historical, 0)), 0)::numeric(18,2) as sum_usd
+      FROM raw_ads
+      WHERE platform = 'meta'
+      GROUP BY advertiser_id
+    ) sub
+    WHERE a.id = sub.advertiser_id AND a.platform = 'meta';
+  `);
+
+  return {
+    adsCollected: collectedAds.size,
+    advertisersSaved,
+    adsSaved,
+  };
+}
+
+async function main() {
+  const result = await runMetaIngestion();
+
+  console.log('='.repeat(80));
+  console.log(`✅ INGESTA DE META FINALIZADA:`);
+  console.log(`- Anuncios recopilados: ${result.adsCollected}`);
+  console.log(`- Anunciantes guardados/actualizados: ${result.advertisersSaved}`);
   console.log(`- Anuncios persistidos en raw_ads: ${result.adsSaved}`);
   console.log('='.repeat(80));
 

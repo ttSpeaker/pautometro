@@ -50,21 +50,28 @@ export class MetaAdsClient {
     const url = new URL(`${this.baseUrl}/${this.apiVersion}/ads_archive`);
     url.searchParams.set('access_token', this.accessToken);
     url.searchParams.set('ad_type', params.adType ?? 'POLITICAL_AND_ISSUE_ADS');
+    url.searchParams.set('ad_active_status', params.adActiveStatus ?? 'ALL');
 
     const countries = params.adReachedCountries ?? ['AR'];
     url.searchParams.set('ad_reached_countries', JSON.stringify(countries));
 
-    if (params.searchTerms) {
+    if (params.searchTerms !== undefined) {
       url.searchParams.set('search_terms', params.searchTerms);
     }
     if (params.searchPageIds && params.searchPageIds.length > 0) {
       url.searchParams.set('search_page_ids', JSON.stringify(params.searchPageIds));
     }
-    if (params.limit) {
-      url.searchParams.set('limit', String(Math.min(params.limit, 100)));
+    if (params.limit !== undefined) {
+      url.searchParams.set('limit', String(Math.min(params.limit, 500)));
     }
     if (params.after) {
       url.searchParams.set('after', params.after);
+    }
+    if (params.adDeliveryDateMin) {
+      url.searchParams.set('ad_delivery_date_min', params.adDeliveryDateMin);
+    }
+    if (params.adDeliveryDateMax) {
+      url.searchParams.set('ad_delivery_date_max', params.adDeliveryDateMax);
     }
 
     const fields = params.fields ?? DEFAULT_META_FIELDS;
@@ -83,17 +90,22 @@ export class MetaAdsClient {
 
       const body = (await response.json()) as MetaAdsResponse;
 
-      // Rate limit check: status 429 or Meta Graph error code 613 (Calls to this api have exceeded the rate limit)
+      // Rate limit check: status 429, Meta Graph error code 613 (calls exceeded limit),
+      // code 17 (user request limit reached), or subcode 80004
       const isRateLimited =
         response.status === 429 ||
         body.error?.code === 613 ||
+        body.error?.code === 17 ||
         body.error?.error_subcode === 80004;
 
       if (isRateLimited) {
         if (attempt < this.maxRetries) {
           attempt++;
           const backoff = this.initialBackoffMs * Math.pow(2, attempt - 1);
-          const jitter = Math.floor(Math.random() * 100);
+          const jitter = Math.floor(Math.random() * 50);
+          console.warn(
+            `[Meta Client] Rate limit detectado (HTTP ${response.status} / Error Code ${body.error?.code ?? 'N/A'}). Esperando ${backoff + jitter}ms antes del reintento ${attempt}/${this.maxRetries}...`
+          );
           await new Promise((resolve) => setTimeout(resolve, backoff + jitter));
           continue;
         } else {
@@ -122,16 +134,16 @@ export class MetaAdsClient {
 
   async *iterateAds(
     params: MetaAdsSearchParams = {},
-    maxPages = 10
+    maxPages = 100
   ): AsyncGenerator<MetaAdItem[], void, unknown> {
-    let currentAfter = params.after;
+    let nextUrl: URL | undefined = this.buildUrl({
+      limit: 500,
+      ...params,
+    });
     let pageCount = 0;
 
-    while (pageCount < maxPages) {
-      const pageResult = await this.getAdsPage({
-        ...params,
-        after: currentAfter,
-      });
+    while (nextUrl && pageCount < maxPages) {
+      const pageResult = await this.fetchWithRetry(nextUrl);
 
       if (!pageResult.data || pageResult.data.length === 0) {
         break;
@@ -140,12 +152,31 @@ export class MetaAdsClient {
       yield pageResult.data;
       pageCount++;
 
-      const nextCursor = pageResult.paging?.cursors?.after;
-      if (!nextCursor || nextCursor === currentAfter) {
+      // Recorrido automático de paging.next
+      if (pageResult.paging?.next) {
+        nextUrl = new URL(pageResult.paging.next);
+      } else if (pageResult.paging?.cursors?.after) {
+        // Fallback a cursor after si next no está presente
+        nextUrl = this.buildUrl({
+          limit: 500,
+          ...params,
+          after: pageResult.paging.cursors.after,
+        });
+      } else {
         break;
       }
-      currentAfter = nextCursor;
     }
+  }
+
+  async fetchPagedAds(
+    params: MetaAdsSearchParams = {},
+    maxPages = 100
+  ): Promise<MetaAdItem[]> {
+    const allAds: MetaAdItem[] = [];
+    for await (const page of this.iterateAds(params, maxPages)) {
+      allAds.push(...page);
+    }
+    return allAds;
   }
 
   normalizeAd(

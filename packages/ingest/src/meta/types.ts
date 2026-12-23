@@ -74,7 +74,10 @@ export interface MetaAdsSearchParams {
   searchPageIds?: string[] | undefined;
   adReachedCountries?: string[] | undefined;
   adType?: 'POLITICAL_AND_ISSUE_ADS' | 'ALL' | undefined;
+  adActiveStatus?: 'ACTIVE' | 'ALL' | 'INACTIVE' | undefined;
   limit?: number | undefined;
   after?: string | undefined;
+  adDeliveryDateMin?: string | undefined;
+  adDeliveryDateMax?: string | undefined;
   fields?: string[] | undefined;
 }

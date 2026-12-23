@@ -34,31 +34,71 @@ export interface BatchClassifyItem {
   modelUsed: string;
 }
 
+export interface PrioritizedAdCandidate {
+  id: string;
+  advertiser_name: string;
+  spend_range_max_usd_historical?: number | string | null | undefined;
+  first_served?: Date | string | null | undefined;
+  [key: string]: unknown;
+}
+
+export function sortAdsBySpendPriority<T extends PrioritizedAdCandidate>(ads: T[]): T[] {
+  return [...ads].sort((a, b) => {
+    const spendA =
+      a.spend_range_max_usd_historical !== null && a.spend_range_max_usd_historical !== undefined
+        ? typeof a.spend_range_max_usd_historical === 'number'
+          ? a.spend_range_max_usd_historical
+          : parseFloat(String(a.spend_range_max_usd_historical))
+        : null;
+
+    const spendB =
+      b.spend_range_max_usd_historical !== null && b.spend_range_max_usd_historical !== undefined
+        ? typeof b.spend_range_max_usd_historical === 'number'
+          ? b.spend_range_max_usd_historical
+          : parseFloat(String(b.spend_range_max_usd_historical))
+        : null;
+
+    // spend_range_max_usd_historical DESC NULLS LAST
+    if (spendA !== null && spendB === null) return -1;
+    if (spendA === null && spendB !== null) return 1;
+    if (spendA !== null && spendB !== null && spendA !== spendB) {
+      return spendB - spendA;
+    }
+
+    // first_served DESC
+    const timeA = a.first_served ? new Date(a.first_served).getTime() : 0;
+    const timeB = b.first_served ? new Date(b.first_served).getTime() : 0;
+    return timeB - timeA;
+  });
+}
+
+export function buildPendingAdsQuery(limit: number): string {
+  return `
+    SELECT r.id, r.platform, r.creative_hash, r.body_text, r.title_text,
+           a.name as advertiser_name, a.byline,
+           r.spend_range_max_usd_historical, r.first_served
+    FROM raw_ads r
+    JOIN advertisers a ON r.advertiser_id = a.id
+    LEFT JOIN creative_classifications c ON r.id = c.raw_ad_id
+    WHERE c.id IS NULL
+      AND (length(coalesce(r.body_text, '')) + length(coalesce(r.title_text, ''))) >= 20
+    ORDER BY r.spend_range_max_usd_historical DESC NULLS LAST, r.first_served DESC
+    LIMIT ${limit}
+  `.trim();
+}
+
 export async function runBatchClassification(): Promise<{
   processed: number;
   classified: number;
   skipped: number;
   tableData: BatchClassifyItem[];
 }> {
-  const batchLimit = parseInt(process.env['CLASSIFY_BATCH_LIMIT'] || '25', 10);
+  const batchLimit = parseInt(process.env['CLASSIFY_BATCH_LIMIT'] || '15', 10);
   const db = getDb();
 
-  // Find unclassified raw_ads with text, prioritizing Meta ads as requested
-  const unclassified = await db.execute(
-    sql.raw(`
-      SELECT r.id, r.platform, r.creative_hash, r.body_text, r.title_text,
-             a.name as advertiser_name, a.byline,
-             r.spend_range_max_usd_historical
-      FROM raw_ads r
-      JOIN advertisers a ON r.advertiser_id = a.id
-      LEFT JOIN creative_classifications c ON r.id = c.raw_ad_id
-      WHERE c.id IS NULL
-        AND r.platform = 'meta'
-        AND (length(coalesce(r.body_text, '')) + length(coalesce(r.title_text, ''))) >= 20
-      ORDER BY coalesce(r.spend_range_max_usd_historical, 0) DESC
-      LIMIT ${batchLimit * 2}
-    `)
-  );
+  // Find unclassified raw_ads with text, prioritized by highest historical USD spend and first_served
+  const querySql = buildPendingAdsQuery(batchLimit * 2);
+  const unclassified = await db.execute(sql.raw(querySql));
 
   const rows = unclassified as unknown as Array<{
     id: string;
@@ -69,6 +109,7 @@ export async function runBatchClassification(): Promise<{
     advertiser_name: string;
     byline: string | null;
     spend_range_max_usd_historical: string | null;
+    first_served: Date | string | null;
   }>;
 
   if (rows.length === 0) {

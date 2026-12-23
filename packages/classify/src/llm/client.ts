@@ -165,6 +165,8 @@ export interface ClassifierOptions {
   confidenceThreshold?: number | undefined;
   highSpendThresholdUsd?: number | undefined;
   forceStrongFallbackForLowConfidence?: boolean | undefined;
+  maxRetries?: number | undefined;
+  initialBackoffMs?: number | undefined;
 }
 
 export class AdClassifier {
@@ -175,6 +177,8 @@ export class AdClassifier {
   private confidenceThreshold: number;
   private highSpendThresholdUsd: number;
   private forceStrongFallbackForLowConfidence: boolean;
+  private maxRetries: number;
+  private initialBackoffMs: number;
 
   constructor(options: ClassifierOptions = {}) {
     const baseURL = process.env['LLM_BASE_URL'] || 'https://openrouter.ai/api/v1';
@@ -191,21 +195,34 @@ export class AdClassifier {
         },
       });
 
+    this.maxRetries = options.maxRetries ?? 3;
+    this.initialBackoffMs = options.initialBackoffMs ?? 1000;
+
     this.fastModel =
       options.fastModel ||
       process.env['LLM_MODEL_FAST'] ||
       'google/gemini-2.5-flash-lite';
 
+    const envStrong = process.env['LLM_MODEL_STRONG'];
     this.strongModel =
       options.strongModel ||
-      process.env['LLM_MODEL_STRONG'] ||
-      'google/gemini-2.5-flash';
+      (envStrong && envStrong !== 'google/gemini-2.5-flash'
+        ? envStrong
+        : 'openai/gpt-4o-mini');
 
     this.entitiesCatalog = options.entitiesCatalog ?? loadCatalogEntities();
     this.confidenceThreshold = options.confidenceThreshold ?? 0.75;
     this.highSpendThresholdUsd = options.highSpendThresholdUsd ?? 500;
     this.forceStrongFallbackForLowConfidence =
       options.forceStrongFallbackForLowConfidence ?? true;
+  }
+
+  getFastModel(): string {
+    return this.fastModel;
+  }
+
+  getStrongModel(): string {
+    return this.strongModel;
   }
 
   async classifySingle(ad: AdToClassify): Promise<ClassifiedAdResult> {
@@ -310,42 +327,73 @@ export class AdClassifier {
     inputTokens: number;
     outputTokens: number;
   }> {
-    const response = await this.client.chat.completions.create({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'ad_classification',
-          strict: true,
-          schema: OPENROUTER_JSON_SCHEMA,
-        },
-      },
-      // OpenRouter provider routing parameter as mandated in AGENTS.md
-      // @ts-expect-error OpenRouter custom parameter
-      provider: {
-        require_parameters: true,
-      },
-      temperature: 0.1,
-    });
+    let attempt = 0;
 
-    const choice = response.choices[0];
-    const rawContent = choice?.message?.content ?? '{}';
-    const json = JSON.parse(rawContent);
-    const parsed = adClassificationSchema.parse(json);
+    while (true) {
+      try {
+        const response = await this.client.chat.completions.create({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          response_format: {
+            type: 'json_schema',
+            json_schema: {
+              name: 'ad_classification',
+              strict: true,
+              schema: OPENROUTER_JSON_SCHEMA,
+            },
+          },
+          // OpenRouter provider routing parameter as mandated in AGENTS.md
+          // @ts-expect-error OpenRouter custom parameter
+          provider: {
+            require_parameters: true,
+          },
+          temperature: 0.1,
+        });
 
-    return {
-      parsed,
-      inputTokens: response.usage?.prompt_tokens ?? 0,
-      outputTokens: response.usage?.completion_tokens ?? 0,
-    };
+        const choice = response.choices[0];
+        const rawContent = choice?.message?.content ?? '{}';
+        const json = JSON.parse(rawContent);
+        const parsed = adClassificationSchema.parse(json);
+
+        return {
+          parsed,
+          inputTokens: response.usage?.prompt_tokens ?? 0,
+          outputTokens: response.usage?.completion_tokens ?? 0,
+        };
+      } catch (err: unknown) {
+        const isRateLimit =
+          (typeof err === 'object' &&
+            err !== null &&
+            ('status' in err || 'statusCode' in err) &&
+            (Number((err as { status?: number; statusCode?: number }).status) === 429 ||
+              Number((err as { status?: number; statusCode?: number }).statusCode) === 429)) ||
+          (err instanceof Error &&
+            (err.message.includes('429') || err.message.toLowerCase().includes('rate limit')));
+
+        if (isRateLimit && attempt < this.maxRetries) {
+          attempt++;
+          const backoff = this.initialBackoffMs * Math.pow(2, attempt - 1);
+          const jitter = Math.floor(Math.random() * 50);
+          console.warn(
+            `[AdClassifier] OpenRouter rate limit 429 detectado. Esperando ${backoff + jitter}ms antes del reintento ${attempt}/${this.maxRetries}...`
+          );
+          await new Promise((resolve) => setTimeout(resolve, backoff + jitter));
+          continue;
+        }
+
+        throw err;
+      }
+    }
   }
 
   private estimateCost(model: string, inTokens: number, outTokens: number): number {
     // Tarifas orientativas por millón de tokens en OpenRouter
+    if (model.includes('gpt-4o-mini') || model.includes('mini')) {
+      return (inTokens * 0.15 + outTokens * 0.6) / 1_000_000;
+    }
     if (model.includes('gemini-2.5-flash') || model.includes('flash')) {
       return (inTokens * 0.15 + outTokens * 0.6) / 1_000_000;
     }

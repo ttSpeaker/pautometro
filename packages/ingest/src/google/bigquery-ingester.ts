@@ -108,7 +108,12 @@ export class GoogleBigQueryIngester {
     `.trim();
   }
 
-  buildCreativesQuery(advertiserIds?: string[] | string | undefined, limit = 100): string {
+  buildCreativesQuery(
+    advertiserIds?: string[] | string | undefined,
+    limit: number | null = 100,
+    dateMin?: string | Date | undefined,
+    dateMax?: string | Date | undefined
+  ): string {
     let whereClause = "WHERE (regions LIKE '%AR%' OR spend_range_min_ars > 0)";
     if (advertiserIds) {
       if (Array.isArray(advertiserIds) && advertiserIds.length > 0) {
@@ -118,6 +123,18 @@ export class GoogleBigQueryIngester {
         whereClause += ` AND advertiser_id = '${advertiserIds}'`;
       }
     }
+
+    if (dateMin) {
+      const minStr = typeof dateMin === 'string' ? dateMin : dateMin.toISOString().slice(0, 10);
+      whereClause += ` AND first_served_timestamp >= TIMESTAMP('${minStr}')`;
+    }
+    if (dateMax) {
+      const maxStr = typeof dateMax === 'string' ? dateMax : dateMax.toISOString().slice(0, 10);
+      whereClause += ` AND first_served_timestamp <= TIMESTAMP('${maxStr} 23:59:59')`;
+    }
+
+    const limitClause = limit !== null && limit !== undefined ? `\n      LIMIT ${limit}` : '';
+
     return `
       SELECT
         ad_id AS Ad_ID,
@@ -143,8 +160,7 @@ export class GoogleBigQueryIngester {
         spend_range_max_ars AS Spend_Range_Max_ARS
       FROM \`${this.dataset}.creative_stats\`
       ${whereClause}
-      ORDER BY first_served_timestamp DESC
-      LIMIT ${limit}
+      ORDER BY first_served_timestamp DESC${limitClause}
     `.trim();
   }
 
@@ -193,13 +209,15 @@ export class GoogleBigQueryIngester {
 
   async fetchCreatives(
     advertiserIds?: string[] | string | undefined,
-    limit = 100,
-    fxRateType: FxRateType = 'oficial'
+    limit: number | null = 100,
+    fxRateType: FxRateType = 'oficial',
+    dateMin?: string | Date | undefined,
+    dateMax?: string | Date | undefined
   ): Promise<NormalizedAd[]> {
     if (!this.client) {
       throw new Error('BigQuery client not provided');
     }
-    const sql = this.buildCreativesQuery(advertiserIds, limit);
+    const sql = this.buildCreativesQuery(advertiserIds, limit, dateMin, dateMax);
     const [rows] = await this.client.query({ query: sql, location: 'US' });
     return (rows as GoogleCreativeStatsRow[]).map((row) =>
       normalizeGoogleAd(row, this.fxService, fxRateType)

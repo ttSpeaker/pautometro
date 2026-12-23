@@ -110,10 +110,11 @@ export function createMetaMockFetch(options: MockTransportOptions = {}): typeof 
     }
 
     let startIndex = 0;
-    if (after === 'cursor_page_2') {
-      startIndex = 2;
-    } else if (after === 'cursor_page_3') {
-      startIndex = 4;
+    if (after?.startsWith('cursor_page_')) {
+      const pageNum = parseInt(after.replace('cursor_page_', ''), 10);
+      if (!isNaN(pageNum)) {
+        startIndex = (pageNum - 1) * pageSize;
+      }
     }
 
     const items = MOCK_ARGENTINA_ADS.slice(startIndex, startIndex + pageSize);
@@ -124,9 +125,9 @@ export function createMetaMockFetch(options: MockTransportOptions = {}): typeof 
       paging: hasNext
         ? {
             cursors: {
-              after: `cursor_page_${startIndex / pageSize + 2}`,
+              after: `cursor_page_${Math.floor(startIndex / pageSize) + 2}`,
             },
-            next: `https://graph.facebook.com/v21.0/ads_archive?after=cursor_page_${startIndex / pageSize + 2}`,
+            next: `https://graph.facebook.com/v21.0/ads_archive?after=cursor_page_${Math.floor(startIndex / pageSize) + 2}`,
           }
         : undefined,
     };

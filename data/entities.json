@@ -386,6 +386,43 @@
         "meta": []
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR12473007154149720065?region=AR"
+    },
+    {
+      "id": "frente-renovador",
+      "name": "Frente Renovador",
+      "type": "party",
+      "aliases": ["Frente Renovador", "Frente Renovador Orden Nacional"],
+      "parent_entity_id": "fuerza-patria",
+      "official_accounts": {
+        "google": ["AR15859753673530802177"],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR15859753673530802177?region=AR"
+    },
+    {
+      "id": "gobierno-cordoba",
+      "name": "Gobierno de la Provincia de Córdoba",
+      "type": "state_org",
+      "aliases": ["Gobierno de Córdoba", "Provincia de Córdoba", "Córdoba Entre Todos"],
+      "parent_entity_id": null,
+      "official_accounts": { "google": [], "meta": [] },
+      "evidence_url": "https://www.cba.gov.ar/"
+    },
+    {
+      "id": "sergio-unac",
+      "name": "Sergio Uñac",
+      "type": "person",
+      "aliases": ["Uñac", "Sergio Uñac"],
+      "parent_entity_id": "partido-justicialista",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "carmen-alvarez-rivero",
+      "name": "Carmen Álvarez Rivero",
+      "type": "person",
+      "aliases": ["Carmen Álvarez Rivero", "Álvarez Rivero", "Carmen Alvarez Rivero"],
+      "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": { "google": [], "meta": [] }
     }
   ]
 }

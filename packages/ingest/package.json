@@ -14,8 +14,10 @@
     "test": "vitest run",
     "sample:google": "tsx ./src/scripts/sample-google.ts",
     "ingest:google": "tsx ./src/scripts/ingest-google.ts",
+    "ingest:google:backfill": "tsx ./src/scripts/backfill-google.ts",
     "sample:meta": "tsx ./src/scripts/sample-meta.ts",
-    "ingest:meta": "tsx ./src/scripts/ingest-meta.ts"
+    "ingest:meta": "tsx ./src/scripts/ingest-meta.ts",
+    "ingest:meta:backfill": "tsx ./src/scripts/backfill-meta.ts"
   },
   "dependencies": {
     "@gastos/db": "workspace:*",

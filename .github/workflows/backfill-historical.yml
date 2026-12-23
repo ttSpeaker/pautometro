@@ -8,7 +8,7 @@ on:
         type: boolean
         default: true
       google_limit:
-        description: 'Límite de anuncios de Google (1000-1500 seguro sin timeout)'
+        description: 'Límite de anuncios de Google (dejar vacío o "none" para ilimitado)'
         type: string
         default: '1000'
       run_meta:
@@ -16,9 +16,23 @@ on:
         type: boolean
         default: true
       meta_limit:
-        description: 'Límite de anuncios de Meta (1000 seguro sin timeout)'
+        description: 'Límite de anuncios de Meta (dejar vacío o "none" para ilimitado)'
         type: string
         default: '1000'
+      date_from:
+        description: 'Fecha mínima de entrega (YYYY-MM-DD, opcional)'
+        required: false
+        type: string
+        default: ''
+      date_to:
+        description: 'Fecha máxima de entrega (YYYY-MM-DD, opcional)'
+        required: false
+        type: string
+        default: ''
+      skip_existing:
+        description: 'Saltar anuncios existentes en raw_ads (BACKFILL_SKIP_EXISTING)'
+        type: boolean
+        default: true
       run_classify:
         description: 'Clasificar avisos pendientes con OpenRouter'
         type: boolean
@@ -43,7 +57,7 @@ jobs:
   backfill:
     name: Historical Backfill & Classification
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -72,6 +86,9 @@ jobs:
           GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
           GCP_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
           GOOGLE_INGEST_LIMIT: ${{ inputs.google_limit }}
+          GOOGLE_DATE_MIN: ${{ inputs.date_from }}
+          GOOGLE_DATE_MAX: ${{ inputs.date_to }}
+          BACKFILL_SKIP_EXISTING: ${{ inputs.skip_existing }}
         run: pnpm ingest:google
 
       - name: Ingest Meta Ad Library batch
@@ -80,6 +97,9 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_INGEST_LIMIT: ${{ inputs.meta_limit }}
+          META_DATE_MIN: ${{ inputs.date_from }}
+          META_DATE_MAX: ${{ inputs.date_to }}
+          BACKFILL_SKIP_EXISTING: ${{ inputs.skip_existing }}
         run: pnpm ingest:meta
 
       - name: Classify pending ads with LLM
