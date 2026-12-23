@@ -1,0 +1,52 @@
+packages/db/vitest.config.ts
+  s_1a47063d42ecbf::t_ddcfae9c6850f0 1-9
+packages/build-data/src/json-builder.ts
+  s_1a47063d42ecbf::t_0c53ced284ae6d 480-488,536
+  s_1a47063d42ecbf::t_97f5559c138216 213-263,269-456,468
+  s_1a47063d42ecbf::t_6425542e0b8e2c 969
+  s_1a47063d42ecbf::t_29cc8f938843af 3
+  s_1a47063d42ecbf::t_3c3457edb9b59b 992,995-1014,1145-1162,1197-1208,1243
+  s_1a47063d42ecbf::t_b81f1c3c16a1e7 664-668
+  s_1a47063d42ecbf::t_c6e7e260d6b891 102,109
+packages/db/src/scripts/sync-entities.ts
+  s_1a47063d42ecbf::t_900267a45553a5 221
+  s_1a47063d42ecbf::t_9e696de058d17a 4,91-114,117-132,134-136,190-209,211
+packages/db/src/schema.test.ts
+  s_1a47063d42ecbf::t_725371536e0b04 6,45-51
+  s_1a47063d42ecbf::t_e812218706e4d6 52-53
+packages/build-data/src/json-builder.test.ts
+  s_1a47063d42ecbf::t_c6fb50115dc77b 1-33
+status.md
+  s_1a47063d42ecbf::t_f512f42811a02f 4-5,9,13-15
+packages/build-data/vitest.config.ts
+  s_1a47063d42ecbf::t_88105af2a3da15 1-9
+packages/classify/src/scripts/classify-ads.ts
+  s_1a47063d42ecbf::t_b1e46ce9e394e7 20
+  s_1a47063d42ecbf::t_e9e1d3760557db 76-77,112
+  s_1a47063d42ecbf::t_35795b6672df81 78-89,91
+packages/build-data/package.json
+  s_1a47063d42ecbf::t_0a70ea165fe32a 9
+packages/classify/src/scripts/cluster.ts
+  s_1a47063d42ecbf::t_792c1adbb734cf 107,109-117,123,131-133,136,138,156,165,178
+  s_1a47063d42ecbf::t_34d6c86493540a 21
+.github/workflows/daily-pipeline.yml
+  s_1a47063d42ecbf::t_93b6a74a497263 110-111,116
+packages/db/src/schema/raw-ads.ts
+  s_1a47063d42ecbf::t_e71a35486607c0 48-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4b9e7a41c31b7a134242bbd2d1b7b92ed5b8df5f",
+  "prompts": {},
+  "sessions": {
+    "s_1a47063d42ecbf": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "fbe4d30d-1f47-49c3-9f1a-4b19bfd84546",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
