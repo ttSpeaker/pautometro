@@ -1,0 +1,64 @@
+packages/classify/src/scripts/cluster.ts
+  s_db16a5d1acc59a::t_b33231cf7caec0 206-218,226
+  s_db16a5d1acc59a::t_dc1b98e7adc194 61-72
+packages/classify/src/scripts/cluster.test.ts
+  s_db16a5d1acc59a::t_31aa54caa5654c 5
+  s_db16a5d1acc59a::t_19b4ad0aba9044 43-66
+apps/web/src/layouts/Layout.astro
+  s_db16a5d1acc59a::t_b3524d8d7c12b0 36,48
+apps/web/src/pages/clusters.astro
+  s_db16a5d1acc59a::t_0aa02e4f1f60aa 7,14
+packages/build-data/src/og-builder.ts
+  s_db16a5d1acc59a::t_25e6d9a3486265 215
+apps/web/src/pages/metodologia.astro
+  s_db16a5d1acc59a::t_5865c1ea9a38a2 51,54,77,79,86
+.github/workflows/backfill-historical.yml
+  s_db16a5d1acc59a::t_ba967bc692a9cd 41,43
+apps/web/src/stores/filterStore.ts
+  s_db16a5d1acc59a::t_1975cd733184e7 38-40,43-45
+apps/web/src/components/EntityDashboard.tsx
+  s_db16a5d1acc59a::t_905c449e733618 348
+.gitignore
+  s_db16a5d1acc59a::t_6f9a2e58fb0b33 17-18
+packages/build-data/src/json-builder.ts
+  s_db16a5d1acc59a::t_340c0f9e8aa9e3 15
+  s_db16a5d1acc59a::t_71480831cc05bd 634,639-653,664,666-670,678,683-697,708
+  s_db16a5d1acc59a::t_0b5612af00ee8b 116-187,207-227
+packages/ingest/src/scripts/ingest-meta.ts
+  s_db16a5d1acc59a::t_79bdabe3d12977 110-111
+  s_db16a5d1acc59a::t_76586952065049 302-303,305
+packages/classify/src/clustering/cosine-similarity.ts
+  s_db16a5d1acc59a::t_4c19d676a82a89 112
+status.md
+  s_db16a5d1acc59a::t_ecd483fe0c93e0 4,9-10,14-16
+.github/workflows/daily-pipeline.yml
+  s_db16a5d1acc59a::t_e4057d9863b09a 119
+packages/classify/src/clustering/cosine-similarity.test.ts
+  s_db16a5d1acc59a::t_7805619197b8ec 59
+apps/web/src/components/ClustersDashboard.tsx
+  s_db16a5d1acc59a::t_84eddcce436d1d 31-33,38-41,57,61,77,82,86,96,99,108,120-127,156-163
+apps/web/src/components/FilterBar.tsx
+  s_db16a5d1acc59a::t_02d1357573f7c2 1-3
+apps/web/src/components/HomeDashboard.tsx
+  s_db16a5d1acc59a::t_89ae87db37b186 185
+apps/web/src/components/HeaderControls.tsx
+  s_db16a5d1acc59a::t_8b4236d7e49a09 1,3-11,14-21,27-51,58-59,61,69-70,72,89-104
+packages/shared/src/generated-schemas.ts
+  s_db16a5d1acc59a::t_967334842bc70b 225
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "988ffdc8d9add3685c03b42a003bbc52f224fcd1",
+  "prompts": {},
+  "sessions": {
+    "s_db16a5d1acc59a": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "fa054aa9-b709-4184-832c-d68aa02762ea",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
