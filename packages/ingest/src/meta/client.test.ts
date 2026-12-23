@@ -1,8 +1,21 @@
 import { describe, it, expect, vi } from 'vitest';
-import { MetaAdsClient } from './client.js';
+import { MetaAdsClient, DEFAULT_BROAD_SEARCH_TERMS } from './client.js';
 import { createMetaMockFetch, MOCK_ARGENTINA_ADS } from './mocks.js';
 
 describe('Meta Ads Client', () => {
+  it('defines the broad search terms in Spanish for general sweep', () => {
+    expect(DEFAULT_BROAD_SEARCH_TERMS).toEqual([
+      'de',
+      'la',
+      'el',
+      'en',
+      'para',
+      'argentina',
+      'gobierno',
+      'provincia',
+    ]);
+  });
+
   it('builds standard Graph API request URL for Argentina political ads', () => {
     const client = new MetaAdsClient({
       accessToken: 'EAAB_TEST_TOKEN',
@@ -24,21 +37,46 @@ describe('Meta Ads Client', () => {
     expect(url.searchParams.get('limit')).toBe('25');
   });
 
-  it('builds URL with explicit ad_active_status=ALL and empty search_terms=""', () => {
+  it('never sends search_terms when searchTerms is empty or whitespace', () => {
+    const client = new MetaAdsClient({
+      accessToken: 'EAAB_TEST_TOKEN',
+      apiVersion: 'v21.0',
+    });
+
+    const urlEmpty = client.buildUrl({
+      searchTerms: '',
+      adActiveStatus: 'ALL',
+      limit: 250,
+    });
+
+    expect(urlEmpty.searchParams.get('ad_active_status')).toBe('ALL');
+    expect(urlEmpty.searchParams.has('search_terms')).toBe(false);
+    expect(urlEmpty.searchParams.get('limit')).toBe('250');
+
+    const urlWhitespace = client.buildUrl({
+      searchTerms: '   ',
+      adActiveStatus: 'ALL',
+      limit: 250,
+    });
+    expect(urlWhitespace.searchParams.has('search_terms')).toBe(false);
+  });
+
+  it('builds URL with search_page_ids without search_terms and limit 250', () => {
     const client = new MetaAdsClient({
       accessToken: 'EAAB_TEST_TOKEN',
       apiVersion: 'v21.0',
     });
 
     const url = client.buildUrl({
-      searchTerms: '',
+      searchPageIds: ['12345', '67890'],
       adActiveStatus: 'ALL',
-      limit: 500,
+      limit: 250,
     });
 
     expect(url.searchParams.get('ad_active_status')).toBe('ALL');
-    expect(url.searchParams.get('search_terms')).toBe('');
-    expect(url.searchParams.get('limit')).toBe('500');
+    expect(url.searchParams.get('search_page_ids')).toBe('["12345","67890"]');
+    expect(url.searchParams.has('search_terms')).toBe(false);
+    expect(url.searchParams.get('limit')).toBe('250');
   });
 
   it('builds URL with delivery date filters, search_page_ids, and limit 500', () => {

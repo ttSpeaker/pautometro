@@ -18,7 +18,11 @@ for (const cand of envCandidates) {
 import { getDb } from '@gastos/db/client';
 import { sql } from 'drizzle-orm';
 import { resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
-import { MetaAdsClient, DEFAULT_META_FIELDS } from '../meta/client.js';
+import {
+  MetaAdsClient,
+  DEFAULT_META_FIELDS,
+  DEFAULT_BROAD_SEARCH_TERMS,
+} from '../meta/client.js';
 import type { MetaAdItem } from '../meta/types.js';
 import { FxService } from '../fx/fx-service.js';
 import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
@@ -34,6 +38,7 @@ export interface IngestMetaOptions {
   client?: MetaAdsClient | undefined;
   fxService?: FxService | undefined;
   maxPagesPerQuery?: number | undefined;
+  broadSearchTerms?: readonly string[] | string[] | undefined;
 }
 
 export function parseMetaLimit(envVal?: string): number | null {
@@ -135,7 +140,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
 
   // 3. Consultar páginas oficiales registradas en data/entities.json (lotes de 10)
   if (metaPageIds.length > 0) {
-    console.log(`Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10...`);
+    console.log(`Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10 (sin search_terms)...`);
     const pageIdBatchSize = 10;
     for (let i = 0; i < metaPageIds.length; i += pageIdBatchSize) {
       if (limit !== null && collectedAds.size >= limit) break;
@@ -149,7 +154,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
             adType: 'POLITICAL_AND_ISSUE_ADS',
             adActiveStatus: 'ALL',
             fields: DEFAULT_META_FIELDS,
-            limit: 500,
+            limit: 250,
             adDeliveryDateMin: dateMin,
             adDeliveryDateMax: dateMax,
           },
@@ -170,34 +175,43 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     }
   }
 
-  // 4. Consultar archivo general de Argentina con search_terms=""
+  // 4. Barrido general de Argentina iterando sobre términos amplios en español (limit=250)
+  const broadTerms = options.broadSearchTerms ?? DEFAULT_BROAD_SEARCH_TERMS;
   if (limit === null || collectedAds.size < limit) {
-    console.log('Consultando archivo general de Meta para Argentina con search_terms="" (limit=500)...');
-    try {
-      for await (const pageItems of client.iterateAds(
-        {
-          searchTerms: '',
-          adReachedCountries: ['AR'],
-          adType: 'POLITICAL_AND_ISSUE_ADS',
-          adActiveStatus: 'ALL',
-          fields: DEFAULT_META_FIELDS,
-          limit: 500,
-          adDeliveryDateMin: dateMin,
-          adDeliveryDateMax: dateMax,
-        },
-        maxPages
-      )) {
-        for (const item of pageItems) {
-          collectedAds.set(item.id, item);
+    console.log(
+      `Iniciando barrido general de Meta para Argentina con ${broadTerms.length} términos amplios (${broadTerms.join(', ')}) y limit=250...`
+    );
+
+    for (const term of broadTerms) {
+      if (limit !== null && collectedAds.size >= limit) break;
+
+      console.log(`[Meta Ingest] Consultando término amplio: "${term}"...`);
+      try {
+        for await (const pageItems of client.iterateAds(
+          {
+            searchTerms: term,
+            adReachedCountries: ['AR'],
+            adType: 'POLITICAL_AND_ISSUE_ADS',
+            adActiveStatus: 'ALL',
+            fields: DEFAULT_META_FIELDS,
+            limit: 250,
+            adDeliveryDateMin: dateMin,
+            adDeliveryDateMax: dateMax,
+          },
+          maxPages
+        )) {
+          for (const item of pageItems) {
+            collectedAds.set(item.id, item);
+            if (limit !== null && collectedAds.size >= limit) break;
+          }
           if (limit !== null && collectedAds.size >= limit) break;
         }
-        if (limit !== null && collectedAds.size >= limit) break;
+      } catch (err) {
+        console.warn(
+          `[Meta Ingest] Error consultando término amplio "${term}":`,
+          err instanceof Error ? err.message : err
+        );
       }
-    } catch (err) {
-      console.warn(
-        '[Meta Ingest] Error consultando search_terms="":',
-        err instanceof Error ? err.message : err
-      );
     }
   }
 

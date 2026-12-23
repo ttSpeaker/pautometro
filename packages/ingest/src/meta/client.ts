@@ -29,6 +29,17 @@ export const DEFAULT_META_FIELDS = [
   'delivery_by_region',
 ];
 
+export const DEFAULT_BROAD_SEARCH_TERMS = [
+  'de',
+  'la',
+  'el',
+  'en',
+  'para',
+  'argentina',
+  'gobierno',
+  'provincia',
+] as const;
+
 export class MetaAdsClient {
   private accessToken: string;
   private apiVersion: string;
@@ -55,8 +66,8 @@ export class MetaAdsClient {
     const countries = params.adReachedCountries ?? ['AR'];
     url.searchParams.set('ad_reached_countries', JSON.stringify(countries));
 
-    if (params.searchTerms !== undefined) {
-      url.searchParams.set('search_terms', params.searchTerms);
+    if (params.searchTerms && params.searchTerms.trim().length > 0) {
+      url.searchParams.set('search_terms', params.searchTerms.trim());
     }
     if (params.searchPageIds && params.searchPageIds.length > 0) {
       url.searchParams.set('search_page_ids', JSON.stringify(params.searchPageIds));
@@ -136,8 +147,9 @@ export class MetaAdsClient {
     params: MetaAdsSearchParams = {},
     maxPages = 100
   ): AsyncGenerator<MetaAdItem[], void, unknown> {
+    const limit = params.limit ?? 250;
     let nextUrl: URL | undefined = this.buildUrl({
-      limit: 500,
+      limit,
       ...params,
     });
     let pageCount = 0;
@@ -158,7 +170,7 @@ export class MetaAdsClient {
       } else if (pageResult.paging?.cursors?.after) {
         // Fallback a cursor after si next no está presente
         nextUrl = this.buildUrl({
-          limit: 500,
+          limit,
           ...params,
           after: pageResult.paging.cursors.after,
         });
