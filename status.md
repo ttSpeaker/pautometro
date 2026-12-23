@@ -11,6 +11,6 @@
 
 ## Bitácora de última sesión
 - Fecha / Agente: 23/12/2026 / Gemini CLI
-- Archivos tocados: `packages/ingest/src/scripts/ingest-meta.ts`, `packages/ingest/src/meta/client.ts`, `packages/ingest/src/meta/client.test.ts`, `packages/ingest/src/scripts/ingest-meta.test.ts`, `.github/workflows/daily-pipeline.yml`, `status.md`.
-- Qué quedó incompleto: Ninguno. Se implementó guardado incremental por término y chunks de 500 en `ingest-meta.ts`; watermark automático en modo diario (`MAX(first_served) - 3d`); reducción a 4 términos amplios (`['de', 'la', 'argentina', 'provincia']`); y tope `META_INGEST_LIMIT: '2500'` en `daily-pipeline.yml`.
-- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test`, `pnpm typecheck`.
+- Archivos tocados: `packages/classify/src/clustering/union-find.ts`, `packages/classify/src/clustering/union-find.test.ts`, `packages/classify/src/scripts/cluster.ts`, `packages/classify/src/scripts/cluster.test.ts`, `status.md`.
+- Qué quedó incompleto: Ninguno. Se consolidó el motor de clustering con filtros de bylines/dominios genéricos, extracción de `ad_url` (`linkDomains`), guarda `MAX_HARD_CLUSTER_SIZE = 35`, deduplicación canónica y reemplazo transaccional en `cluster.ts`.
+- Tests/Build ejecutados: `pnpm --filter @gastos/classify test`, `pnpm typecheck`, `pnpm test`.

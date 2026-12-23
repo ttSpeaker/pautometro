@@ -96,8 +96,9 @@ describe('UnionFind', () => {
     expect(res2.clusters.length).toBe(0);
   });
 
-  it('groups homonymous accounts when both have positive spend and tags them explicitly', () => {
-    const res = buildHardClusters([
+  it('avoids clustering when the complete group has the exact same normalized name', () => {
+    // Dos cuentas homónimas de la misma página no deben formar un clúster
+    const resHomonymsOnly = buildHardClusters([
       {
         advertiserId: 'meta:301',
         name: 'Página Política',
@@ -114,9 +115,134 @@ describe('UnionFind', () => {
       },
     ]);
 
-    expect(res.clusters.length).toBe(1);
-    expect(res.clusters[0]?.members.sort()).toEqual(['meta:301', 'meta:302']);
-    expect(res.clusters[0]?.reasons).toContain('Cuentas homónimas de la misma página');
+    expect(resHomonymsOnly.clusters.length).toBe(0);
+
+    // Pero si el grupo incluye cuentas con nombres distintos, sí forma un clúster y etiqueta homónimos
+    const resMixed = buildHardClusters([
+      {
+        advertiserId: 'meta:301',
+        name: 'Página Política',
+        spendArs: 100000,
+        spendUsd: 100,
+        bylineNormalized: 'RESPONSABLE LEGAL',
+      },
+      {
+        advertiserId: 'meta:302',
+        name: 'Página Política',
+        spendArs: 200000,
+        spendUsd: 200,
+        bylineNormalized: 'RESPONSABLE LEGAL',
+      },
+      {
+        advertiserId: 'meta:303',
+        name: 'Página Económica',
+        spendArs: 150000,
+        spendUsd: 150,
+        bylineNormalized: 'RESPONSABLE LEGAL',
+      },
+    ]);
+
+    expect(resMixed.clusters.length).toBe(1);
+    expect(resMixed.clusters[0]?.members.sort()).toEqual(['meta:301', 'meta:302', 'meta:303']);
+    expect(resMixed.clusters[0]?.reasons).toContain('Cuentas homónimas de la misma página');
+  });
+
+  it('excludes empty, short (<4 chars), or generic placeholder bylines', () => {
+    const genericBylines = [
+      '',
+      '   ',
+      'abc',
+      'sin descargo',
+      'Sin Descargo',
+      'SIN DESCARGO',
+      'null',
+      'NULL',
+      'undefined',
+      'unknown',
+      'facebook',
+      'instagram',
+      'meta',
+    ];
+
+    for (const byline of genericBylines) {
+      const res = buildHardClusters([
+        { advertiserId: 'adv:1', name: 'Cuenta 1', bylineNormalized: byline },
+        { advertiserId: 'adv:2', name: 'Cuenta 2', bylineNormalized: byline },
+      ]);
+      expect(res.clusters.length, `Expected byline "${byline}" to be ignored`).toBe(0);
+    }
+
+    // Un byline legítimo de >= 4 caracteres sí agrupa
+    const resValid = buildHardClusters([
+      { advertiserId: 'adv:1', name: 'Cuenta 1', bylineNormalized: 'AGENCIA DE MEDIOS S.A.' },
+      { advertiserId: 'adv:2', name: 'Cuenta 2', bylineNormalized: 'AGENCIA DE MEDIOS S.A.' },
+    ]);
+    expect(resValid.clusters.length).toBe(1);
+    expect(resValid.clusters[0]?.members.sort()).toEqual(['adv:1', 'adv:2']);
+  });
+
+  it('excludes generic platform domains (facebook.com, wa.me, etc.) but groups legitimate domains', () => {
+    const genericDomains = [
+      'facebook.com',
+      'https://facebook.com/pagina',
+      'fb.com',
+      'https://fb.me/campana',
+      'instagram.com',
+      'wa.me',
+      'https://wa.me/5491112345678',
+      'whatsapp.com',
+      'api.whatsapp.com',
+      'https://api.whatsapp.com/send?phone=123',
+      'linktr.ee',
+      'https://linktr.ee/candidato',
+      'bit.ly',
+      'https://bit.ly/3xyz',
+      'youtube.com',
+      'youtu.be',
+      't.me',
+      'x.com',
+      'twitter.com',
+      'google.com',
+    ];
+
+    for (const domain of genericDomains) {
+      const res = buildHardClusters([
+        { advertiserId: 'adv:1', name: 'Página Alpha', linkDomains: [domain] },
+        { advertiserId: 'adv:2', name: 'Página Beta', linkDomains: [domain] },
+      ]);
+      expect(res.clusters.length, `Expected generic domain "${domain}" to be ignored`).toBe(0);
+    }
+
+    // Dominio legítimo sí agrupa cuentas con nombres distintos
+    const resLegit = buildHardClusters([
+      { advertiserId: 'adv:1', name: 'Página Alpha', linkDomains: ['https://campana-oficial.com.ar/noticia'] },
+      { advertiserId: 'adv:2', name: 'Página Beta', linkDomains: ['campana-oficial.com.ar'] },
+    ]);
+    expect(resLegit.clusters.length).toBe(1);
+    expect(resLegit.clusters[0]?.members.sort()).toEqual(['adv:1', 'adv:2']);
+  });
+
+  it('discards clusters with > 35 accounts as sanity guard against metadata collisions', () => {
+    // 36 cuentas que comparten el mismo byline
+    const largeGroup = Array.from({ length: 36 }, (_, i) => ({
+      advertiserId: `adv:${i + 1}`,
+      name: `Campaña Distrito #${i + 1}`,
+      bylineNormalized: 'MINISTERIO DE COORDINACION PROVINCIAL',
+    }));
+
+    const resLarge = buildHardClusters(largeGroup);
+    expect(resLarge.clusters.length).toBe(0);
+
+    // 35 cuentas sí son aceptadas
+    const maxAllowedGroup = Array.from({ length: 35 }, (_, i) => ({
+      advertiserId: `adv:${i + 1}`,
+      name: `Campaña Distrito #${i + 1}`,
+      bylineNormalized: 'MINISTERIO DE COORDINACION PROVINCIAL',
+    }));
+
+    const resAllowed = buildHardClusters(maxAllowedGroup);
+    expect(resAllowed.clusters.length).toBe(1);
+    expect(resAllowed.clusters[0]?.members.length).toBe(35);
   });
 
   it('links accounts with different names even if one has 0 spend', () => {

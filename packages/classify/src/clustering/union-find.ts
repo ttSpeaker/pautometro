@@ -68,6 +68,95 @@ export function normalizePageName(name?: string | null): string {
     .replace(/\s+/g, ' ');
 }
 
+export const MAX_HARD_CLUSTER_SIZE = 35;
+
+export const GENERIC_BYLINES = new Set([
+  'sin descargo',
+  'null',
+  'undefined',
+  'unknown',
+  'facebook',
+  'instagram',
+  'meta',
+]);
+
+export function isGenericByline(byline?: string | null): boolean {
+  if (!byline) return true;
+  const trimmed = byline.trim().toLowerCase();
+  if (trimmed.length < 4) return true;
+
+  const normalized = trimmed
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,;:]+$/, '')
+    .trim();
+
+  if (normalized.length < 4) return true;
+
+  if (GENERIC_BYLINES.has(trimmed) || GENERIC_BYLINES.has(normalized)) {
+    return true;
+  }
+
+  return false;
+}
+
+export const GENERIC_PLATFORM_DOMAINS = new Set([
+  'facebook.com',
+  'fb.com',
+  'fb.me',
+  'instagram.com',
+  'wa.me',
+  'whatsapp.com',
+  'api.whatsapp.com',
+  'linktr.ee',
+  'bit.ly',
+  'youtube.com',
+  'youtu.be',
+  't.me',
+  'x.com',
+  'twitter.com',
+  'google.com',
+]);
+
+export function extractNormalizedDomain(raw?: string | null): string | null {
+  if (!raw) return null;
+  let str = raw.trim().toLowerCase();
+  if (!str) return null;
+
+  if (!/^https?:\/\//i.test(str)) {
+    str = `http://${str}`;
+  }
+
+  try {
+    const parsed = new URL(str);
+    let hostname = parsed.hostname.toLowerCase();
+    if (hostname.startsWith('www.')) {
+      hostname = hostname.slice(4);
+    }
+    return hostname || null;
+  } catch {
+    const clean = raw.trim().toLowerCase().split('/')[0]?.replace(/^www\./, '') ?? '';
+    return clean || null;
+  }
+}
+
+export function isGenericPlatformDomain(domainOrUrl?: string | null): boolean {
+  const domain = extractNormalizedDomain(domainOrUrl);
+  if (!domain) return true;
+
+  if (GENERIC_PLATFORM_DOMAINS.has(domain)) {
+    return true;
+  }
+
+  for (const gen of GENERIC_PLATFORM_DOMAINS) {
+    if (domain === gen || domain.endsWith(`.${gen}`)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export interface HardClusterInput {
   advertiserId: string;
   name?: string | null | undefined;
@@ -75,6 +164,9 @@ export interface HardClusterInput {
   spendArs?: number | undefined;
   bylineNormalized?: string | null | undefined;
   platformId?: string | null | undefined;
+  linkDomains?: string[] | undefined;
+  domains?: string[] | undefined;
+  linkCaption?: string | null | undefined;
   creatives?: Array<{
     creativeHash: string;
     publishedDate: string | Date;
@@ -84,7 +176,7 @@ export interface HardClusterInput {
 export interface ClusterLinkExplanation {
   clusterId: string;
   advertiserIds: string[];
-  reason: 'shared_byline' | 'cross_platform_id' | 'shared_creatives' | 'mixed';
+  reason: 'shared_byline' | 'cross_platform_id' | 'shared_creatives' | 'shared_domain' | 'mixed';
   details: string;
 }
 
@@ -100,6 +192,7 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
   const advById = new Map<string, HardClusterInput>(advertisers.map((a) => [a.advertiserId, a]));
   const bylineMap = new Map<string, string[]>();
   const platformIdMap = new Map<string, string[]>();
+  const domainMap = new Map<string, string[]>();
   const creativeMap = new Map<string, Array<{ advertiserId: string; date: number }>>();
 
   function canUnion(idA: string, idB: string): boolean {
@@ -124,8 +217,8 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
   for (const adv of advertisers) {
     uf.add(adv.advertiserId);
 
-    // 1. Index byline
-    if (adv.bylineNormalized && adv.bylineNormalized.trim().length > 2) {
+    // 1. Index byline (ignorar nulos, vacíos, menores a 4 caracteres o placeholders genéricos)
+    if (adv.bylineNormalized && !isGenericByline(adv.bylineNormalized)) {
       const b = adv.bylineNormalized.trim().toLowerCase();
       const list = bylineMap.get(b) ?? [];
       list.push(adv.advertiserId);
@@ -150,6 +243,24 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
         creativeMap.set(cr.creativeHash, list);
       }
     }
+
+    // 4. Index link domains / link captions / URLs (ignorando dominios genéricos de plataformas)
+    const rawDomains: string[] = [
+      ...(adv.linkDomains ?? []),
+      ...(adv.domains ?? []),
+      ...(adv.linkCaption ? [adv.linkCaption] : []),
+    ];
+    for (const raw of rawDomains) {
+      if (!raw) continue;
+      const domain = extractNormalizedDomain(raw);
+      if (domain && !isGenericPlatformDomain(domain)) {
+        const list = domainMap.get(domain) ?? [];
+        if (!list.includes(adv.advertiserId)) {
+          list.push(adv.advertiserId);
+        }
+        domainMap.set(domain, list);
+      }
+    }
   }
 
   // Connect advertisers sharing byline
@@ -167,6 +278,19 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
 
   // Connect advertisers sharing external/platform ID
   for (const members of platformIdMap.values()) {
+    if (members.length > 1) {
+      for (let i = 0; i < members.length; i++) {
+        for (let j = i + 1; j < members.length; j++) {
+          if (canUnion(members[i]!, members[j]!)) {
+            uf.union(members[i]!, members[j]!);
+          }
+        }
+      }
+    }
+  }
+
+  // Connect advertisers sharing non-generic link domains
+  for (const members of domainMap.values()) {
     if (members.length > 1) {
       for (let i = 0; i < members.length; i++) {
         for (let j = i + 1; j < members.length; j++) {
@@ -201,11 +325,20 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
   const clusters: Array<{ rootId: string; members: string[]; reasons: string[] }> = [];
 
   for (const [rootId, members] of rawClusters.entries()) {
-    if (members.length > 1) {
-      const reasons = ['Vínculo por metadatos duros o creatividades compartidas en ventana de 14 días'];
+    // Guarda de sanidad en Capa A: descartar automáticamente cualquier grupo de > 35 cuentas
+    if (members.length > 1 && members.length <= MAX_HARD_CLUSTER_SIZE) {
       const memberAdvs = members.map((m) => advById.get(m)).filter(Boolean) as HardClusterInput[];
       const names = memberAdvs.map((m) => normalizePageName(m.name)).filter((n) => n.length > 0);
-      const hasHomonyms = new Set(names).size < names.length;
+      const uniqueNames = new Set(names);
+
+      // Evitar agrupar en Capa A dos cuentas cuando el grupo completo tenga exactamente el mismo name normalizado
+      // (cuentas homónimas de la misma página)
+      if (names.length >= 2 && uniqueNames.size === 1) {
+        continue;
+      }
+
+      const reasons = ['Vínculo por metadatos duros o creatividades compartidas en ventana de 14 días'];
+      const hasHomonyms = uniqueNames.size < names.length;
       if (hasHomonyms) {
         reasons.push('Cuentas homónimas de la misma página');
       }

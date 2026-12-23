@@ -22,9 +22,41 @@ import { isPlatformBoilerplateText, loadEntitiesJson } from '@gastos/shared';
 import {
   buildHardClusters,
   buildBehavioralClusters,
+  MAX_HARD_CLUSTER_SIZE,
   type HardClusterInput,
   type AdvertiserBehaviorInput,
 } from '../clustering/index.js';
+
+export function getCanonicalClusterKey(advertiserIds: string[]): string {
+  return advertiserIds.slice().sort().join(',');
+}
+
+export interface ClusterRecordToSave {
+  id: string;
+  name: string;
+  description: string;
+  entityId: string | null;
+  members: Array<{
+    advertiserId: string;
+    confidence: string;
+    reason: string;
+  }>;
+}
+
+export function deduplicateClustersByMembers<T extends { members: string[] }>(
+  clustersList: T[],
+  seenKeys = new Set<string>()
+): T[] {
+  const result: T[] = [];
+  for (const c of clustersList) {
+    const key = getCanonicalClusterKey(c.members);
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      result.push(c);
+    }
+  }
+  return result;
+}
 
 export async function runClustering(): Promise<{
   hardClustersCount: number;
@@ -60,31 +92,41 @@ export async function runClustering(): Promise<{
   const adsWithCreatives = (await db.execute(
     sql.raw(`
       SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date,
-             body_text, title_text
+             body_text, title_text, ad_url
       FROM raw_ads
-      WHERE creative_hash IS NOT NULL
+      WHERE creative_hash IS NOT NULL OR ad_url IS NOT NULL
     `)
   )) as unknown as Array<{
     advertiser_id: string;
-    creative_hash: string;
+    creative_hash: string | null;
     pub_date: string | Date;
     body_text: string | null;
     title_text: string | null;
+    ad_url: string | null;
   }>;
 
   const creativesByAdv = new Map<string, Array<{ creativeHash: string; publishedDate: string | Date }>>();
+  const domainsByAdv = new Map<string, string[]>();
+
   for (const row of adsWithCreatives) {
-    const combined = `${row.title_text ?? ''} ${row.body_text ?? ''}`.trim();
-    if (
-      isPlatformBoilerplateText(combined) ||
-      isPlatformBoilerplateText(row.body_text) ||
-      isPlatformBoilerplateText(row.title_text)
-    ) {
-      continue;
+    if (row.creative_hash) {
+      const combined = `${row.title_text ?? ''} ${row.body_text ?? ''}`.trim();
+      if (
+        !isPlatformBoilerplateText(combined) &&
+        !isPlatformBoilerplateText(row.body_text) &&
+        !isPlatformBoilerplateText(row.title_text)
+      ) {
+        const list = creativesByAdv.get(row.advertiser_id) ?? [];
+        list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
+        creativesByAdv.set(row.advertiser_id, list);
+      }
     }
-    const list = creativesByAdv.get(row.advertiser_id) ?? [];
-    list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
-    creativesByAdv.set(row.advertiser_id, list);
+
+    if (row.ad_url) {
+      const domainList = domainsByAdv.get(row.advertiser_id) ?? [];
+      domainList.push(row.ad_url);
+      domainsByAdv.set(row.advertiser_id, domainList);
+    }
   }
 
   const hardInputs: HardClusterInput[] = advRows.map((a) => ({
@@ -94,6 +136,7 @@ export async function runClustering(): Promise<{
     bylineNormalized: a.byline_normalized,
     spendArs: typeof a.spend_ars === 'number' ? a.spend_ars : parseFloat(String(a.spend_ars || '0')),
     spendUsd: typeof a.spend_usd === 'number' ? a.spend_usd : parseFloat(String(a.spend_usd || '0')),
+    linkDomains: domainsByAdv.get(a.id) ?? [],
     creatives: creativesByAdv.get(a.id) ?? [],
   }));
 
@@ -144,25 +187,16 @@ export async function runClustering(): Promise<{
 
   const behavioralClusters = buildBehavioralClusters(Array.from(behavioralMap.values()), 0.8);
 
-  // 3. Deduplicar clústeres que tengan exactamente el mismo set de advertiser_ids ordenados
-  interface ClusterRecordToSave {
-    id: string;
-    name: string;
-    description: string;
-    entityId: string | null;
-    members: Array<{
-      advertiserId: string;
-      confidence: string;
-      reason: string;
-    }>;
-  }
-
+  // 3. Deduplicar en memoria tanto Capa A como Capa C por la clave canónica de sus advertiser_ids ordenados
   const seenAdvertiserSets = new Set<string>();
   const clustersToSave: ClusterRecordToSave[] = [];
 
   for (let i = 0; i < hardClusters.length; i++) {
     const hc = hardClusters[i]!;
-    const sortedKey = [...hc.members].sort().join('|');
+    if (hc.members.length > MAX_HARD_CLUSTER_SIZE) {
+      continue;
+    }
+    const sortedKey = getCanonicalClusterKey(hc.members);
     if (seenAdvertiserSets.has(sortedKey)) {
       continue;
     }
@@ -185,7 +219,7 @@ export async function runClustering(): Promise<{
   }
 
   for (const bc of behavioralClusters) {
-    const sortedKey = [...bc.advertiserIds].sort().join('|');
+    const sortedKey = getCanonicalClusterKey(bc.advertiserIds);
     if (seenAdvertiserSets.has(sortedKey)) {
       continue;
     }
@@ -207,14 +241,15 @@ export async function runClustering(): Promise<{
     });
   }
 
-  // 4. Reemplazar clústeres previos de la corrida dentro de una transacción
+  // 4. Limpieza atómica y persistencia de clústeres recalculados dentro de una transacción
   let totalMembers = 0;
   let savedHard = 0;
   let savedBehavioral = 0;
 
   await db.transaction(async (tx) => {
-    await tx.delete(clusterMembers);
-    await tx.delete(clusters);
+    // Ejecutar DELETE FROM clusters para eliminar clústeres previos y miembros en cascada
+    await tx.execute(sql.raw('DELETE FROM cluster_members;'));
+    await tx.execute(sql.raw('DELETE FROM clusters;'));
 
     for (const c of clustersToSave) {
       await tx.insert(clusters).values({
