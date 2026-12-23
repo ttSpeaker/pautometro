@@ -1,0 +1,24 @@
+.github/workflows/daily-pipeline.yml
+  s_61abf7aad52707::t_7756d2c0c112a3 113-114
+status.md
+  s_61abf7aad52707::t_720a8a8bef69c6 14-16
+packages/ingest/src/scripts/ingest-meta.ts
+  s_61abf7aad52707::t_aeb3004d7a34ea 23,114-116,120,141-196,201-205,207-228,236-245,256,261-264,266-286,291-298,301-303,307-331,334-336
+  s_61abf7aad52707::t_049986a79d126e 206,229-235,246-249,265,287-290
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b876d5be763343e9521cb88185ff4a37dc68a3e1",
+  "prompts": {},
+  "sessions": {
+    "s_61abf7aad52707": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "8e1b254e-0517-429e-a79b-349414b1d3f0",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
