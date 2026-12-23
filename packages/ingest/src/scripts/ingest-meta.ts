@@ -20,6 +20,7 @@ import { sql } from 'drizzle-orm';
 import { resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
 import {
   MetaAdsClient,
+  DEFAULT_META_FIELDS,
   DEFAULT_BROAD_SEARCH_TERMS,
 } from '../meta/client.js';
 import type { MetaAdItem } from '../meta/types.js';
@@ -110,11 +111,13 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   const dateMax = options.dateMax ?? process.env['META_DATE_MAX'];
   const skipExisting = options.skipExisting ?? process.env['BACKFILL_SKIP_EXISTING'] === 'true';
 
-  if (!dateMin && limit !== null) {
+  // Watermark por defecto en modo diario:
+  // Cuando no se pasen META_DATE_MIN ni BACKFILL_SKIP_EXISTING=true, aplicamos automáticamente el watermark de Neon
+  if (!dateMin && !skipExisting) {
     const watermark = await getPlatformWatermark('meta', db);
     if (watermark) {
       dateMin = formatWatermarkDate(watermark);
-      console.log(`⏱️ Watermark incremental Meta: avisos desde ${dateMin} (MAX(first_served) - 3 días)`);
+      console.log(`⏱️ Modo diario: aplicando watermark incremental Meta desde ${dateMin} (MAX(first_served) - 3 días)`);
     }
   }
 
@@ -135,128 +138,202 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     if (Array.isArray(acc)) return acc;
     return acc.meta ?? [];
   });
-  const collectedAds = new Map<string, MetaAdItem>();
+
+  const seenAdIds = new Set<string>();
+  let totalAdvertisersSaved = 0;
+  let totalAdsSaved = 0;
+
+  async function persistBatch(batchAds: MetaAdItem[], batchLabel: string): Promise<void> {
+    if (batchAds.length === 0) return;
+
+    const advertisersMap = new Map<
+      string,
+      ReturnType<typeof client.normalizeAdvertiser> & {
+        bylineNormalized?: string | null;
+        entityId?: string | null;
+        isOfficial?: boolean;
+        matchSource?: 'verified' | 'rule' | null;
+        inferredType?: 'state_org' | 'party' | 'media' | 'agency' | null;
+      }
+    >();
+
+    for (const item of batchAds) {
+      if (!advertisersMap.has(item.page_id)) {
+        const match = resolveAdvertiserMatch(
+          {
+            platform: 'meta',
+            platformId: item.page_id,
+            name: item.page_name,
+            byline: item.bylines ?? null,
+          },
+          entitiesList
+        );
+
+        const normAdv = client.normalizeAdvertiser(item);
+        advertisersMap.set(item.page_id, {
+          ...normAdv,
+          entityId: match.entityId,
+          isOfficial: match.isOfficial,
+          matchSource: match.matchSource,
+          inferredType: match.inferredType,
+        });
+      }
+    }
+
+    const advList = Array.from(advertisersMap.values());
+    const advSaved = await upsertAdvertisersInChunks(db, advList, { chunkSize: 500 });
+    totalAdvertisersSaved += advSaved;
+
+    const adsList = batchAds.map((item) =>
+      client.normalizeAd(item, fxService, 'mep')
+    );
+    const adsSaved = await upsertRawAdsInChunks(db, adsList, { chunkSize: 500, skipExisting });
+    totalAdsSaved += adsSaved;
+
+    console.log(
+      `💾 [Meta Ingest] Flush incremental (${batchLabel}): persistidos ${adsSaved} anuncios y ${advSaved} anunciantes.`
+    );
+  }
 
   // 3. Consultar páginas oficiales registradas en data/entities.json (lotes de 10)
   if (metaPageIds.length > 0) {
     console.log(`Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10 (sin search_terms)...`);
-    try {
-      for await (const item of client.iterateOfficialPages(metaPageIds, {
-        maxAds: limit,
-        maxPagesPerBatch: maxPages,
-        adDeliveryDateMin: dateMin,
-        adDeliveryDateMax: dateMax,
-      })) {
-        collectedAds.set(item.id, item);
-        if (limit !== null && collectedAds.size >= limit) break;
+    const pageIdBatchSize = 10;
+    for (let i = 0; i < metaPageIds.length; i += pageIdBatchSize) {
+      if (limit !== null && seenAdIds.size >= limit) break;
+
+      const batch = metaPageIds.slice(i, i + pageIdBatchSize);
+      let batchItems: MetaAdItem[] = [];
+
+      try {
+        for await (const page of client.iterateAds(
+          {
+            searchPageIds: batch,
+            adReachedCountries: ['AR'],
+            adType: 'POLITICAL_AND_ISSUE_ADS',
+            adActiveStatus: 'ALL',
+            fields: DEFAULT_META_FIELDS,
+            limit: 250,
+            adDeliveryDateMin: dateMin,
+            adDeliveryDateMax: dateMax,
+          },
+          maxPages
+        )) {
+          for (const item of page) {
+            if (!seenAdIds.has(item.id)) {
+              seenAdIds.add(item.id);
+              batchItems.push(item);
+              if (limit !== null && seenAdIds.size >= limit) break;
+            }
+          }
+          if (batchItems.length >= 500) {
+            await persistBatch(
+              batchItems,
+              `páginas oficiales lote ${Math.floor(i / pageIdBatchSize) + 1} (chunk 500)`
+            );
+            batchItems = [];
+          }
+          if (limit !== null && seenAdIds.size >= limit) break;
+        }
+      } catch (err) {
+        console.warn(
+          `[Meta Ingest] Error consultando páginas oficiales [${batch.join(', ')}]:`,
+          err instanceof Error ? err.message : err
+        );
       }
-    } catch (err) {
-      console.warn(
-        '[Meta Ingest] Error consultando páginas oficiales:',
-        err instanceof Error ? err.message : err
-      );
+
+      if (batchItems.length > 0) {
+        await persistBatch(
+          batchItems,
+          `páginas oficiales lote ${Math.floor(i / pageIdBatchSize) + 1}`
+        );
+      }
     }
   }
 
   // 4. Barrido general de Argentina iterando sobre términos amplios en español (limit=250)
   const broadTerms = options.broadSearchTerms ?? DEFAULT_BROAD_SEARCH_TERMS;
-  if (limit === null || collectedAds.size < limit) {
+  if (limit === null || seenAdIds.size < limit) {
     console.log(
       `Iniciando barrido general de Meta para Argentina con ${broadTerms.length} términos amplios (${broadTerms.join(', ')}) y limit=250...`
     );
 
-    try {
-      const remainingLimit = limit !== null ? Math.max(0, limit - collectedAds.size) : null;
-      for await (const item of client.iterateBroadSweep({
-        terms: broadTerms,
-        maxAds: remainingLimit,
-        maxPagesPerTerm: maxPages,
-        adDeliveryDateMin: dateMin,
-        adDeliveryDateMax: dateMax,
-      })) {
-        collectedAds.set(item.id, item);
-        if (limit !== null && collectedAds.size >= limit) break;
+    for (const term of broadTerms) {
+      if (limit !== null && seenAdIds.size >= limit) break;
+
+      console.log(`[Meta Ingest] Consultando término amplio: "${term}"...`);
+      let termItems: MetaAdItem[] = [];
+
+      try {
+        for await (const page of client.iterateAds(
+          {
+            searchTerms: term,
+            adReachedCountries: ['AR'],
+            adType: 'POLITICAL_AND_ISSUE_ADS',
+            adActiveStatus: 'ALL',
+            fields: DEFAULT_META_FIELDS,
+            limit: 250,
+            adDeliveryDateMin: dateMin,
+            adDeliveryDateMax: dateMax,
+          },
+          maxPages
+        )) {
+          for (const item of page) {
+            if (!seenAdIds.has(item.id)) {
+              seenAdIds.add(item.id);
+              termItems.push(item);
+              if (limit !== null && seenAdIds.size >= limit) break;
+            }
+          }
+          if (termItems.length >= 500) {
+            await persistBatch(termItems, `término "${term}" (chunk 500)`);
+            termItems = [];
+          }
+          if (limit !== null && seenAdIds.size >= limit) break;
+        }
+      } catch (err) {
+        console.warn(
+          `[Meta Ingest] Error consultando término amplio "${term}":`,
+          err instanceof Error ? err.message : err
+        );
       }
-    } catch (err) {
-      console.warn(
-        '[Meta Ingest] Error en barrido general de términos amplios:',
-        err instanceof Error ? err.message : err
-      );
+
+      if (termItems.length > 0) {
+        await persistBatch(termItems, `término "${term}"`);
+      }
     }
   }
 
-  console.log(`✅ Total de anuncios únicos recopilados de Meta: ${collectedAds.size}`);
+  console.log(`✅ Total de anuncios únicos recopilados de Meta: ${seenAdIds.size}`);
 
-  // 5. Preparar anunciantes y anuncios normalizados
-  const advertisersMap = new Map<string, ReturnType<typeof client.normalizeAdvertiser> & {
-    bylineNormalized?: string | null;
-    entityId?: string | null;
-    isOfficial?: boolean;
-    matchSource?: 'verified' | 'rule' | null;
-    inferredType?: 'state_org' | 'party' | 'media' | 'agency' | null;
-  }>();
-
-  for (const item of collectedAds.values()) {
-    if (!advertisersMap.has(item.page_id)) {
-      const match = resolveAdvertiserMatch(
-        {
-          platform: 'meta',
-          platformId: item.page_id,
-          name: item.page_name,
-          byline: item.bylines ?? null,
-        },
-        entitiesList
-      );
-
-      const normAdv = client.normalizeAdvertiser(item);
-      advertisersMap.set(item.page_id, {
-        ...normAdv,
-        entityId: match.entityId,
-        isOfficial: match.isOfficial,
-        matchSource: match.matchSource,
-        inferredType: match.inferredType,
-      });
-    }
+  // 5. Recalcular agregados de anunciantes de Meta
+  if (totalAdsSaved > 0 || totalAdvertisersSaved > 0) {
+    console.log('Recalculando agregados de anunciantes de Meta en Neon...');
+    await db.execute(sql`
+      UPDATE advertisers a
+      SET 
+        total_creatives = sub.cnt,
+        spend_ars = sub.sum_ars,
+        spend_usd = sub.sum_usd,
+        updated_at = NOW()
+      FROM (
+        SELECT 
+          advertiser_id,
+          count(distinct id)::int as cnt,
+          coalesce(sum(coalesce(spend_range_max_ars, spend_range_min_ars, 0)), 0)::numeric(18,2) as sum_ars,
+          coalesce(sum(coalesce(spend_range_max_usd_historical, spend_range_min_usd_historical, 0)), 0)::numeric(18,2) as sum_usd
+        FROM raw_ads
+        WHERE platform = 'meta'
+        GROUP BY advertiser_id
+      ) sub
+      WHERE a.id = sub.advertiser_id AND a.platform = 'meta';
+    `);
   }
-
-  // 6. Bulk upsert de anunciantes en chunks de 500
-  const advList = Array.from(advertisersMap.values());
-  console.log(`Guardando ${advList.length} anunciantes en chunks de 500...`);
-  const advertisersSaved = await upsertAdvertisersInChunks(db, advList, { chunkSize: 500 });
-
-  // 7. Bulk upsert de raw_ads en chunks de 500
-  const adsList = Array.from(collectedAds.values()).map((item) =>
-    client.normalizeAd(item, fxService, 'mep')
-  );
-  console.log(`Guardando ${adsList.length} anuncios en raw_ads en chunks de 500 (skipExisting: ${skipExisting})...`);
-  const adsSaved = await upsertRawAdsInChunks(db, adsList, { chunkSize: 500, skipExisting });
-
-  // 8. Recalcular agregados de anunciantes de Meta
-  console.log('Recalculando agregados de anunciantes de Meta en Neon...');
-  await db.execute(sql`
-    UPDATE advertisers a
-    SET 
-      total_creatives = sub.cnt,
-      spend_ars = sub.sum_ars,
-      spend_usd = sub.sum_usd,
-      updated_at = NOW()
-    FROM (
-      SELECT 
-        advertiser_id,
-        count(distinct id)::int as cnt,
-        coalesce(sum(coalesce(spend_range_max_ars, spend_range_min_ars, 0)), 0)::numeric(18,2) as sum_ars,
-        coalesce(sum(coalesce(spend_range_max_usd_historical, spend_range_min_usd_historical, 0)), 0)::numeric(18,2) as sum_usd
-      FROM raw_ads
-      WHERE platform = 'meta'
-      GROUP BY advertiser_id
-    ) sub
-    WHERE a.id = sub.advertiser_id AND a.platform = 'meta';
-  `);
 
   return {
-    adsCollected: collectedAds.size,
-    advertisersSaved,
-    adsSaved,
+    adsCollected: seenAdIds.size,
+    advertisersSaved: totalAdvertisersSaved,
+    adsSaved: totalAdsSaved,
   };
 }
 

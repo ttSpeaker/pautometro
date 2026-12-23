@@ -32,11 +32,7 @@ export const DEFAULT_META_FIELDS = [
 export const DEFAULT_BROAD_SEARCH_TERMS = [
   'de',
   'la',
-  'el',
-  'en',
-  'para',
   'argentina',
-  'gobierno',
   'provincia',
 ] as const;
 

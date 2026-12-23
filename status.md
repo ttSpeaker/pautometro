@@ -11,6 +11,6 @@
 
 ## Bitácora de última sesión
 - Fecha / Agente: 23/12/2026 / Gemini CLI
-- Archivos tocados: `packages/ingest/src/meta/client.ts`, `packages/ingest/src/meta/client.test.ts`, `packages/ingest/src/scripts/ingest-meta.ts`, `packages/classify/src/clustering/union-find.ts`, `packages/classify/src/clustering/union-find.test.ts`, `packages/classify/src/scripts/cluster.ts`, `packages/build-data/src/json-builder.ts`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
-- Qué quedó incompleto: Ninguno. Meta Client destrabado con generadores dedicados y sin search_terms vacíos; clústeres deduplicados por set ordenado de advertiser_ids con reemplazo transaccional y exclusión de cuentas homónimas con gasto 0 en Capa A; nombres legibles de entidad y enlaces /entidad/[slug] en /clusters.
-- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test`, `pnpm --filter @gastos/classify test`, `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`.
+- Archivos tocados: `packages/ingest/src/scripts/ingest-meta.ts`, `packages/ingest/src/meta/client.ts`, `packages/ingest/src/meta/client.test.ts`, `packages/ingest/src/scripts/ingest-meta.test.ts`, `.github/workflows/daily-pipeline.yml`, `status.md`.
+- Qué quedó incompleto: Ninguno. Se implementó guardado incremental por término y chunks de 500 en `ingest-meta.ts`; watermark automático en modo diario (`MAX(first_served) - 3d`); reducción a 4 términos amplios (`['de', 'la', 'argentina', 'provincia']`); y tope `META_INGEST_LIMIT: '2500'` en `daily-pipeline.yml`.
+- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test`, `pnpm typecheck`.

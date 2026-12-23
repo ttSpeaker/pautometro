@@ -7,11 +7,7 @@ describe('Meta Ads Client', () => {
     expect(DEFAULT_BROAD_SEARCH_TERMS).toEqual([
       'de',
       'la',
-      'el',
-      'en',
-      'para',
       'argentina',
-      'gobierno',
       'provincia',
     ]);
   });

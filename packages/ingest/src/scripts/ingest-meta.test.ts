@@ -7,11 +7,7 @@ describe('Meta Ingestion Script Logic', () => {
     expect(DEFAULT_BROAD_SEARCH_TERMS).toEqual([
       'de',
       'la',
-      'el',
-      'en',
-      'para',
       'argentina',
-      'gobierno',
       'provincia',
     ]);
   });

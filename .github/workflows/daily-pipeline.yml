@@ -110,6 +110,8 @@ jobs:
         run: pnpm ingest:google
 
       - name: Ingest Meta Ad Library Ads
+        env:
+          META_INGEST_LIMIT: '2500'
         run: pnpm ingest:meta
 
       - name: Classify Ads with OpenRouter
