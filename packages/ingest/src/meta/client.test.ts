@@ -219,4 +219,104 @@ describe('Meta Ads Client', () => {
     expect(callCount).toBe(2);
     expect(res.data[0]?.id).toBe('ad_after_429');
   });
+
+  it('iterateBroadSweep queries broad terms, deduplicates by id, and respects maxAds', async () => {
+    const requestedUrls: string[] = [];
+    const mockFetch: typeof fetch = vi.fn().mockImplementation((url: string) => {
+      requestedUrls.push(url);
+      const parsedUrl = new URL(url);
+      const term = parsedUrl.searchParams.get('search_terms');
+
+      if (term === 'de') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                { id: 'ad_1', page_id: 'p1', page_name: 'P1' },
+                { id: 'ad_2', page_id: 'p2', page_name: 'P2' },
+              ],
+              paging: {},
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      if (term === 'la') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                { id: 'ad_2', page_id: 'p2', page_name: 'P2' }, // duplicated
+                { id: 'ad_3', page_id: 'p3', page_name: 'P3' },
+              ],
+              paging: {},
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ data: [], paging: {} }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+    });
+
+    const client = new MetaAdsClient({
+      accessToken: 'TEST_TOKEN',
+      fetchFn: mockFetch,
+    });
+
+    const items: Array<{ id: string }> = [];
+    for await (const ad of client.iterateBroadSweep({
+      terms: ['de', 'la'],
+      maxAds: 5,
+    })) {
+      items.push(ad);
+    }
+
+    expect(items.map((i) => i.id)).toEqual(['ad_1', 'ad_2', 'ad_3']);
+    expect(requestedUrls.length).toBe(2);
+    expect(requestedUrls[0]).toContain('search_terms=de');
+    expect(requestedUrls[1]).toContain('search_terms=la');
+  });
+
+  it('iterateOfficialPages batches up to 10 IDs without search_terms', async () => {
+    const requestedBatchParams: string[] = [];
+    const mockFetch: typeof fetch = vi.fn().mockImplementation((url: string) => {
+      const parsedUrl = new URL(url);
+      expect(parsedUrl.searchParams.has('search_terms')).toBe(false);
+      expect(parsedUrl.searchParams.get('ad_active_status')).toBe('ALL');
+      requestedBatchParams.push(parsedUrl.searchParams.get('search_page_ids') ?? '');
+
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data: [{ id: `ad_${requestedBatchParams.length}`, page_id: 'p1', page_name: 'P1' }],
+            paging: {},
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    });
+
+    const client = new MetaAdsClient({
+      accessToken: 'TEST_TOKEN',
+      fetchFn: mockFetch,
+    });
+
+    const pageIds = Array.from({ length: 25 }, (_, i) => `page_${i + 1}`);
+    const collected: Array<{ id: string }> = [];
+
+    for await (const ad of client.iterateOfficialPages(pageIds, { batchSize: 10 })) {
+      collected.push(ad);
+    }
+
+    expect(collected.length).toBe(3);
+    expect(requestedBatchParams.length).toBe(3);
+    expect(JSON.parse(requestedBatchParams[0]!)).toHaveLength(10);
+    expect(JSON.parse(requestedBatchParams[1]!)).toHaveLength(10);
+    expect(JSON.parse(requestedBatchParams[2]!)).toHaveLength(5);
+  });
 });

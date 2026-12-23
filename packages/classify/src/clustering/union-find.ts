@@ -58,8 +58,21 @@ export class UnionFind {
   }
 }
 
+export function normalizePageName(name?: string | null): string {
+  if (!name) return '';
+  return name
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
 export interface HardClusterInput {
   advertiserId: string;
+  name?: string | null | undefined;
+  spendUsd?: number | undefined;
+  spendArs?: number | undefined;
   bylineNormalized?: string | null | undefined;
   platformId?: string | null | undefined;
   creatives?: Array<{
@@ -84,9 +97,29 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
   }>;
 } {
   const uf = new UnionFind();
+  const advById = new Map<string, HardClusterInput>(advertisers.map((a) => [a.advertiserId, a]));
   const bylineMap = new Map<string, string[]>();
   const platformIdMap = new Map<string, string[]>();
   const creativeMap = new Map<string, Array<{ advertiserId: string; date: number }>>();
+
+  function canUnion(idA: string, idB: string): boolean {
+    const advA = advById.get(idA);
+    const advB = advById.get(idB);
+    if (!advA || !advB) return true;
+
+    const normA = normalizePageName(advA.name);
+    const normB = normalizePageName(advB.name);
+
+    // Evitar agrupar dos cuentas cuando ambas tengan exactamente el mismo nombre normalizado y gasto 0 en una de ellas
+    if (normA.length > 0 && normB.length > 0 && normA === normB) {
+      const spendA = (advA.spendUsd ?? 0) + (advA.spendArs ?? 0);
+      const spendB = (advB.spendUsd ?? 0) + (advB.spendArs ?? 0);
+      if (spendA <= 0 || spendB <= 0) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   for (const adv of advertisers) {
     uf.add(adv.advertiserId);
@@ -122,9 +155,12 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
   // Connect advertisers sharing byline
   for (const members of bylineMap.values()) {
     if (members.length > 1) {
-      const first = members[0]!;
-      for (let i = 1; i < members.length; i++) {
-        uf.union(first, members[i]!);
+      for (let i = 0; i < members.length; i++) {
+        for (let j = i + 1; j < members.length; j++) {
+          if (canUnion(members[i]!, members[j]!)) {
+            uf.union(members[i]!, members[j]!);
+          }
+        }
       }
     }
   }
@@ -132,9 +168,12 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
   // Connect advertisers sharing external/platform ID
   for (const members of platformIdMap.values()) {
     if (members.length > 1) {
-      const first = members[0]!;
-      for (let i = 1; i < members.length; i++) {
-        uf.union(first, members[i]!);
+      for (let i = 0; i < members.length; i++) {
+        for (let j = i + 1; j < members.length; j++) {
+          if (canUnion(members[i]!, members[j]!)) {
+            uf.union(members[i]!, members[j]!);
+          }
+        }
       }
     }
   }
@@ -149,7 +188,7 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
           const b = entries[j]!;
           if (a.advertiserId !== b.advertiserId) {
             const diff = Math.abs(a.date - b.date);
-            if (diff <= FOURTEEN_DAYS_MS) {
+            if (diff <= FOURTEEN_DAYS_MS && canUnion(a.advertiserId, b.advertiserId)) {
               uf.union(a.advertiserId, b.advertiserId);
             }
           }
@@ -163,10 +202,18 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
 
   for (const [rootId, members] of rawClusters.entries()) {
     if (members.length > 1) {
+      const reasons = ['Vínculo por metadatos duros o creatividades compartidas en ventana de 14 días'];
+      const memberAdvs = members.map((m) => advById.get(m)).filter(Boolean) as HardClusterInput[];
+      const names = memberAdvs.map((m) => normalizePageName(m.name)).filter((n) => n.length > 0);
+      const hasHomonyms = new Set(names).size < names.length;
+      if (hasHomonyms) {
+        reasons.push('Cuentas homónimas de la misma página');
+      }
+
       clusters.push({
         rootId,
         members,
-        reasons: ['Vínculo por metadatos duros o creatividades compartidas en ventana de 14 días'],
+        reasons,
       });
     }
   }

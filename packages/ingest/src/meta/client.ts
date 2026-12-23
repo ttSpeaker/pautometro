@@ -191,6 +191,110 @@ export class MetaAdsClient {
     return allAds;
   }
 
+  /**
+   * Realiza el barrido general de Argentina iterando sobre términos amplios en español con limit=250,
+   * recorriendo paging.next y deduplicando por id hasta maxAds (META_INGEST_LIMIT).
+   */
+  async *iterateBroadSweep(options: {
+    terms?: readonly string[] | string[] | undefined;
+    limitPerRequest?: number | undefined;
+    maxAds?: number | null | undefined;
+    maxPagesPerTerm?: number | undefined;
+    adDeliveryDateMin?: string | undefined;
+    adDeliveryDateMax?: string | undefined;
+    fields?: string[] | undefined;
+  } = {}): AsyncGenerator<MetaAdItem, void, unknown> {
+    const terms = options.terms ?? DEFAULT_BROAD_SEARCH_TERMS;
+    const limitPerRequest = options.limitPerRequest ?? 250;
+    const maxAds = options.maxAds ?? null;
+    const maxPages = options.maxPagesPerTerm ?? 100;
+    const seenIds = new Set<string>();
+
+    for (const term of terms) {
+      if (maxAds !== null && seenIds.size >= maxAds) {
+        break;
+      }
+
+      for await (const page of this.iterateAds(
+        {
+          searchTerms: term,
+          adReachedCountries: ['AR'],
+          adType: 'POLITICAL_AND_ISSUE_ADS',
+          adActiveStatus: 'ALL',
+          fields: options.fields ?? DEFAULT_META_FIELDS,
+          limit: limitPerRequest,
+          adDeliveryDateMin: options.adDeliveryDateMin,
+          adDeliveryDateMax: options.adDeliveryDateMax,
+        },
+        maxPages
+      )) {
+        for (const item of page) {
+          if (!seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            yield item;
+            if (maxAds !== null && seenIds.size >= maxAds) {
+              return;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Consulta cuentas oficiales en lotes de hasta 10 IDs usando search_page_ids (sin search_terms)
+   * y ad_active_status=ALL con limit=250, recorriendo paging.next y deduplicando por id.
+   */
+  async *iterateOfficialPages(
+    pageIds: string[],
+    options: {
+      batchSize?: number | undefined;
+      limitPerRequest?: number | undefined;
+      maxAds?: number | null | undefined;
+      maxPagesPerBatch?: number | undefined;
+      adDeliveryDateMin?: string | undefined;
+      adDeliveryDateMax?: string | undefined;
+      fields?: string[] | undefined;
+    } = {}
+  ): AsyncGenerator<MetaAdItem, void, unknown> {
+    const batchSize = Math.min(Math.max(1, options.batchSize ?? 10), 10);
+    const limitPerRequest = options.limitPerRequest ?? 250;
+    const maxAds = options.maxAds ?? null;
+    const maxPages = options.maxPagesPerBatch ?? 100;
+    const seenIds = new Set<string>();
+
+    for (let i = 0; i < pageIds.length; i += batchSize) {
+      if (maxAds !== null && seenIds.size >= maxAds) {
+        break;
+      }
+
+      const batch = pageIds.slice(i, i + batchSize);
+      for await (const page of this.iterateAds(
+        {
+          searchPageIds: batch,
+          adReachedCountries: ['AR'],
+          adType: 'POLITICAL_AND_ISSUE_ADS',
+          adActiveStatus: 'ALL',
+          fields: options.fields ?? DEFAULT_META_FIELDS,
+          limit: limitPerRequest,
+          adDeliveryDateMin: options.adDeliveryDateMin,
+          adDeliveryDateMax: options.adDeliveryDateMax,
+        },
+        maxPages
+      )) {
+        for (const item of page) {
+          if (!seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            yield item;
+            if (maxAds !== null && seenIds.size >= maxAds) {
+              return;
+            }
+          }
+        }
+      }
+    }
+  }
+
   normalizeAd(
     item: MetaAdItem,
     fxService?: FxService | undefined,

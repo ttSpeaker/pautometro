@@ -20,7 +20,6 @@ import { sql } from 'drizzle-orm';
 import { resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
 import {
   MetaAdsClient,
-  DEFAULT_META_FIELDS,
   DEFAULT_BROAD_SEARCH_TERMS,
 } from '../meta/client.js';
 import type { MetaAdItem } from '../meta/types.js';
@@ -141,37 +140,21 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   // 3. Consultar páginas oficiales registradas en data/entities.json (lotes de 10)
   if (metaPageIds.length > 0) {
     console.log(`Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10 (sin search_terms)...`);
-    const pageIdBatchSize = 10;
-    for (let i = 0; i < metaPageIds.length; i += pageIdBatchSize) {
-      if (limit !== null && collectedAds.size >= limit) break;
-
-      const batch = metaPageIds.slice(i, i + pageIdBatchSize);
-      try {
-        for await (const pageItems of client.iterateAds(
-          {
-            searchPageIds: batch,
-            adReachedCountries: ['AR'],
-            adType: 'POLITICAL_AND_ISSUE_ADS',
-            adActiveStatus: 'ALL',
-            fields: DEFAULT_META_FIELDS,
-            limit: 250,
-            adDeliveryDateMin: dateMin,
-            adDeliveryDateMax: dateMax,
-          },
-          maxPages
-        )) {
-          for (const item of pageItems) {
-            collectedAds.set(item.id, item);
-            if (limit !== null && collectedAds.size >= limit) break;
-          }
-          if (limit !== null && collectedAds.size >= limit) break;
-        }
-      } catch (err) {
-        console.warn(
-          `[Meta Ingest] Error consultando páginas [${batch.join(', ')}]:`,
-          err instanceof Error ? err.message : err
-        );
+    try {
+      for await (const item of client.iterateOfficialPages(metaPageIds, {
+        maxAds: limit,
+        maxPagesPerBatch: maxPages,
+        adDeliveryDateMin: dateMin,
+        adDeliveryDateMax: dateMax,
+      })) {
+        collectedAds.set(item.id, item);
+        if (limit !== null && collectedAds.size >= limit) break;
       }
+    } catch (err) {
+      console.warn(
+        '[Meta Ingest] Error consultando páginas oficiales:',
+        err instanceof Error ? err.message : err
+      );
     }
   }
 
@@ -182,36 +165,23 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
       `Iniciando barrido general de Meta para Argentina con ${broadTerms.length} términos amplios (${broadTerms.join(', ')}) y limit=250...`
     );
 
-    for (const term of broadTerms) {
-      if (limit !== null && collectedAds.size >= limit) break;
-
-      console.log(`[Meta Ingest] Consultando término amplio: "${term}"...`);
-      try {
-        for await (const pageItems of client.iterateAds(
-          {
-            searchTerms: term,
-            adReachedCountries: ['AR'],
-            adType: 'POLITICAL_AND_ISSUE_ADS',
-            adActiveStatus: 'ALL',
-            fields: DEFAULT_META_FIELDS,
-            limit: 250,
-            adDeliveryDateMin: dateMin,
-            adDeliveryDateMax: dateMax,
-          },
-          maxPages
-        )) {
-          for (const item of pageItems) {
-            collectedAds.set(item.id, item);
-            if (limit !== null && collectedAds.size >= limit) break;
-          }
-          if (limit !== null && collectedAds.size >= limit) break;
-        }
-      } catch (err) {
-        console.warn(
-          `[Meta Ingest] Error consultando término amplio "${term}":`,
-          err instanceof Error ? err.message : err
-        );
+    try {
+      const remainingLimit = limit !== null ? Math.max(0, limit - collectedAds.size) : null;
+      for await (const item of client.iterateBroadSweep({
+        terms: broadTerms,
+        maxAds: remainingLimit,
+        maxPagesPerTerm: maxPages,
+        adDeliveryDateMin: dateMin,
+        adDeliveryDateMax: dateMax,
+      })) {
+        collectedAds.set(item.id, item);
+        if (limit !== null && collectedAds.size >= limit) break;
       }
+    } catch (err) {
+      console.warn(
+        '[Meta Ingest] Error en barrido general de términos amplios:',
+        err instanceof Error ? err.message : err
+      );
     }
   }
 

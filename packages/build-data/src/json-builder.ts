@@ -539,41 +539,69 @@ export async function buildData() {
 
   const clusterItemsA: ClustersData['layer_a'] = clusters
     .filter((c) => c.id.startsWith('cluster:hard:'))
-    .map((c) => ({
-      id: c.id,
-      label: c.name,
-      primary_stance: null,
-      metrics: null,
-      members: clusterMembers
-        .filter((m) => m.clusterId === c.id)
-        .map((m) => ({
-          advertiser_id: m.advertiserId,
-          name: advMap.get(m.advertiserId)?.name ?? m.advertiserId,
-          similarity_score: parseFloat(m.confidence || '1'),
-          reason: m.reason,
-          spend_ars_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendArs || '0')),
-          spend_usd_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendUsd || '0')),
-        })),
-    }));
+    .map((c) => {
+      const ent = c.entityId ? entityMap.get(c.entityId) : null;
+      const entityName = ent ? ent.name : (c.entityId ?? null);
+      let label = c.name;
+      if (c.entityId && entityName) {
+        label = label.replace(`[${c.entityId}]`, entityName);
+      }
+
+      return {
+        id: c.id,
+        label,
+        primary_stance: null,
+        metrics: c.entityId
+          ? {
+              entity_id: c.entityId,
+              entity_name: entityName,
+            }
+          : null,
+        members: clusterMembers
+          .filter((m) => m.clusterId === c.id)
+          .map((m) => ({
+            advertiser_id: m.advertiserId,
+            name: advMap.get(m.advertiserId)?.name ?? m.advertiserId,
+            similarity_score: parseFloat(m.confidence || '1'),
+            reason: m.reason,
+            spend_ars_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendArs || '0')),
+            spend_usd_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendUsd || '0')),
+          })),
+      };
+    });
 
   const clusterItemsC: ClustersData['layer_c'] = clusters
     .filter((c) => !c.id.startsWith('cluster:hard:'))
-    .map((c) => ({
-      id: c.id,
-      label: c.name,
-      primary_stance: c.entityId ? 'against' : null,
-      metrics: null,
-      members: clusterMembers
-        .filter((m) => m.clusterId === c.id)
-        .map((m) => ({
-          advertiser_id: m.advertiserId,
-          name: advMap.get(m.advertiserId)?.name ?? m.advertiserId,
-          similarity_score: parseFloat(m.confidence || '0.85'),
-          reason: m.reason,
-          spend_ars_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendArs || '0')),
-          spend_usd_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendUsd || '0')),
-        })),
-    }));
+    .map((c) => {
+      const ent = c.entityId ? entityMap.get(c.entityId) : null;
+      const entityName = ent ? ent.name : (c.entityId ?? null);
+      let label = c.name;
+      if (c.entityId && entityName) {
+        label = label.replace(`[${c.entityId}]`, entityName);
+      }
+
+      return {
+        id: c.id,
+        label,
+        primary_stance: c.entityId ? 'against' : null,
+        metrics: c.entityId
+          ? {
+              entity_id: c.entityId,
+              entity_name: entityName,
+            }
+          : null,
+        members: clusterMembers
+          .filter((m) => m.clusterId === c.id)
+          .map((m) => ({
+            advertiser_id: m.advertiserId,
+            name: advMap.get(m.advertiserId)?.name ?? m.advertiserId,
+            similarity_score: parseFloat(m.confidence || '0.85'),
+            reason: m.reason,
+            spend_ars_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendArs || '0')),
+            spend_usd_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendUsd || '0')),
+          })),
+      };
+    });
 
   const clustersData: ClustersData = {
     last_updated: nowIso,

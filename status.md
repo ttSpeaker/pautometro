@@ -11,6 +11,6 @@
 
 ## Bitácora de última sesión
 - Fecha / Agente: 23/12/2026 / Gemini CLI
-- Archivos tocados: `packages/ingest/src/meta/client.ts`, `packages/ingest/src/meta/client.test.ts`, `packages/ingest/src/scripts/ingest-meta.ts`, `packages/ingest/src/scripts/ingest-meta.test.ts`, `status.md`.
-- Qué quedó incompleto: Ninguno. Se corrigió el error [100] de Meta Graph API eliminando search_terms vacíos, implementando el barrido por términos amplios en español con limit=250 y consultas por lotes de search_page_ids.
-- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test`, `pnpm typecheck`.
+- Archivos tocados: `packages/ingest/src/meta/client.ts`, `packages/ingest/src/meta/client.test.ts`, `packages/ingest/src/scripts/ingest-meta.ts`, `packages/classify/src/clustering/union-find.ts`, `packages/classify/src/clustering/union-find.test.ts`, `packages/classify/src/scripts/cluster.ts`, `packages/build-data/src/json-builder.ts`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
+- Qué quedó incompleto: Ninguno. Meta Client destrabado con generadores dedicados y sin search_terms vacíos; clústeres deduplicados por set ordenado de advertiser_ids con reemplazo transaccional y exclusión de cuentas homónimas con gasto 0 en Capa A; nombres legibles de entidad y enlaces /entidad/[slug] en /clusters.
+- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test`, `pnpm --filter @gastos/classify test`, `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`.

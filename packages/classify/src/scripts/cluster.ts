@@ -18,7 +18,7 @@ for (const cand of envCandidates) {
 import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
 import { clusters, clusterMembers } from '@gastos/db/schema';
-import { isPlatformBoilerplateText } from '@gastos/shared';
+import { isPlatformBoilerplateText, loadEntitiesJson } from '@gastos/shared';
 import {
   buildHardClusters,
   buildBehavioralClusters,
@@ -34,16 +34,27 @@ export async function runClustering(): Promise<{
   const db = getDb();
   console.log('Iniciando motor de clustering (Capa A: Hard Metadata + Capa C: Similitud Coseno)...');
 
+  let entityMap = new Map<string, string>();
+  try {
+    const entities = loadEntitiesJson();
+    entityMap = new Map(entities.map((e) => [e.id, e.name]));
+  } catch {
+    // Continuar si no se encuentra entities.json
+  }
+
   // 1. CAPA A: Hard Metadata Clustering
   const advRows = (await db.execute(
     sql.raw(`
-      SELECT id, platform_id, byline_normalized
+      SELECT id, platform_id, name, byline_normalized, coalesce(spend_ars, 0) as spend_ars, coalesce(spend_usd, 0) as spend_usd
       FROM advertisers
     `)
   )) as unknown as Array<{
     id: string;
     platform_id: string;
+    name: string | null;
     byline_normalized: string | null;
+    spend_ars: string | number;
+    spend_usd: string | number;
   }>;
 
   const adsWithCreatives = (await db.execute(
@@ -79,55 +90,14 @@ export async function runClustering(): Promise<{
   const hardInputs: HardClusterInput[] = advRows.map((a) => ({
     advertiserId: a.id,
     platformId: a.platform_id,
+    name: a.name,
     bylineNormalized: a.byline_normalized,
+    spendArs: typeof a.spend_ars === 'number' ? a.spend_ars : parseFloat(String(a.spend_ars || '0')),
+    spendUsd: typeof a.spend_usd === 'number' ? a.spend_usd : parseFloat(String(a.spend_usd || '0')),
     creatives: creativesByAdv.get(a.id) ?? [],
   }));
 
   const { clusters: hardClusters } = buildHardClusters(hardInputs);
-  let totalMembers = 0;
-
-  for (let i = 0; i < hardClusters.length; i++) {
-    const hc = hardClusters[i]!;
-    const clusterId = `cluster:hard:${hc.rootId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-    const clusterName = `Clúster metadatos duros #${String(i + 1).padStart(2, '0')} · ${hc.members.length} cuentas`;
-
-    await db
-      .insert(clusters)
-      .values({
-        id: clusterId,
-        name: clusterName,
-        description: hc.reasons.join(', '),
-      })
-      .onConflictDoUpdate({
-        target: clusters.id,
-        set: {
-          name: clusterName,
-          description: hc.reasons.join(', '),
-          updatedAt: new Date(),
-        },
-      });
-
-    for (const memberId of hc.members) {
-      const memberRecordId = `cm:${clusterId}:${memberId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-      await db
-        .insert(clusterMembers)
-        .values({
-          id: memberRecordId,
-          clusterId,
-          advertiserId: memberId,
-          confidence: '1.0000',
-          reason: 'shared_byline_or_creatives',
-        })
-        .onConflictDoUpdate({
-          target: clusterMembers.id,
-          set: {
-            confidence: '1.0000',
-            reason: 'shared_byline_or_creatives',
-          },
-        });
-      totalMembers++;
-    }
-  }
 
   // 2. CAPA C: Behavioral Clustering
   const behavioralRows = (await db.execute(
@@ -174,55 +144,114 @@ export async function runClustering(): Promise<{
 
   const behavioralClusters = buildBehavioralClusters(Array.from(behavioralMap.values()), 0.8);
 
-  for (const bc of behavioralClusters) {
-    await db
-      .insert(clusters)
-      .values({
-        id: bc.clusterId,
-        name: bc.clusterName,
-        description: `Predominante: ${bc.predominantTarget} (${bc.predominantStance}) con ${bc.predominantPercentage}% de $${bc.totalSpendUsd} USD`,
-        entityId: bc.predominantTarget,
-      })
-      .onConflictDoUpdate({
-        target: clusters.id,
-        set: {
-          name: bc.clusterName,
-          description: `Predominante: ${bc.predominantTarget} (${bc.predominantStance}) con ${bc.predominantPercentage}% de $${bc.totalSpendUsd} USD`,
-          entityId: bc.predominantTarget,
-          updatedAt: new Date(),
-        },
-      });
-
-    for (const memberId of bc.advertiserIds) {
-      const memberRecordId = `cm:${bc.clusterId}:${memberId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-      await db
-        .insert(clusterMembers)
-        .values({
-          id: memberRecordId,
-          clusterId: bc.clusterId,
-          advertiserId: memberId,
-          confidence: '0.8500',
-          reason: 'behavioral_cosine_similarity',
-        })
-        .onConflictDoUpdate({
-          target: clusterMembers.id,
-          set: {
-            confidence: '0.8500',
-            reason: 'behavioral_cosine_similarity',
-          },
-        });
-      totalMembers++;
-    }
+  // 3. Deduplicar clústeres que tengan exactamente el mismo set de advertiser_ids ordenados
+  interface ClusterRecordToSave {
+    id: string;
+    name: string;
+    description: string;
+    entityId: string | null;
+    members: Array<{
+      advertiserId: string;
+      confidence: string;
+      reason: string;
+    }>;
   }
 
+  const seenAdvertiserSets = new Set<string>();
+  const clustersToSave: ClusterRecordToSave[] = [];
+
+  for (let i = 0; i < hardClusters.length; i++) {
+    const hc = hardClusters[i]!;
+    const sortedKey = [...hc.members].sort().join('|');
+    if (seenAdvertiserSets.has(sortedKey)) {
+      continue;
+    }
+    seenAdvertiserSets.add(sortedKey);
+
+    const clusterId = `cluster:hard:${hc.rootId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+    const clusterName = `Clúster metadatos duros #${String(clustersToSave.length + 1).padStart(2, '0')} · ${hc.members.length} cuentas`;
+
+    clustersToSave.push({
+      id: clusterId,
+      name: clusterName,
+      description: hc.reasons.join(', '),
+      entityId: null,
+      members: hc.members.map((m) => ({
+        advertiserId: m,
+        confidence: '1.0000',
+        reason: 'shared_byline_or_creatives',
+      })),
+    });
+  }
+
+  for (const bc of behavioralClusters) {
+    const sortedKey = [...bc.advertiserIds].sort().join('|');
+    if (seenAdvertiserSets.has(sortedKey)) {
+      continue;
+    }
+    seenAdvertiserSets.add(sortedKey);
+
+    const readableTarget = entityMap.get(bc.predominantTarget) ?? bc.predominantTarget;
+    const updatedClusterName = bc.clusterName.replace(`[${bc.predominantTarget}]`, readableTarget);
+
+    clustersToSave.push({
+      id: bc.clusterId,
+      name: updatedClusterName,
+      description: `Predominante: ${readableTarget} (${bc.predominantStance}) con ${bc.predominantPercentage}% de $${bc.totalSpendUsd} USD`,
+      entityId: bc.predominantTarget,
+      members: bc.advertiserIds.map((m) => ({
+        advertiserId: m,
+        confidence: '0.8500',
+        reason: 'behavioral_cosine_similarity',
+      })),
+    });
+  }
+
+  // 4. Reemplazar clústeres previos de la corrida dentro de una transacción
+  let totalMembers = 0;
+  let savedHard = 0;
+  let savedBehavioral = 0;
+
+  await db.transaction(async (tx) => {
+    await tx.delete(clusterMembers);
+    await tx.delete(clusters);
+
+    for (const c of clustersToSave) {
+      await tx.insert(clusters).values({
+        id: c.id,
+        name: c.name,
+        description: c.description,
+        entityId: c.entityId,
+      });
+
+      for (const m of c.members) {
+        const memberRecordId = `cm:${c.id}:${m.advertiserId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+        await tx.insert(clusterMembers).values({
+          id: memberRecordId,
+          clusterId: c.id,
+          advertiserId: m.advertiserId,
+          confidence: m.confidence,
+          reason: m.reason,
+        });
+        totalMembers++;
+      }
+
+      if (c.id.startsWith('cluster:hard:')) {
+        savedHard++;
+      } else {
+        savedBehavioral++;
+      }
+    }
+  });
+
   console.log(`Clustering finalizado:`);
-  console.log(`- Clústeres Capa A (Metadatos duros): ${hardClusters.length}`);
-  console.log(`- Clústeres Capa C (Comportamentales): ${behavioralClusters.length}`);
+  console.log(`- Clústeres Capa A (Metadatos duros): ${savedHard}`);
+  console.log(`- Clústeres Capa C (Comportamentales): ${savedBehavioral}`);
   console.log(`- Total miembros asignados: ${totalMembers}`);
 
   return {
-    hardClustersCount: hardClusters.length,
-    behavioralClustersCount: behavioralClusters.length,
+    hardClustersCount: savedHard,
+    behavioralClustersCount: savedBehavioral,
     totalMembersCount: totalMembers,
   };
 }

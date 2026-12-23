@@ -55,4 +55,89 @@ describe('UnionFind', () => {
     expect(clusters.length).toBe(1);
     expect(clusters[0]?.members.sort()).toEqual(['adv:A', 'adv:B']);
   });
+
+  it('avoids clustering homonymous accounts when at least one has 0 spend', () => {
+    // Both have 0 spend and identical page name
+    const res1 = buildHardClusters([
+      {
+        advertiserId: 'meta:101',
+        name: 'Pulso Federal',
+        spendArs: 0,
+        spendUsd: 0,
+        bylineNormalized: 'PULSO FEDERAL',
+      },
+      {
+        advertiserId: 'meta:102',
+        name: 'pulso federal',
+        spendArs: 0,
+        spendUsd: 0,
+        bylineNormalized: 'PULSO FEDERAL',
+      },
+    ]);
+    expect(res1.clusters.length).toBe(0);
+
+    // One has positive spend, one has 0 spend
+    const res2 = buildHardClusters([
+      {
+        advertiserId: 'meta:201',
+        name: 'El Impacto',
+        spendArs: 50000,
+        spendUsd: 50,
+        bylineNormalized: 'EL IMPACTO',
+      },
+      {
+        advertiserId: 'meta:202',
+        name: 'El Impacto',
+        spendArs: 0,
+        spendUsd: 0,
+        bylineNormalized: 'EL IMPACTO',
+      },
+    ]);
+    expect(res2.clusters.length).toBe(0);
+  });
+
+  it('groups homonymous accounts when both have positive spend and tags them explicitly', () => {
+    const res = buildHardClusters([
+      {
+        advertiserId: 'meta:301',
+        name: 'Página Política',
+        spendArs: 100000,
+        spendUsd: 100,
+        bylineNormalized: 'RESPONSABLE LEGAL',
+      },
+      {
+        advertiserId: 'meta:302',
+        name: 'Página Política',
+        spendArs: 200000,
+        spendUsd: 200,
+        bylineNormalized: 'RESPONSABLE LEGAL',
+      },
+    ]);
+
+    expect(res.clusters.length).toBe(1);
+    expect(res.clusters[0]?.members.sort()).toEqual(['meta:301', 'meta:302']);
+    expect(res.clusters[0]?.reasons).toContain('Cuentas homónimas de la misma página');
+  });
+
+  it('links accounts with different names even if one has 0 spend', () => {
+    const res = buildHardClusters([
+      {
+        advertiserId: 'meta:401',
+        name: 'Ariel Sujarchuk',
+        spendArs: 0,
+        spendUsd: 0,
+        bylineNormalized: 'AGENCIA DIGITAL',
+      },
+      {
+        advertiserId: 'meta:402',
+        name: 'Carlos Beto Ramil',
+        spendArs: 15000,
+        spendUsd: 15,
+        bylineNormalized: 'AGENCIA DIGITAL',
+      },
+    ]);
+
+    expect(res.clusters.length).toBe(1);
+    expect(res.clusters[0]?.members.sort()).toEqual(['meta:401', 'meta:402']);
+  });
 });

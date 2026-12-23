@@ -27,6 +27,53 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
 
   const hasClusters = initialData.layer_a.length > 0 || initialData.layer_c.length > 0;
 
+  const renderClusterLabel = (cl: ClustersData['layer_a'][0]) => {
+    const entityId = (cl.metrics?.['entity_id'] as string | undefined) ?? null;
+    const entityName = (cl.metrics?.['entity_name'] as string | undefined) ?? null;
+
+    // Si metrics tiene entity_id y entity_name y el label contiene entityName
+    if (entityId && entityName && cl.label.includes(entityName)) {
+      const idx = cl.label.indexOf(entityName);
+      const before = cl.label.slice(0, idx);
+      const after = cl.label.slice(idx + entityName.length);
+      return (
+        <>
+          {before}
+          <a
+            href={`/entidad/${entityId}`}
+            className="text-blue-600 hover:underline font-bold"
+          >
+            {entityName}
+          </a>
+          {after}
+        </>
+      );
+    }
+
+    // Fallback: si el label aún contiene el formato [slug]
+    const bracketMatch = cl.label.match(/\[([a-z0-9_-]+)\]/);
+    if (bracketMatch && bracketMatch[1]) {
+      const slug = bracketMatch[1];
+      const displayName = entityName ?? slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
+      const [before, ...afterParts] = cl.label.split(bracketMatch[0]);
+      const after = afterParts.join(bracketMatch[0]);
+      return (
+        <>
+          {before}
+          <a
+            href={`/entidad/${slug}`}
+            className="text-blue-600 hover:underline font-bold"
+          >
+            {displayName}
+          </a>
+          {after}
+        </>
+      );
+    }
+
+    return cl.label;
+  };
+
   return (
     <div>
       {/* 1. SECCIÓN SUPERIOR: Clústeres Detectados */}
@@ -60,7 +107,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {initialData.layer_a.map((cl) => (
                     <div key={cl.id} className="p-4 border border-gray-200 rounded bg-[#FCFCFD]">
-                      <div className="font-bold text-sm text-gray-900 mb-1">{cl.label}</div>
+                      <div className="font-bold text-sm text-gray-900 mb-1">{renderClusterLabel(cl)}</div>
                       <div className="text-xs text-gray-500 mb-3 font-mono">
                         {cl.members.length} páginas asociadas
                       </div>
@@ -89,7 +136,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {initialData.layer_c.map((cl) => (
                     <div key={cl.id} className="p-4 border border-gray-200 rounded bg-[#FCFCFD]">
-                      <div className="font-bold text-sm text-gray-900 mb-1">{cl.label}</div>
+                      <div className="font-bold text-sm text-gray-900 mb-1">{renderClusterLabel(cl)}</div>
                       <div className="text-xs text-gray-500 mb-3 font-mono">
                         {cl.members.length} páginas vinculadas
                       </div>
