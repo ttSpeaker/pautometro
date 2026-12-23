@@ -1,0 +1,15 @@
+data/entities.json
+  h_56caba9aebbab5 50-52,62-66,98-120,175-178,209-291,313-314,465,468,484,487-510,514-533,583,586,644-654,846-856
+  h_56caba9aebbab5 48-49,53-58,97,171-174,179,292,467,469-470,486,511-513,655,857
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cfb79897aed4bd8af0efd07addd60781ae1c807f",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
