@@ -1,7 +1,7 @@
 # STATUS.md (Actualizar al cerrar cada tarea — máx. 50 líneas)
 
 ## Último estado verificado en main
-- Commit base: Pendiente de commit
+- Commit base: 988ffdc8d9add3685c03b42a003bbc52f224fcd1
 - DB Neon: ~7.211 raw_ads (Google + Meta), 25+ clasificaciones, daily_snapshots activo.
 - Deploy: https://pautometro.pages.dev/ operativo.
 
