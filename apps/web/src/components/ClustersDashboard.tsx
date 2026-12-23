@@ -28,14 +28,17 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
   const hasClusters = initialData.layer_a.length > 0 || initialData.layer_c.length > 0;
 
   const renderClusterLabel = (cl: ClustersData['layer_a'][0]) => {
+    const rawLabel = cl.label
+      .replace(/\bClústeres\b/g, 'Bloques coordinados')
+      .replace(/\bClúster\b/g, 'Bloque coordinado');
     const entityId = (cl.metrics?.['entity_id'] as string | undefined) ?? null;
     const entityName = (cl.metrics?.['entity_name'] as string | undefined) ?? null;
 
     // Si metrics tiene entity_id y entity_name y el label contiene entityName
-    if (entityId && entityName && cl.label.includes(entityName)) {
-      const idx = cl.label.indexOf(entityName);
-      const before = cl.label.slice(0, idx);
-      const after = cl.label.slice(idx + entityName.length);
+    if (entityId && entityName && rawLabel.includes(entityName)) {
+      const idx = rawLabel.indexOf(entityName);
+      const before = rawLabel.slice(0, idx);
+      const after = rawLabel.slice(idx + entityName.length);
       return (
         <>
           {before}
@@ -51,11 +54,11 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
     }
 
     // Fallback: si el label aún contiene el formato [slug]
-    const bracketMatch = cl.label.match(/\[([a-z0-9_-]+)\]/);
+    const bracketMatch = rawLabel.match(/\[([a-z0-9_-]+)\]/);
     if (bracketMatch && bracketMatch[1]) {
       const slug = bracketMatch[1];
       const displayName = entityName ?? slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
-      const [before, ...afterParts] = cl.label.split(bracketMatch[0]);
+      const [before, ...afterParts] = rawLabel.split(bracketMatch[0]);
       const after = afterParts.join(bracketMatch[0]);
       return (
         <>
@@ -71,16 +74,16 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
       );
     }
 
-    return cl.label;
+    return rawLabel;
   };
 
   return (
     <div>
-      {/* 1. SECCIÓN SUPERIOR: Clústeres Detectados */}
+      {/* 1. SECCIÓN SUPERIOR: Bloques Coordinados Detectados */}
       <section className="bg-white border border-gray-200 rounded shadow-sm p-6 mb-12">
         <div className="border-b border-gray-200 pb-4 mb-6">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-            Clústeres Detectados
+            Bloques Coordinados Detectados
           </h2>
           <p className="text-xs text-gray-500 mt-1 max-w-3xl">
             Agrupaciones algorítmicas de anunciantes según dos capas complementarias: <b>Capa A</b> (metadatos duros compartidos como Byline o ID de transparencia) y <b>Capa C</b> (similitud de comportamiento en inversión por objetivo y postura con similitud coseno ≥ 0,80 en cuentas no oficiales).
@@ -90,10 +93,10 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
         {!hasClusters ? (
           <div className="bg-gray-50 border border-gray-200 rounded p-6 text-center">
             <p className="text-sm font-semibold text-gray-800 mb-1">
-              Sin clústeres automáticos en la muestra actual
+              Sin bloques coordinados automáticos en la muestra actual
             </p>
             <p className="text-xs text-gray-500 max-w-2xl mx-auto">
-              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan Byline oficial, creatividades idénticas en una ventana de 14 días (Capa A), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Capa C).
+              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan Byline oficial, anuncios idénticos en una ventana de 14 días (Capa A), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Capa C).
             </p>
           </div>
         ) : (
@@ -102,7 +105,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
             {initialData.layer_a.length > 0 && (
               <div>
                 <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
-                  Capa A · Metadatos Duros y Creatividades Compartidas
+                  Capa A · Metadatos Duros y Anuncios Compartidos
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {initialData.layer_a.map((cl) => (
@@ -114,7 +117,14 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                       <ul className="text-xs space-y-1.5 divide-y divide-gray-100">
                         {cl.members.map((m) => (
                           <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
-                            <span className="font-medium text-gray-800">{m.name}</span>
+                            <span className="font-medium text-gray-800 inline-flex items-center gap-1.5">
+                              {m.name}
+                              {m.is_official && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                  Oficial
+                                </span>
+                              )}
+                            </span>
                             <span className="font-mono text-gray-500">
                               {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
                             </span>
@@ -143,7 +153,14 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                       <ul className="text-xs space-y-1.5 divide-y divide-gray-100">
                         {cl.members.map((m) => (
                           <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
-                            <span className="font-medium text-gray-800">{m.name}</span>
+                            <span className="font-medium text-gray-800 inline-flex items-center gap-1.5">
+                              {m.name}
+                              {m.is_official && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                  Oficial
+                                </span>
+                              )}
+                            </span>
                             <span className="font-mono text-gray-500">
                               {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
                             </span>

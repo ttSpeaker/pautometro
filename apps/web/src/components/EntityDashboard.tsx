@@ -345,7 +345,7 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
         <div className="border-b border-gray-200 pb-4 mb-6">
           <h2 className="text-xl font-bold text-gray-900">Últimos Anuncios Monitoreados y Clasificados</h2>
           <p className="text-xs text-gray-500 mt-1">
-            Muestra de creatividades analizadas por IA con cita textual de evidencia y vínculo al repositorio oficial.
+            Muestra de anuncios analizados por IA con cita textual de evidencia y vínculo al repositorio oficial.
           </p>
         </div>
 

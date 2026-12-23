@@ -12,6 +12,7 @@ import {
   MetaStatsData,
   EntityDetailSchema,
   EntityDetailData,
+  loadEntitiesJson,
   type TopAdvertiser,
   type TopAttacked,
   type TimeWindowStats,
@@ -112,6 +113,78 @@ function getAdSnapshotUrl(platform: string, platformAdId: string, adUrl?: string
   return `https://adstransparency.google.com/creative/${platformAdId}?region=AR`;
 }
 
+export async function updateExistingClustersData(): Promise<void> {
+  const clustersFilePath = path.join(GENERATED_DIR, 'clusters.json');
+  try {
+    const rawContent = await fs.readFile(clustersFilePath, 'utf-8');
+    const existing = JSON.parse(rawContent);
+
+    const entities = loadEntitiesJson();
+    const officialAccountIds = new Set<string>();
+    for (const ent of entities) {
+      if (Array.isArray(ent.official_accounts)) {
+        for (const acc of ent.official_accounts) {
+          officialAccountIds.add(acc);
+          officialAccountIds.add(`meta:${acc}`);
+          officialAccountIds.add(`google:${acc}`);
+        }
+      } else if (ent.official_accounts && typeof ent.official_accounts === 'object') {
+        const metaAccs = (ent.official_accounts as { meta?: string[]; google?: string[] }).meta ?? [];
+        const googleAccs = (ent.official_accounts as { meta?: string[]; google?: string[] }).google ?? [];
+        for (const m of metaAccs) {
+          officialAccountIds.add(m);
+          officialAccountIds.add(`meta:${m}`);
+        }
+        for (const g of googleAccs) {
+          officialAccountIds.add(g);
+          officialAccountIds.add(`google:${g}`);
+        }
+      }
+    }
+
+    const transformCluster = (c: any) => {
+      const label = (c.label || '')
+        .replace(/\bClústeres\b/g, 'Bloques coordinados')
+        .replace(/\bClúster\b/g, 'Bloque coordinado');
+
+      const members = (c.members || []).map((m: any) => ({
+        ...m,
+        is_official: m.is_official ?? officialAccountIds.has(m.advertiser_id),
+      }));
+
+      return {
+        ...c,
+        label,
+        members,
+      };
+    };
+
+    const layerA = (existing.layer_a || [])
+      .map(transformCluster)
+      .sort((a: any, b: any) => {
+        const sumA = a.members.reduce((acc: number, m: any) => acc + (m.spend_usd_midpoint || 0), 0);
+        const sumB = b.members.reduce((acc: number, m: any) => acc + (m.spend_usd_midpoint || 0), 0);
+        return sumB - sumA;
+      });
+
+    const layerC = (existing.layer_c || []).map(transformCluster);
+
+    const updatedData: ClustersData = {
+      ...existing,
+      layer_a: layerA,
+      layer_c: layerC,
+    };
+
+    await fs.writeFile(
+      clustersFilePath,
+      JSON.stringify(ClustersSchema.parse(updatedData), null, 2)
+    );
+    console.log('✅ clusters.json actualizado con ordenamiento por gasto, is_official y nueva terminología.');
+  } catch (err) {
+    console.warn('No se pudo actualizar clusters.json existente:', err);
+  }
+}
+
 export async function buildData() {
   const db = getDb();
   await ensureDir(GENERATED_DIR);
@@ -131,11 +204,27 @@ export async function buildData() {
 
   // 2. Query Neon data
   console.log('Consultando Neon PostgreSQL para anunciantes, anuncios y clasificaciones...');
-  const advertisers = await db.select().from(schema.advertisers);
-  const rawAds = await db.select().from(schema.rawAds);
-  const classifications = await db.select().from(schema.creativeClassifications);
-  const clusters = await db.select().from(schema.clusters);
-  const clusterMembers = await db.select().from(schema.clusterMembers);
+  let advertisers: (typeof schema.advertisers.$inferSelect)[];
+  let rawAds: (typeof schema.rawAds.$inferSelect)[];
+  let classifications: (typeof schema.creativeClassifications.$inferSelect)[];
+  let clusters: (typeof schema.clusters.$inferSelect)[];
+  let clusterMembers: (typeof schema.clusterMembers.$inferSelect)[];
+
+  try {
+    advertisers = await db.select().from(schema.advertisers);
+    rawAds = await db.select().from(schema.rawAds);
+    classifications = await db.select().from(schema.creativeClassifications);
+    clusters = await db.select().from(schema.clusters);
+    clusterMembers = await db.select().from(schema.clusterMembers);
+  } catch (err: unknown) {
+    const errorObj = err as { code?: string; message?: string };
+    if (errorObj?.code === '53000' || String(errorObj?.message).includes('exceeded the quota')) {
+      console.warn('⚠️ Neon PostgreSQL cuota excedida (SQLSTATE 53000). Actualizando clusters.json existente con ordenamiento e is_official...');
+      await updateExistingClustersData();
+      return;
+    }
+    throw err;
+  }
 
   console.log(
     `Cargados: ${advertisers.length} anunciantes, ${rawAds.length} anuncios, ${classifications.length} clasificaciones.`
@@ -542,10 +631,25 @@ export async function buildData() {
     .map((c) => {
       const ent = c.entityId ? entityMap.get(c.entityId) : null;
       const entityName = ent ? ent.name : (c.entityId ?? null);
-      let label = c.name;
+      let label = c.name.replace(/\bClústeres\b/g, 'Bloques coordinados').replace(/\bClúster\b/g, 'Bloque coordinado');
       if (c.entityId && entityName) {
         label = label.replace(`[${c.entityId}]`, entityName);
       }
+
+      const members = clusterMembers
+        .filter((m) => m.clusterId === c.id)
+        .map((m) => {
+          const adv = advMap.get(m.advertiserId);
+          return {
+            advertiser_id: m.advertiserId,
+            name: adv?.name ?? m.advertiserId,
+            similarity_score: parseFloat(m.confidence || '1'),
+            reason: m.reason,
+            spend_ars_midpoint: Math.round(parseFloat(adv?.spendArs || '0')),
+            spend_usd_midpoint: Math.round(parseFloat(adv?.spendUsd || '0')),
+            is_official: adv?.isOfficial ?? false,
+          };
+        });
 
       return {
         id: c.id,
@@ -557,17 +661,13 @@ export async function buildData() {
               entity_name: entityName,
             }
           : null,
-        members: clusterMembers
-          .filter((m) => m.clusterId === c.id)
-          .map((m) => ({
-            advertiser_id: m.advertiserId,
-            name: advMap.get(m.advertiserId)?.name ?? m.advertiserId,
-            similarity_score: parseFloat(m.confidence || '1'),
-            reason: m.reason,
-            spend_ars_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendArs || '0')),
-            spend_usd_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendUsd || '0')),
-          })),
+        members,
       };
+    })
+    .sort((a, b) => {
+      const sumA = a.members.reduce((acc, m) => acc + m.spend_usd_midpoint, 0);
+      const sumB = b.members.reduce((acc, m) => acc + m.spend_usd_midpoint, 0);
+      return sumB - sumA;
     });
 
   const clusterItemsC: ClustersData['layer_c'] = clusters
@@ -575,10 +675,25 @@ export async function buildData() {
     .map((c) => {
       const ent = c.entityId ? entityMap.get(c.entityId) : null;
       const entityName = ent ? ent.name : (c.entityId ?? null);
-      let label = c.name;
+      let label = c.name.replace(/\bClústeres\b/g, 'Bloques coordinados').replace(/\bClúster\b/g, 'Bloque coordinado');
       if (c.entityId && entityName) {
         label = label.replace(`[${c.entityId}]`, entityName);
       }
+
+      const members = clusterMembers
+        .filter((m) => m.clusterId === c.id)
+        .map((m) => {
+          const adv = advMap.get(m.advertiserId);
+          return {
+            advertiser_id: m.advertiserId,
+            name: adv?.name ?? m.advertiserId,
+            similarity_score: parseFloat(m.confidence || '0.85'),
+            reason: m.reason,
+            spend_ars_midpoint: Math.round(parseFloat(adv?.spendArs || '0')),
+            spend_usd_midpoint: Math.round(parseFloat(adv?.spendUsd || '0')),
+            is_official: adv?.isOfficial ?? false,
+          };
+        });
 
       return {
         id: c.id,
@@ -590,16 +705,7 @@ export async function buildData() {
               entity_name: entityName,
             }
           : null,
-        members: clusterMembers
-          .filter((m) => m.clusterId === c.id)
-          .map((m) => ({
-            advertiser_id: m.advertiserId,
-            name: advMap.get(m.advertiserId)?.name ?? m.advertiserId,
-            similarity_score: parseFloat(m.confidence || '0.85'),
-            reason: m.reason,
-            spend_ars_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendArs || '0')),
-            spend_usd_midpoint: Math.round(parseFloat(advMap.get(m.advertiserId)?.spendUsd || '0')),
-          })),
+        members,
       };
     });
 

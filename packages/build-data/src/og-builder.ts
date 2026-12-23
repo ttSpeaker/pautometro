@@ -212,7 +212,7 @@ export async function buildOgImages() {
                       type: 'span',
                       props: {
                         style: { fontSize: '12px', fontWeight: 'bold', color: '#6B7280', textTransform: 'uppercase', marginBottom: '6px' },
-                        children: 'Creatividades Auditadas',
+                        children: 'Anuncios Auditados',
                       },
                     },
                     {

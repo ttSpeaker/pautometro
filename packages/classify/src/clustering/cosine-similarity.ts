@@ -109,7 +109,7 @@ export function buildBehavioralClusters(
     const pct = totalClusterSpend > 0 ? Math.round((topSpend / totalClusterSpend) * 100) : 0;
 
     const stanceLabel = stance === 'against' ? 'en contra de' : stance === 'for' ? 'a favor de' : 'sobre';
-    const clusterName = `Clúster no oficial #${String(clusterIndex).padStart(2, '0')} · ${
+    const clusterName = `Bloque coordinado no oficial #${String(clusterIndex).padStart(2, '0')} · ${
       members.length
     } cuentas · ${pct}% del gasto ${stanceLabel} [${targetEntity}]`;
 

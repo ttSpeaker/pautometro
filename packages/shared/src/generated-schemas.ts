@@ -222,6 +222,7 @@ export const ClusterMemberSchema = z.object({
   reason: z.string().nullable(),
   spend_ars_midpoint: z.number().default(0),
   spend_usd_midpoint: z.number().default(0),
+  is_official: z.boolean().default(false),
 });
 
 export const ClusterSchema = z.object({

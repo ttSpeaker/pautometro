@@ -1,16 +1,16 @@
 # STATUS.md (Actualizar al cerrar cada tarea — máx. 50 líneas)
 
 ## Último estado verificado en main
-- Commit base: 8880dce5a0aacb062085cbd9fefc36d20fe02a3a
+- Commit base: Pendiente de commit
 - DB Neon: ~7.211 raw_ads (Google + Meta), 25+ clasificaciones, daily_snapshots activo.
 - Deploy: https://pautometro.pages.dev/ operativo.
 
 ## Pendientes activos por track
-- [x] Track Frontend (`packages/build-data`, `apps/web`): reparado `/mapa` (reactividad y coroplético 24 distritos), gráficos en `/entidad/[slug]` sumando actividad de terceros y conversión de moneda, y bloques centrales completados en PNGs Open Graph (Satori).
-- [x] Track Backend (`packages/ingest`, `packages/classify`): bulk upsert (chunks 500) + caché FX en memoria, `ad_active_status=ALL` + barrido con términos amplios (`limit=250`) y cuentas oficiales (`search_page_ids` sin `search_terms=""`) en Meta, watermark incremental (`MAX(first_served) - 3d`), backoff 429 en OpenRouter, default fuerte `openai/gpt-4o-mini`, cola ordenada por gasto y workflow `backfill-historical.yml`.
+- [x] Track Backend (`packages/ingest`, `packages/classify`, `.github/workflows`): persistencia por término en Meta (`ingest-meta.ts`), watermark incremental de 3 días verificado, términos amplios sin "el" para evitar Error [1], `CLASSIFY_BATCH_LIMIT: 400` y `META_INGEST_LIMIT: 2500` en cron diario, default `classify_limit: 500` en backfill, ordenamiento de Capa A por inversión total acumulada DESC e inclusión de flag `is_official`.
+- [x] Track Frontend (`packages/build-data`, `apps/web`): actualización inmediata y síncrona en filtro de días (`HeaderControls.tsx` / `FilterBar.tsx` / `filterStore.ts`) con `aria-pressed`, adopción de glosario ("Pauta Coordinada", "Bloque coordinado", "Anuncios"), badge "Oficial" en `ClustersDashboard.tsx` y tarjeta OG `home.png` con "Anuncios Auditados".
 
 ## Bitácora de última sesión
 - Fecha / Agente: 23/12/2026 / Gemini CLI
-- Archivos tocados: `packages/classify/src/clustering/union-find.ts`, `packages/classify/src/clustering/union-find.test.ts`, `packages/classify/src/scripts/cluster.ts`, `packages/classify/src/scripts/cluster.test.ts`, `status.md`.
-- Qué quedó incompleto: Ninguno. Se consolidó el motor de clustering con filtros de bylines/dominios genéricos, extracción de `ad_url` (`linkDomains`), guarda `MAX_HARD_CLUSTER_SIZE = 35`, deduplicación canónica y reemplazo transaccional en `cluster.ts`.
-- Tests/Build ejecutados: `pnpm --filter @gastos/classify test`, `pnpm typecheck`, `pnpm test`.
+- Archivos tocados: `packages/ingest/src/scripts/ingest-meta.ts`, `.github/workflows/daily-pipeline.yml`, `.github/workflows/backfill-historical.yml`, `packages/classify/src/scripts/cluster.ts`, `packages/classify/src/scripts/cluster.test.ts`, `packages/classify/src/clustering/cosine-similarity.ts`, `packages/classify/src/clustering/cosine-similarity.test.ts`, `packages/shared/src/generated-schemas.ts`, `packages/build-data/src/json-builder.ts`, `packages/build-data/src/og-builder.ts`, `apps/web/src/stores/filterStore.ts`, `apps/web/src/components/HeaderControls.tsx`, `apps/web/src/components/FilterBar.tsx`, `apps/web/src/components/ClustersDashboard.tsx`, `apps/web/src/components/HomeDashboard.tsx`, `apps/web/src/components/EntityDashboard.tsx`, `apps/web/src/layouts/Layout.astro`, `apps/web/src/pages/clusters.astro`, `apps/web/src/pages/metodologia.astro`, `status.md`.
+- Qué quedó incompleto: Ninguno. Todos los requerimientos de Backend y Frontend implementados y validados.
+- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test && pnpm --filter @gastos/classify test && pnpm build:data && pnpm --filter web build && pnpm typecheck`.

@@ -107,8 +107,8 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     limit = parseMetaLimit(process.env['META_INGEST_LIMIT']);
   }
 
-  let dateMin = options.dateMin ?? process.env['META_DATE_MIN'];
-  const dateMax = options.dateMax ?? process.env['META_DATE_MAX'];
+  let dateMin = options.dateMin || process.env['META_DATE_MIN'] || undefined;
+  const dateMax = options.dateMax || process.env['META_DATE_MAX'] || undefined;
   const skipExisting = options.skipExisting ?? process.env['BACKFILL_SKIP_EXISTING'] === 'true';
 
   // Watermark por defecto en modo diario:
@@ -299,8 +299,10 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
       }
 
       if (termItems.length > 0) {
-        await persistBatch(termItems, `término "${term}"`);
+        await persistBatch(termItems, `término "${term}" (final)`);
+        termItems = [];
       }
+      console.log(`[Meta Ingest] Término "${term}" completado y persistido en Neon. Anuncios acumulados: ${seenAdIds.size}`);
     }
   }
 

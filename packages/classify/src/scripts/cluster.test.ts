@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getCanonicalClusterKey,
   deduplicateClustersByMembers,
+  sortHardClustersBySpend,
 } from './cluster.js';
 
 describe('Cluster Script Utilities', () => {
@@ -38,5 +39,29 @@ describe('Cluster Script Utilities', () => {
 
     const deduplicated = deduplicateClustersByMembers(uniqueClusters);
     expect(deduplicated).toHaveLength(3);
+  });
+
+  it('orders Layer A clusters by total spend USD descending', () => {
+    const spendMap = new Map<string, number>([
+      ['adv:1', 100],
+      ['adv:2', 200], // c1 sum: 300
+      ['adv:3', 500],
+      ['adv:4', 700], // c2 sum: 1200
+      ['adv:5', 50],
+      ['adv:6', 50],  // c3 sum: 100
+    ]);
+
+    const rawClusters = [
+      { id: 'c1', members: ['adv:1', 'adv:2'] },
+      { id: 'c2', members: ['adv:3', 'adv:4'] },
+      { id: 'c3', members: ['adv:5', 'adv:6'] },
+    ];
+
+    const sorted = sortHardClustersBySpend(rawClusters, spendMap);
+
+    expect(sorted.map((c) => c.id)).toEqual(['c2', 'c1', 'c3']);
+    expect(sorted[0]?.totalSpendUsd).toBe(1200);
+    expect(sorted[1]?.totalSpendUsd).toBe(300);
+    expect(sorted[2]?.totalSpendUsd).toBe(100);
   });
 });

@@ -182,7 +182,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
 
         <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
           <div className="flex items-center justify-between mb-1">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Creatividades Auditadas</h3>
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Anuncios Auditados</h3>
             <span className="text-xs text-gray-400 font-mono">[Meta + Google]</span>
           </div>
           <p className="text-3xl font-extrabold text-[#111827] tracking-tight">

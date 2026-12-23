@@ -48,10 +48,10 @@ import Layout from '../layouts/Layout.astro';
 
 			{/* 3. Clasificación con IA y Trazabilidad */}
 			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">3. Clasificación Automática de Creatividades</h2>
+				<h2 className="text-xl font-bold text-gray-900 mb-3">3. Clasificación Automática de Anuncios</h2>
 				<div className="space-y-3 text-sm text-gray-700 leading-relaxed">
 					<p>
-						Para categorizar la postura (a favor, en contra o neutral) y los temas de cada creatividad, se utiliza un pipeline automatizado con modelos de lenguaje a través de OpenRouter:
+						Para categorizar la postura (a favor, en contra o neutral) y los temas de cada anuncio, se utiliza un pipeline automatizado con modelos de lenguaje a través de OpenRouter:
 					</p>
 					<ul className="list-disc pl-5 space-y-1.5">
 						<li><b>Esquema estricto:</b> Las respuestas se fuerzan mediante esquemas JSON tipados validados con Zod antes de ingresar a la base de datos.</li>
@@ -74,16 +74,16 @@ import Layout from '../layouts/Layout.astro';
 				</div>
 			</section>
 
-			{/* 5. Motor de Clústeres */}
+			{/* 5. Motor de Bloques Coordinados */}
 			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">5. Agrupamiento Algorítmico (Clustering)</h2>
+				<h2 className="text-xl font-bold text-gray-900 mb-3">5. Detección de Bloques Coordinados (Clustering)</h2>
 				<div className="space-y-3 text-sm text-gray-700 leading-relaxed">
 					<p>
 						El motor de detección opera en dos capas complementarias en TypeScript puro, sin heurísticas subjetivas:
 					</p>
 					<ul className="list-disc pl-5 space-y-1.5">
 						<li><b>Capa A (Metadatos duros):</b> Agrupa cuentas mediante algoritmos de grafos disjuntos (Union-Find) cuando comparten un mismo Byline de transparencia o publican textos idénticos en una ventana máxima de 14 días (excluyendo mensajes boilerplate del sistema).</li>
-						<li><b>Capa C (Comportamental):</b> Modela a cada anunciante no oficial como un vector multidimensional de gasto por entidad y postura. Si la similitud coseno entre dos anunciantes supera el umbral de <b>0,80</b> (con al menos 3 anuncios clasificados), se asocian en un clúster comportamental nombrado de forma estrictamente descriptiva.</li>
+						<li><b>Capa C (Comportamental):</b> Modela a cada anunciante no oficial como un vector multidimensional de gasto por entidad y postura. Si la similitud coseno entre dos anunciantes supera el umbral de <b>0,80</b> (con al menos 3 anuncios clasificados), se asocian en un bloque coordinado comportamental nombrado de forma estrictamente descriptiva.</li>
 					</ul>
 				</div>
 			</section>

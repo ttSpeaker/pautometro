@@ -38,9 +38,9 @@ on:
         type: boolean
         default: true
       classify_limit:
-        description: 'Tope de anuncios a clasificar (60 evita rate-limit 429)'
+        description: 'Tope de anuncios a clasificar'
         type: string
-        default: '60'
+        default: '500'
       trigger_deploy:
         description: 'Disparar rebuild en Cloudflare Pages al finalizar'
         type: boolean

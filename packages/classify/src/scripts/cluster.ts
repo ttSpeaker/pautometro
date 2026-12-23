@@ -58,6 +58,18 @@ export function deduplicateClustersByMembers<T extends { members: string[] }>(
   return result;
 }
 
+export function sortHardClustersBySpend<T extends { members: string[] }>(
+  clustersList: T[],
+  spendMap: Map<string, number>
+): Array<T & { totalSpendUsd: number }> {
+  return clustersList
+    .map((c) => ({
+      ...c,
+      totalSpendUsd: c.members.reduce((sum, m) => sum + (spendMap.get(m) ?? 0), 0),
+    }))
+    .sort((a, b) => b.totalSpendUsd - a.totalSpendUsd);
+}
+
 export async function runClustering(): Promise<{
   hardClustersCount: number;
   behavioralClustersCount: number;
@@ -191,11 +203,19 @@ export async function runClustering(): Promise<{
   const seenAdvertiserSets = new Set<string>();
   const clustersToSave: ClusterRecordToSave[] = [];
 
-  for (let i = 0; i < hardClusters.length; i++) {
-    const hc = hardClusters[i]!;
-    if (hc.members.length > MAX_HARD_CLUSTER_SIZE) {
-      continue;
-    }
+  const advSpendUsdMap = new Map<string, number>(
+    advRows.map((a) => [
+      a.id,
+      typeof a.spend_usd === 'number' ? a.spend_usd : parseFloat(String(a.spend_usd || '0')),
+    ])
+  );
+
+  const eligibleHardClusters = hardClusters.filter(
+    (hc) => hc.members.length <= MAX_HARD_CLUSTER_SIZE
+  );
+  const sortedHardClusters = sortHardClustersBySpend(eligibleHardClusters, advSpendUsdMap);
+
+  for (const hc of sortedHardClusters) {
     const sortedKey = getCanonicalClusterKey(hc.members);
     if (seenAdvertiserSets.has(sortedKey)) {
       continue;
@@ -203,7 +223,7 @@ export async function runClustering(): Promise<{
     seenAdvertiserSets.add(sortedKey);
 
     const clusterId = `cluster:hard:${hc.rootId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-    const clusterName = `Clúster metadatos duros #${String(clustersToSave.length + 1).padStart(2, '0')} · ${hc.members.length} cuentas`;
+    const clusterName = `Bloque coordinado metadatos duros #${String(clustersToSave.length + 1).padStart(2, '0')} · ${hc.members.length} cuentas`;
 
     clustersToSave.push({
       id: clusterId,

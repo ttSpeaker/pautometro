@@ -35,10 +35,14 @@ export function initFilters() {
   const savedC = localStorage.getItem('pautometro_currency') as Currency | null;
   const savedW = localStorage.getItem('pautometro_window') as TimeWindow | null;
   if (savedC === 'usd' || savedC === 'ars') {
-    $currency.set(savedC);
+    if ($currency.get() !== savedC) {
+      $currency.set(savedC);
+    }
   }
   if (savedW === '7d' || savedW === '30d' || savedW === '90d' || savedW === 'all') {
-    $window.set(savedW);
+    if ($window.get() !== savedW) {
+      $window.set(savedW);
+    }
   }
 }
 
