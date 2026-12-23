@@ -1,0 +1,35 @@
+packages/ingest/src/meta/client.ts
+  s_61abf7aad52707::t_a73ffff6e046d3 194-297
+apps/web/src/components/ClustersDashboard.tsx
+  s_61abf7aad52707::t_2948d606059d4c 30-76,110,139
+packages/ingest/src/scripts/ingest-meta.ts
+  s_61abf7aad52707::t_7301658fc7ae08 143-151,153-157,168-178,180-184
+packages/classify/src/scripts/cluster.ts
+  s_61abf7aad52707::t_bfbb94d3fc52e5 21,37-44,48,54,56-57,93,95-96,147-186,188-224,227-229,231-234,236-243,245,248-249,253-254
+packages/classify/src/clustering/union-find.test.ts
+  s_61abf7aad52707::t_c1af6f8f1f883d 58-142
+packages/build-data/src/json-builder.ts
+  s_61abf7aad52707::t_b7e347b7ef7e90 542-571,575-604
+status.md
+  s_61abf7aad52707::t_9e4ffe7ec802d0 14-16
+packages/ingest/src/meta/client.test.ts
+  s_61abf7aad52707::t_c0e423913bcbca 222-321
+packages/classify/src/clustering/union-find.ts
+  s_61abf7aad52707::t_a7c9b99825dd07 61-70,73-75,100,105-123,158-163,171-176,191,205-212,216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a40ac4c63b35d3ffb1d2484979195dd5292c9909",
+  "prompts": {},
+  "sessions": {
+    "s_61abf7aad52707": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "8e1b254e-0517-429e-a79b-349414b1d3f0",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
