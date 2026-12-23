@@ -6,13 +6,36 @@
       "id": "la-libertad-avanza",
       "name": "La Libertad Avanza",
       "type": "party",
-      "aliases": ["LLA", "La Libertad Avanza Orden Nacional", "La Libertad Avanza Buenos Aires", "Libertarios"],
+      "aliases": [
+        "LLA",
+        "La Libertad Avanza",
+        "La Libertad Avanza Orden Nacional",
+        "La Libertad Avanza Buenos Aires",
+        "Alianza La Libertad Avanza",
+        "Libertarios"
+      ],
       "parent_entity_id": null,
       "official_accounts": {
         "google": [
           "AR09321012294353682433",
           "AR09754699056608706561",
-          "AR16070886414601945089"
+          "AR16070886414601945089",
+          "AR06988626662128615425",
+          "AR02364526264070438913",
+          "AR02899843085104054273",
+          "AR17127297805044416513",
+          "AR03781309668622598145",
+          "AR09974902373472010241",
+          "AR07894567824725639169",
+          "AR00328312093289742337",
+          "AR06704078206820941825",
+          "AR17591814735903326209",
+          "AR04277089357191446529",
+          "AR09149304484021665793",
+          "AR05001135906023800833",
+          "AR14492390756846665729",
+          "AR09565928303282356225",
+          "AR06152909065224716289"
         ],
         "meta": []
       },
@@ -36,11 +59,22 @@
       "id": "partido-justicialista",
       "name": "Partido Justicialista",
       "type": "party",
-      "aliases": ["PJ", "PJ Nacional", "PJ Bonaerense", "Justicialismo"],
+      "aliases": ["PJ", "PJ Nacional", "PJ Bonaerense", "Justicialismo", "Partido Justicialista"],
       "parent_entity_id": "fuerza-patria",
       "official_accounts": {
         "google": [
-          "AR06652961172511260673"
+          "AR06652961172511260673",
+          "AR17159098790876020737",
+          "AR08340961763121954817",
+          "AR07102382255397404673",
+          "AR18101017142164979713",
+          "AR04216369102425423873",
+          "AR10397947357818781697",
+          "AR02634182401315569665",
+          "AR16005142748906651649",
+          "AR00129705572797775873",
+          "AR07581104120572936193",
+          "AR10614282867653476353"
         ],
         "meta": []
       },
@@ -74,11 +108,19 @@
       "id": "juntos-por-el-cambio",
       "name": "Juntos por el Cambio",
       "type": "coalition",
-      "aliases": ["JxC", "Juntos", "Juntos por el Cambio"],
+      "aliases": ["JxC", "Juntos", "Juntos por el Cambio", "Alianza Juntos por el Cambio", "Frente Juntos por el Cambio"],
       "parent_entity_id": null,
       "official_accounts": {
         "google": [
-          "AR17555048321200947201"
+          "AR17555048321200947201",
+          "AR07217647254792830977",
+          "AR09595768207046606849",
+          "AR16635312994959491073",
+          "AR04220060901694242817",
+          "AR01762777208184635393",
+          "AR02334089119333875713",
+          "AR04987728925091168257",
+          "AR05702519407083782145"
         ],
         "meta": []
       },
@@ -143,6 +185,25 @@
         "meta": []
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR02887872581753372673?region=AR"
+    },
+    {
+      "id": "partido-obrero",
+      "name": "Partido Obrero",
+      "type": "party",
+      "aliases": ["Partido Obrero", "Partido Obrero Orden Nacional", "PO"],
+      "parent_entity_id": "frente-de-izquierda",
+      "official_accounts": {
+        "google": [
+          "AR06844847804351774721",
+          "AR08056822016902168577",
+          "AR04831963208728182785",
+          "AR04663922647631921153",
+          "AR09187436629604696065",
+          "AR13661551753164750849"
+        ],
+        "meta": []
+      },
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR06844847804351774721?region=AR"
     },
     {
       "id": "javier-milei",
@@ -237,6 +298,14 @@
       "name": "Martín Lousteau",
       "type": "person",
       "aliases": ["Lousteau", "Martín Lousteau"],
+      "parent_entity_id": "ucr",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "rodrigo-de-loredo",
+      "name": "Rodrigo de Loredo",
+      "type": "person",
+      "aliases": ["Rodrigo de Loredo", "De Loredo"],
       "parent_entity_id": "ucr",
       "official_accounts": { "google": [], "meta": [] }
     },
@@ -391,10 +460,13 @@
       "id": "frente-renovador",
       "name": "Frente Renovador",
       "type": "party",
-      "aliases": ["Frente Renovador", "Frente Renovador Orden Nacional"],
+      "aliases": ["Frente Renovador", "Frente Renovador Orden Nacional", "Partido Frente Renovador"],
       "parent_entity_id": "fuerza-patria",
       "official_accounts": {
-        "google": ["AR15859753673530802177"],
+        "google": [
+          "AR15859753673530802177",
+          "AR06090167538719653889"
+        ],
         "meta": []
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR15859753673530802177?region=AR"
@@ -403,9 +475,14 @@
       "id": "gobierno-cordoba",
       "name": "Gobierno de la Provincia de Córdoba",
       "type": "state_org",
-      "aliases": ["Gobierno de Córdoba", "Provincia de Córdoba", "Córdoba Entre Todos"],
+      "aliases": ["Gobierno de Córdoba", "Gobierno de la Provincia de Córdoba", "Provincia de Córdoba", "Córdoba Entre Todos"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] },
+      "official_accounts": {
+        "google": [
+          "AR09162031554451472385"
+        ],
+        "meta": []
+      },
       "evidence_url": "https://www.cba.gov.ar/"
     },
     {
@@ -422,6 +499,14 @@
       "type": "person",
       "aliases": ["Carmen Álvarez Rivero", "Álvarez Rivero", "Carmen Alvarez Rivero"],
       "parent_entity_id": "la-libertad-avanza",
+      "official_accounts": { "google": [], "meta": [] }
+    },
+    {
+      "id": "alberto-weretilneck",
+      "name": "Alberto Weretilneck",
+      "type": "person",
+      "aliases": ["Alberto Weretilneck", "Weretilneck"],
+      "parent_entity_id": null,
       "official_accounts": { "google": [], "meta": [] }
     }
   ]
