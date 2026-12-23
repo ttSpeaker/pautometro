@@ -1,0 +1,49 @@
+name: Sync Entities Catalog to Neon
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/entities.json'
+  workflow_dispatch:
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync entities.json & Rebuild Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync entities catalog to Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm db:sync-entities
+
+      - name: Trigger Cloudflare Pages Deploy
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$CF_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$CF_DEPLOY_HOOK_URL"
+          fi
