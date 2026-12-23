@@ -101,8 +101,6 @@ export function sortAdsBySpendPriority<T extends PrioritizedAdCandidate>(ads: T[
 }
 
 export function buildPendingAdsQuery(limit: number): string {
-  // Proyección explícita de columnas escalares basada en rawAdsScalarColumns
-  // excluyendo estrictamente raw_payload y limitando la consulta directamente en SQL
   const cols = [
     `r.${rawAdsScalarColumns.id.name}`,
     `r.${rawAdsScalarColumns.platform.name}`,
@@ -136,7 +134,6 @@ export async function runBatchClassification(): Promise<{
   const batchLimit = parseInt(process.env['CLASSIFY_BATCH_LIMIT'] || '15', 10);
   const db = getDb();
 
-  // Find unclassified raw_ads with text, prioritized by highest historical USD spend and first_served
   const querySql = buildPendingAdsQuery(batchLimit);
   const unclassified = await db.execute(sql.raw(querySql));
 
@@ -153,11 +150,11 @@ export async function runBatchClassification(): Promise<{
   }>;
 
   if (rows.length === 0) {
-    console.log('No hay anuncios pendientes de clasificación en Neon.');
+    console.log('No hay anuncios pendientes de clasificacion en Neon.');
     return { processed: 0, classified: 0, skipped: 0, tableData: [] };
   }
 
-  console.log(`Clasificando anuncios reales de Meta con OpenRouter (objetivo: ${batchLimit} clasificados)...`);
+  console.log(`Clasificando anuncios con OpenRouter (objetivo: ${batchLimit} clasificados)...`);
 
   const classifier = new AdClassifier();
   let classifiedCount = 0;
@@ -182,7 +179,7 @@ export async function runBatchClassification(): Promise<{
 
       if (res.executionTier === 'skipped_short_text') {
         skippedCount++;
-        console.log(`SALTADO (texto corto o boilerplate)`);
+        console.log('SALTADO (texto corto o boilerplate)');
         continue;
       }
 
@@ -271,4 +268,48 @@ export async function runBatchClassification(): Promise<{
     } catch (itemErr: unknown) {
       skippedCount++;
       const message = itemErr instanceof Error ? itemErr.message : String(itemErr);
-      console.
+      console.warn(`\n[WARN] Error procesando "${row.id}" (${ad.advertiserName}): ${message}`);
+    }
+  }
+
+  return {
+    processed: rows.length,
+    classified: classifiedCount,
+    skipped: skippedCount,
+    tableData,
+  };
+}
+
+async function main() {
+  const result = await runBatchClassification();
+  console.log('\n' + '='.repeat(120));
+  console.log('CLASIFICACIONES DE ANUNCIOS REALES DE META EN NEON');
+  console.log('='.repeat(120));
+
+  console.table(
+    result.tableData.map((d, index) => ({
+      '#': index + 1,
+      Pagina: truncateCodePoints(d.pageName, 20),
+      Byline: d.byline ? truncateCodePoints(d.byline, 18) : '-',
+      Texto: d.textSnippet,
+      Categoria: d.category,
+      Targets: d.targets,
+      Unlisted: d.unlistedTargets,
+      Postura: d.stance,
+      Conf: d.confidence,
+      Cita: truncateCodePoints(d.evidenceQuote, 35),
+    }))
+  );
+
+  console.log('='.repeat(120));
+  console.log(`Clasificacion batch finalizada: ${result.classified} guardados en Neon, ${result.skipped} salteados/fallidos.`);
+  console.log('='.repeat(120));
+  process.exit(0);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err: unknown) => {
+    console.error('Error en clasificacion batch:', err);
+    process.exit(1);
+  });
+}
