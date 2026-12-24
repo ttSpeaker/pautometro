@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   sortAdsBySpendPriority,
   buildPendingAdsQuery,
+  buildPropagateQuery,
+  buildReclassifyQuery,
+  isBudgetError,
   type PrioritizedAdCandidate,
 } from './classify-ads.js';
 
@@ -64,5 +67,19 @@ describe('Classification Queue Prioritization', () => {
     const sorted = sortAdsBySpendPriority(candidates);
 
     expect(sorted.map((c) => c.id)).toEqual(['ad-newer', 'ad-older']);
+  });
+
+  it('reclassifies third-party stances from other models only, and never manual ones', () => {
+    const query = buildReclassifyQuery(10, "x/model'1");
+    expect(query).toContain("a.match_source IS DISTINCT FROM 'verified'");
+    expect(query).toContain("x/model''1");
+    expect(query).toContain('needs_review AND NOT already_done');
+    expect(buildPropagateQuery()).toContain("t.classification_source <> 'manual'");
+  });
+
+  it('stops only on exhausted budget', () => {
+    expect(isBudgetError({ status: 402 })).toBe(true);
+    expect(isBudgetError(Object.assign(new Error('Key limit exceeded'), { status: 403 }))).toBe(true);
+    expect(isBudgetError(Object.assign(new Error('Rate limit'), { status: 429 }))).toBe(false);
   });
 });

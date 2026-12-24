@@ -101,7 +101,7 @@ export function sortAdsBySpendPriority<T extends PrioritizedAdCandidate>(ads: T[
   });
 }
 
-export function buildPendingAdsQuery(limit: number): string {
+export function buildPendingAdsQuery(limit: number, thirdPartyOnly = false): string {
   const cols = [
     `r.${rawAdsScalarColumns.id.name}`,
     `r.${rawAdsScalarColumns.platform.name}`,
@@ -133,7 +133,7 @@ export function buildPendingAdsQuery(limit: number): string {
       JOIN advertisers a ON r.advertiser_id = a.id
       LEFT JOIN classified_texts c ON c.advertiser_id = r.advertiser_id AND c.creative_hash = r.creative_hash
       WHERE c.creative_hash IS NULL
-        AND r.creative_hash IS NOT NULL
+        AND r.creative_hash IS NOT NULL${thirdPartyOnly ? "\n        AND a.match_source IS DISTINCT FROM 'verified'" : ''}
         AND (length(coalesce(r.body_text, '')) + length(coalesce(r.title_text, ''))) >= 20
         AND coalesce(r.body_text, '') NOT ILIKE '%account or page we later disabled%'
         AND coalesce(r.body_text, '') NOT ILIKE '%follow our advertising standards%'
@@ -146,8 +146,41 @@ export function buildPendingAdsQuery(limit: number): string {
 }
 
 /**
+ * Posturas de terceros asignadas por otro modelo: un aviso por cuenta y texto, por gasto.
+ * Al rehacerse cambian de `modelVersion`, así que la cola se puede retomar donde quedó.
+ */
+export function buildReclassifyQuery(limit: number, model: string): string {
+  return `
+    WITH stale AS (
+      SELECT r.id, r.platform, r.creative_hash, r.body_text, r.title_text, a.name AS advertiser_name, a.byline,
+        r.spend_range_max_usd_historical, r.first_served,
+        sum(r.spend_range_max_usd_historical) OVER (PARTITION BY r.advertiser_id, r.creative_hash) AS text_spend_usd,
+        bool_or(c.stance <> 'neutral' AND c.metadata->>'modelVersion' IS DISTINCT FROM '${model.replace(/'/g, "''")}')
+          OVER (PARTITION BY r.advertiser_id, r.creative_hash) AS needs_review,
+        bool_or(c.classification_source = 'manual' OR (c.classification_source = 'llm' AND c.metadata->>'modelVersion' = '${model.replace(/'/g, "''")}'))
+          OVER (PARTITION BY r.advertiser_id, r.creative_hash) AS already_done,
+        row_number() OVER (
+          PARTITION BY r.advertiser_id, r.creative_hash
+          ORDER BY (c.classification_source = 'llm') DESC, r.spend_range_max_usd_historical DESC NULLS LAST, r.id
+        ) AS text_rank
+      FROM creative_classifications c
+      JOIN raw_ads r ON r.id = c.raw_ad_id
+      JOIN advertisers a ON a.id = r.advertiser_id
+      WHERE r.creative_hash IS NOT NULL
+        AND a.match_source IS DISTINCT FROM 'verified'
+        AND coalesce(r.body_text, '') NOT ILIKE '%account or page we later disabled%'
+        AND coalesce(r.body_text, '') NOT ILIKE '%follow our advertising standards%'
+    )
+    SELECT * FROM stale
+    WHERE text_rank = 1 AND needs_review AND NOT already_done
+    ORDER BY text_spend_usd DESC NULLS LAST, id
+    LIMIT ${limit}
+  `.trim();
+}
+
+/**
  * Copia la clasificación de un aviso a los demás avisos de la misma cuenta con el mismo texto.
- * Idempotente: solo inserta donde todavía no hay clasificación.
+ * Vale la más reciente de cada texto. Idempotente, y nunca pisa una clasificación manual.
  */
 export function buildPropagateQuery(): string {
   return `
@@ -157,16 +190,20 @@ export function buildPropagateQuery(): string {
       FROM creative_classifications c
       JOIN raw_ads r ON r.id = c.raw_ad_id
       WHERE r.creative_hash IS NOT NULL AND c.classification_source <> 'propagated'
-      ORDER BY r.advertiser_id, r.creative_hash, c.confidence DESC NULLS LAST, c.id
+      ORDER BY r.advertiser_id, r.creative_hash, (c.classification_source = 'manual') DESC, c.created_at DESC, c.id
     )
-    INSERT INTO creative_classifications
+    INSERT INTO creative_classifications AS t
       (id, raw_ad_id, entity_id, topic, tone, stance, classification_source, confidence, unlisted_targets_json, metadata)
     SELECT 'class:' || r.id, r.id, s.entity_id, s.topic, s.tone, s.stance, 'propagated', s.confidence,
       s.unlisted_targets_json, coalesce(s.metadata, '{}'::jsonb) || jsonb_build_object('propagatedFrom', s.raw_ad_id)
     FROM raw_ads r
     JOIN source s ON s.advertiser_id = r.advertiser_id AND s.creative_hash = r.creative_hash
-    WHERE NOT EXISTS (SELECT 1 FROM creative_classifications x WHERE x.raw_ad_id = r.id)
-    ON CONFLICT (id) DO NOTHING
+    WHERE r.id <> s.raw_ad_id
+    ON CONFLICT (id) DO UPDATE SET
+      entity_id = excluded.entity_id, topic = excluded.topic, tone = excluded.tone, stance = excluded.stance,
+      classification_source = 'propagated', confidence = excluded.confidence,
+      unlisted_targets_json = excluded.unlisted_targets_json, metadata = excluded.metadata
+    WHERE t.classification_source <> 'manual' AND t.metadata IS DISTINCT FROM excluded.metadata
     RETURNING id
   `.trim();
 }
@@ -176,7 +213,16 @@ export async function propagateClassifications(): Promise<number> {
   return (rows as unknown as Array<{ id: string }>).length;
 }
 
-export async function runBatchClassification(): Promise<{
+/** Sin saldo o con el tope de la clave alcanzado, seguir solo acumularía errores. */
+export function isBudgetError(err: unknown): boolean {
+  const status = (err as { status?: number } | null)?.status;
+  const message = err instanceof Error ? err.message : '';
+  return status === 402 || (status === 403 && /limit|credit/i.test(message));
+}
+
+const CONCURRENCY = 8;
+
+export async function runBatchClassification(options: { reclassify?: boolean; thirdPartyOnly?: boolean } = {}): Promise<{
   processed: number;
   classified: number;
   skipped: number;
@@ -185,7 +231,10 @@ export async function runBatchClassification(): Promise<{
   const batchLimit = parseInt(process.env['CLASSIFY_BATCH_LIMIT'] || '15', 10);
   const db = getDb();
 
-  const querySql = buildPendingAdsQuery(batchLimit);
+  const classifier = new AdClassifier();
+  const querySql = options.reclassify
+    ? buildReclassifyQuery(batchLimit, classifier.getFastModel())
+    : buildPendingAdsQuery(batchLimit, options.thirdPartyOnly);
   const unclassified = await db.execute(sql.raw(querySql));
 
   const rows = unclassified as unknown as Array<{
@@ -207,15 +256,12 @@ export async function runBatchClassification(): Promise<{
 
   console.log(`Clasificando anuncios con OpenRouter (objetivo: ${batchLimit} clasificados)...`);
 
-  const classifier = new AdClassifier();
   let classifiedCount = 0;
   let skippedCount = 0;
   const tableData: BatchClassifyItem[] = [];
 
-  for (let i = 0; i < rows.length; i++) {
-    if (tableData.length >= batchLimit) break;
-
-    const row = rows[i]!;
+  let outOfBudget = false;
+  const processRow = async (row: (typeof rows)[number]): Promise<void> => {
     const ad: AdToClassify = {
       id: row.id,
       advertiserName: sanitizeUnicodeString(row.advertiser_name),
@@ -225,13 +271,12 @@ export async function runBatchClassification(): Promise<{
     };
 
     try {
-      process.stdout.write(`[${tableData.length + 1}/${batchLimit}] Analizando "${ad.id}" (${ad.advertiserName})... `);
       const res = await classifier.classifySingle(ad);
 
       if (res.executionTier === 'skipped_short_text') {
         skippedCount++;
-        console.log('SALTADO (texto corto o boilerplate)');
-        continue;
+        console.log(`${ad.id} SALTADO (texto corto o boilerplate)`);
+        return;
       }
 
       const firstTarget = pickPrimaryTarget(res.classification.targets);
@@ -282,14 +327,16 @@ export async function runBatchClassification(): Promise<{
             topic,
             tone,
             stance,
+            classificationSource: 'llm',
             confidence: res.classification.overall_confidence.toFixed(4),
             unlistedTargetsJson: sanitizedUnlisted,
             metadata: sanitizedMetadata,
+            createdAt: new Date(),
           },
         });
 
       classifiedCount++;
-      console.log(`OK -> ${tone} (${res.executionTier}, ${res.latencyMs}ms)`);
+      console.log(`[${classifiedCount}/${rows.length}] ${ad.id} OK -> ${tone}/${stance} (${res.latencyMs}ms, USD ${res.costUsd.toFixed(5)})`);
 
       const fullText = `${ad.title ?? ''} ${ad.body ?? ''}`.trim();
       const shortText = truncateCodePoints(fullText, 36);
@@ -317,11 +364,22 @@ export async function runBatchClassification(): Promise<{
         modelUsed: res.modelUsed,
       });
     } catch (itemErr: unknown) {
+      if (isBudgetError(itemErr)) {
+        if (!outOfBudget) console.warn('[WARN] Saldo o tope de OpenRouter agotado: se detiene la tanda.');
+        outOfBudget = true;
+        return;
+      }
       skippedCount++;
       const message = itemErr instanceof Error ? itemErr.message : String(itemErr);
       console.warn(`\n[WARN] Error procesando "${row.id}" (${ad.advertiserName}): ${message}`);
     }
-  }
+  };
+
+  const queue = [...rows];
+  const worker = async (): Promise<void> => {
+    for (let row = queue.shift(); row && !outOfBudget; row = queue.shift()) await processRow(row);
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
   return {
     processed: rows.length,
@@ -336,7 +394,10 @@ async function main() {
     console.log(`Clasificaciones copiadas a textos idénticos: ${await propagateClassifications()}`);
     process.exit(0);
   }
-  const result = await runBatchClassification();
+  const result = await runBatchClassification({
+    reclassify: process.argv.includes('--reclassify'),
+    thirdPartyOnly: process.argv.includes('--third-party-only'),
+  });
   console.log(`Clasificaciones copiadas a textos idénticos: ${await propagateClassifications()}`);
   console.log('\n' + '='.repeat(120));
   console.log('CLASIFICACIONES DE ANUNCIOS REALES DE META EN NEON');
