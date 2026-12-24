@@ -1629,35 +1629,43 @@ export async function buildData() {
       ),
       sql`, `
     );
-    const extraterritorialSpendRes = await db.execute(sql`
-      WITH labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
-      ad_regions AS (
-        SELECT DISTINCT
-          r.id AS ad_id,
-          a.entity_id,
-          (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2 AS ad_usd,
-          (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2 AS ad_ars,
-          l.iso AS raw_region
+    // Fracción de cada aviso por provincia. Meta publica el porcentaje de entrega por región (se agrega
+    // dentro de la base, sin descargar raw_payload). Google no, así que solo cuentan sus avisos de una provincia.
+    const adWeightsCte = sql`
+      labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
+      ad_weights AS (
+        SELECT r.id, l.iso, sum((e->>'percentage')::float8) AS w
         FROM raw_ads r
-        JOIN advertisers a ON r.advertiser_id = a.id
-        CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) elem
-        JOIN labels l ON l.platform = r.platform AND l.label = elem
-        WHERE a.entity_id IN (${sql.raw(provincialActorIdsList)})
-          AND (a.is_official = true OR a.match_source = 'verified')
-      ),
-      ad_counts AS (
-        SELECT ad_id, count(*) AS reg_count
-        FROM ad_regions
-        GROUP BY ad_id
+        CROSS JOIN LATERAL jsonb_array_elements(
+          coalesce(r.raw_payload->'delivery_by_region', r.raw_payload->'region_distribution')
+        ) e
+        JOIN labels l ON l.platform = 'meta' AND l.label = e->>'region'
+        WHERE r.platform = 'meta'
+        GROUP BY r.id, l.iso
+        UNION ALL
+        SELECT r.id, min(l.iso), 1::float8
+        FROM raw_ads r
+        CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) g
+        JOIN labels l ON l.platform = 'google' AND l.label = g
+        WHERE r.platform = 'google'
+        GROUP BY r.id
+        HAVING count(DISTINCT l.iso) = 1
       )
+    `;
+
+    const extraterritorialSpendRes = await db.execute(sql`
+      WITH ${adWeightsCte}
       SELECT
-        ar.entity_id,
-        ar.raw_region,
-        sum(ar.ad_usd / ac.reg_count)::numeric AS spend_usd,
-        sum(ar.ad_ars / ac.reg_count)::numeric AS spend_ars
-      FROM ad_regions ar
-      JOIN ad_counts ac ON ar.ad_id = ac.ad_id
-      GROUP BY ar.entity_id, ar.raw_region
+        a.entity_id,
+        w.iso AS raw_region,
+        sum(w.w * (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2) AS spend_usd,
+        sum(w.w * (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2) AS spend_ars
+      FROM ad_weights w
+      JOIN raw_ads r ON r.id = w.id
+      JOIN advertisers a ON r.advertiser_id = a.id
+      WHERE a.entity_id IN (${sql.raw(provincialActorIdsList)})
+        AND (a.is_official = true OR a.match_source = 'verified')
+      GROUP BY a.entity_id, w.iso
     `).catch(() => []);
 
     for (const row of extraterritorialSpendRes as unknown as Array<{
@@ -1704,27 +1712,26 @@ export async function buildData() {
       };
     });
 
-    // Gasto por provincia: cada aviso reparte su rango en partes iguales entre las provincias que declara
+    // Gasto por provincia ponderado; lo que no se puede asignar queda con province_id null
     const provinceSpendRes = await db.execute(sql`
-      WITH labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
-      ad_provinces AS (
-        SELECT DISTINCT r.id, l.iso
-        FROM raw_ads r
-        CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) elem
-        JOIN labels l ON l.platform = r.platform AND l.label = elem
-      ),
+      WITH ${adWeightsCte},
       ad_shares AS (
-        SELECT id, iso, count(*) OVER (PARTITION BY id) AS n FROM ad_provinces
+        SELECT id, iso, w FROM ad_weights
+        UNION ALL
+        SELECT r.id, NULL, greatest(0, 1 - coalesce(sum(a.w), 0))
+        FROM raw_ads r
+        LEFT JOIN ad_weights a ON a.id = r.id
+        GROUP BY r.id
       )
       SELECT
         s.iso AS province_id,
         w.days AS window_days,
-        sum(coalesce(r.spend_range_min_ars, 0) / coalesce(s.n, 1))::float8 AS ars_min,
-        sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) / coalesce(s.n, 1))::float8 AS ars_max,
-        sum(coalesce(r.spend_range_min_usd_historical, 0) / coalesce(s.n, 1))::float8 AS usd_min,
-        sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) / coalesce(s.n, 1))::float8 AS usd_max
+        sum(coalesce(r.spend_range_min_ars, 0) * s.w)::float8 AS ars_min,
+        sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) * s.w)::float8 AS ars_max,
+        sum(coalesce(r.spend_range_min_usd_historical, 0) * s.w)::float8 AS usd_min,
+        sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) * s.w)::float8 AS usd_max
       FROM raw_ads r
-      LEFT JOIN ad_shares s ON s.id = r.id
+      JOIN ad_shares s ON s.id = r.id
       JOIN (VALUES (7), (30), (90), (NULL::int)) AS w(days)
         ON w.days IS NULL OR coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
       GROUP BY s.iso, w.days

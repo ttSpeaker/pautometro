@@ -290,9 +290,8 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
                           </span>
                         </div>
                         <p className="sm:col-span-2 text-[11px] leading-relaxed text-slate-500">
-                          Suma los avisos de Google y Meta que declaran provincia
-                          {activeWindow === 'all' ? '' : ' y empezaron en el período'}. Si un aviso declara varias, su
-                          gasto se divide en partes iguales.
+                          Avisos{activeWindow === 'all' ? '' : ' iniciados en el período'}: Meta según el porcentaje mostrado
+                          en la provincia; Google solo si declaran una única provincia.
                         </p>
                       </div>
                     )}
@@ -317,7 +316,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-            Gasto histórico de las cuentas oficiales de gobiernos y mandatarios provinciales, según la provincia donde declaran los avisos. Si un aviso alcanza varias provincias, su gasto se divide en partes iguales.
+            Gasto histórico de las cuentas oficiales de gobiernos y mandatarios provinciales, ponderado por el porcentaje de difusión en cada provincia (Meta) o por la única provincia declarada (Google).
           </p>
         </div>
 
@@ -442,9 +441,9 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 text-xs text-slate-600 space-y-2">
         <h3 className="font-bold text-slate-900 text-sm">Metodología de Distribución Geográfica</h3>
         <p className="leading-relaxed">
-          El ranking suma los rangos de gasto de los avisos de Google y Meta que declaran al menos una provincia argentina. Cuando un aviso declara varias, el gasto se divide en partes iguales, sin ponderar cuánto se difundió en cada una. Cada aviso se cuenta en el período en que empezó y se convierte a USD MEP con la cotización de su fecha.
+          El ranking suma los rangos de gasto de los avisos. En Meta, cada aviso se reparte según el porcentaje de su difusión en cada provincia que informa la plataforma; es una proporción de difusión, no un monto informado por provincia. Google no publica esos porcentajes, así que solo se asignan sus avisos con una única provincia. Cada aviso se cuenta en el período en que empezó y se convierte a USD MEP con la cotización de su fecha.
           {unallocated && (
-            <> Quedan fuera {formatMoney(currency === 'usd' ? unallocated.spend_usd_midpoint : unallocated.spend_ars_midpoint)} de avisos sin provincia declarada.</>
+            <> Quedan fuera {formatMoney(currency === 'usd' ? unallocated.spend_usd_midpoint : unallocated.spend_ars_midpoint)} que no se pueden asignar a una provincia.</>
           )}
         </p>
       </section>
