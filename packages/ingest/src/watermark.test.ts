@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { getPlatformWatermark, formatWatermarkDate } from './watermark.js';
+import { getPlatformWatermark, getPlatformWatermarkDateString, formatWatermarkDate } from './watermark.js';
 import type { Database } from '@gastos/db/client';
 
 describe('Incremental Watermark', () => {
@@ -19,6 +19,16 @@ describe('Incremental Watermark', () => {
     expect(mockDb.execute).toHaveBeenCalled();
   });
 
+  it('queries formatted watermark string YYYY-MM-DD for specified platform', async () => {
+    const mockDb = {
+      execute: vi.fn().mockResolvedValue([{ watermark: '2026-12-21' }]),
+    } as unknown as Database;
+
+    const watermarkStr = await getPlatformWatermarkDateString('meta', mockDb);
+    expect(watermarkStr).toBe('2026-12-21');
+    expect(mockDb.execute).toHaveBeenCalled();
+  });
+
   it('returns null when no rows or watermark is null', async () => {
     const mockDb = {
       execute: vi.fn().mockResolvedValue([{ watermark: null }]),
@@ -26,5 +36,8 @@ describe('Incremental Watermark', () => {
 
     const watermark = await getPlatformWatermark('meta', mockDb);
     expect(watermark).toBeNull();
+
+    const watermarkStr = await getPlatformWatermarkDateString('meta', mockDb);
+    expect(watermarkStr).toBeNull();
   });
 });

@@ -12,6 +12,7 @@
     "db:push": "pnpm --filter @gastos/db run db:push",
     "db:check": "pnpm --filter @gastos/db run db:check",
     "db:sync-entities": "pnpm --filter @gastos/db run db:sync-entities",
+    "db:suggest-entities": "pnpm --filter @gastos/db suggest-entities",
     "db:snapshot": "pnpm --filter @gastos/db run db:snapshot",
     "ingest:google:sample": "pnpm --filter @gastos/ingest run sample:google",
     "ingest:google": "pnpm --filter @gastos/ingest run ingest:google",

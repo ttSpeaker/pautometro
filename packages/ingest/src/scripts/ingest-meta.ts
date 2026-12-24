@@ -28,7 +28,7 @@ import { FxService } from '../fx/fx-service.js';
 import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
 import { DolarApiProvider } from '../fx/dolar-api.js';
 import { upsertRawAdsInChunks, upsertAdvertisersInChunks } from '../upsert.js';
-import { getPlatformWatermark, formatWatermarkDate } from '../watermark.js';
+import { getPlatformWatermarkDateString } from '../watermark.js';
 
 export interface IngestMetaOptions {
   limit?: number | null | undefined;
@@ -114,9 +114,9 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   // Watermark por defecto en modo diario:
   // Cuando no se pasen META_DATE_MIN ni BACKFILL_SKIP_EXISTING=true, aplicamos automáticamente el watermark de Neon
   if (!dateMin && !skipExisting) {
-    const watermark = await getPlatformWatermark('meta', db);
-    if (watermark) {
-      dateMin = formatWatermarkDate(watermark);
+    const watermarkStr = await getPlatformWatermarkDateString('meta', db);
+    if (watermarkStr) {
+      dateMin = watermarkStr;
       console.log(`⏱️ Modo diario: aplicando watermark incremental Meta desde ${dateMin} (MAX(first_served) - 3 días)`);
     }
   }
