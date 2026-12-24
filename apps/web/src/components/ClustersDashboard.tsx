@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useStore } from '@nanostores/react';
 import { $currency, $window } from '../stores/filterStore';
 import type { ClustersData } from '@gastos/shared';
+import { ExportButton, type ExportRow } from './ExportButton';
 
 interface Props {
   initialData: ClustersData;
@@ -84,6 +85,46 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
   const avgTicketGroup = useMemo(() => {
     return totalGroupAds > 0 ? Math.round(totalGroupSpend / totalGroupAds) : 0;
   }, [totalGroupSpend, totalGroupAds]);
+
+  // Sin monto en ARS de origen se exporta vacío, no la conversión aproximada de la vista
+  const getIntermediaryRows = (): ExportRow[] =>
+    commercialIntermediaries.map((item, idx) => ({
+      posicion: idx + 1,
+      anunciante_id: item.advertiser_id,
+      anunciante: item.name,
+      plataforma: item.platform,
+      anuncios: item.ads_count,
+      gasto_usd_min: item.spend_min_usd,
+      gasto_usd_max: item.spend_max_usd,
+      gasto_usd_punto_medio: item.total_spend_usd,
+      gasto_ars_min: item.spend_min_ars,
+      gasto_ars_max: item.spend_max_ars,
+      gasto_ars_punto_medio: item.total_spend_ars,
+      ticket_promedio_usd: item.avg_ticket_usd,
+      ticket_promedio_ars: item.avg_ticket_ars,
+      regiones_principales: item.top_regions.join(' | '),
+      url_biblioteca_oficial: item.official_library_url,
+      actualizado: initialData.last_updated,
+    }));
+
+  const getUnverifiedRows = (): ExportRow[] =>
+    currentUnverified.map((adv, idx) => ({
+      posicion: idx + 1,
+      anunciante_id: adv.id,
+      anunciante: adv.name,
+      tipo_inferido: classifyUnverifiedSubtype(adv.name),
+      plataforma: adv.platform,
+      ventana: initialData.by_window?.[activeWindow] ? activeWindow : 'all',
+      anuncios: adv.ad_count,
+      gasto_usd_min: adv.spend_usd_min,
+      gasto_usd_max: adv.spend_usd_max,
+      gasto_usd_punto_medio: adv.spend_usd_midpoint,
+      gasto_ars_min: adv.spend_ars_min,
+      gasto_ars_max: adv.spend_ars_max,
+      gasto_ars_punto_medio: adv.spend_ars_midpoint,
+      url_biblioteca_oficial: adv.official_url,
+      actualizado: initialData.last_updated,
+    }));
 
   const hasClusters = initialData.layer_a.length > 0 || initialData.layer_c.length > 0;
 
@@ -387,8 +428,15 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                 Consultoras, productoras y agencias de medios (SRL, SAS, S.A.) que compran publicidad política a nombre propio en plataformas digitales.
               </p>
             </div>
-            <div className="text-xs text-slate-400 font-mono flex-shrink-0">
-              Top {commercialIntermediaries.length} firmas comerciales
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <span className="text-xs text-slate-400 font-mono">
+                Top {commercialIntermediaries.length} firmas comerciales
+              </span>
+              <ExportButton
+                dataset="agencias-comerciales"
+                getRows={getIntermediaryRows}
+                disabled={commercialIntermediaries.length === 0}
+              />
             </div>
           </div>
         </div>
@@ -609,8 +657,13 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                 Anunciantes registrados en Meta y Google Ads sin partido oficial registrado, ordenados por volumen de inversión.
               </p>
             </div>
-            <div className="text-xs text-slate-400 font-mono">
-              Moneda: {currency.toUpperCase()}
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <span className="text-xs text-slate-400 font-mono">Moneda: {currency.toUpperCase()}</span>
+              <ExportButton
+                dataset="cuentas-sin-verificar"
+                getRows={getUnverifiedRows}
+                disabled={currentUnverified.length === 0}
+              />
             </div>
           </div>
         </div>
