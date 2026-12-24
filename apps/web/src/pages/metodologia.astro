@@ -54,6 +54,7 @@ import Layout from '../layouts/Layout.astro';
 						<li><b>Esquema estricto:</b> Las respuestas se fuerzan mediante esquemas JSON tipados validados con Zod antes de ingresar a la base de datos.</li>
 						<li><b>Trazabilidad completa:</b> Cada fila clasificada conserva la cita textual exacta del texto del anuncio (<code>evidence_quote</code>), la versión del modelo evaluador (<code>model_version</code>) y el enlace directo al anuncio original en la biblioteca oficial de Meta o Google.</li>
 						<li><b>Separación de prensa y campaña:</b> Las notas de medios periodísticos promocionadas son catalogadas como <code>news_coverage</code> para evitar que la cobertura informativa habitual contamine los rankings de pauta a favor o en contra de candidatos.</li>
+						<li><b>Criterio de postura:</b> un aviso es a favor o en contra solo si el propio anunciante elogia, critica o pide apoyo de forma explícita, con una cita literal que lo muestre. Informar una medida o citar a un dirigente es neutral.</li>
 						<li><b>Alcance:</b> se analizan solo avisos de Meta con texto, empezando por los de mayor gasto. Google no publica el texto de los avisos. Cuando una cuenta repite el mismo texto en varios avisos, todos reciben la misma clasificación. La portada informa qué parte del gasto cubre el análisis.</li>
 					</ul>
 				</div>
@@ -81,7 +82,7 @@ import Layout from '../layouts/Layout.astro';
 					</p>
 					<ul className="list-disc pl-5 space-y-1.5">
 						<li><b>Vínculo directo:</b> agrupa cuentas que declaran el mismo financiador en Meta o que publican textos idénticos con hasta 14 días de diferencia. Se excluyen los mensajes con que la plataforma reemplaza el texto de avisos retirados. Cada red muestra la evidencia que la une.</li>
-						<li><b>Postura similar:</b> compara el gasto de cada cuenta no oficial por actor y postura. Dos cuentas se agrupan si la similitud coseno alcanza <b>0,80</b> y cada una tiene al menos 3 textos distintos analizados. Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.</li>
+						<li><b>Postura similar:</b> compara el gasto de cada cuenta no oficial por actor y postura. Dos cuentas se agrupan si la similitud coseno alcanza <b>0,80</b> y cada una tiene al menos 3 textos distintos con postura a favor o en contra; las menciones neutrales no cuentan. Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.</li>
 					</ul>
 				</div>
 			</section>

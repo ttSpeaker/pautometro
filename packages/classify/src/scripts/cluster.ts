@@ -162,6 +162,7 @@ export async function runClustering(): Promise<{
       JOIN raw_ads r ON c.raw_ad_id = r.id
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.is_official = false AND c.entity_id IS NOT NULL
+        AND c.stance IN ('for', 'against')
         AND coalesce(r.body_text, '') NOT ILIKE '%account or page we later disabled%'
         AND coalesce(r.body_text, '') NOT ILIKE '%follow our advertising standards%'
     `)
