@@ -1,0 +1,44 @@
+status.md
+  s_b72460e47842ad::t_8d8a1b3aa256d8 30-31
+  s_b72460e47842ad::t_5741a33b8d4335 17-20
+apps/web/src/components/MapDashboard.tsx
+  s_b72460e47842ad::t_36f4f2e5df2302 287-418
+apps/web/src/components/ClustersDashboard.tsx
+  s_b72460e47842ad::t_ee4e4363c4b39f 90-105
+  s_b72460e47842ad::t_63f0cea97e88af 28-47
+  s_b72460e47842ad::t_dad847aea92958 796-963
+packages/build-data/src/json-builder.test.ts
+  s_b72460e47842ad::t_8c2b994362524c 432-689
+  s_b72460e47842ad::t_8a9bff2238164c 11-15
+packages/build-data/src/json-builder.ts
+  s_b72460e47842ad::t_cd804d3979e877 282-321
+  s_b72460e47842ad::t_362dddaf0251fe 1277-1283
+  s_b72460e47842ad::t_cd8248a2147fad 2089-2092,2095
+  s_b72460e47842ad::t_f046d9918fad07 982
+  s_b72460e47842ad::t_c20f65bb0cbfc7 2264-2265
+  s_b72460e47842ad::t_cfb08b43188ca8 647-852,854-981,983-1079
+  s_b72460e47842ad::t_3ad1ab51dcb7b0 1552-1627
+  s_b72460e47842ad::t_a1a057a0b17fc2 853
+  s_b72460e47842ad::t_f38b3d2bd72683 1983-2001,2013-2015
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b6814a68fa5a4df60185fbee0b1a9113523402d5",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_b72460e47842ad": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "af9b77f9-723a-4d3c-8978-3fca2fc08c3c",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
