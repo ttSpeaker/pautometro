@@ -29,8 +29,8 @@ env:
   META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
   CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
   LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://openrouter.ai/api/v1' }}
-  LLM_MODEL_FAST: ${{ vars.LLM_MODEL_FAST || 'google/gemini-2.5-flash-lite' }}
-  LLM_MODEL_STRONG: ${{ vars.LLM_MODEL_STRONG || 'openai/gpt-4o-mini' }}
+  LLM_MODEL_FAST: ${{ vars.LLM_MODEL_FAST || 'anthropic/claude-haiku-5.5' }}
+  LLM_MODEL_STRONG: ${{ vars.LLM_MODEL_STRONG || 'anthropic/claude-haiku-5.5' }}
 
 jobs:
   pipeline:
