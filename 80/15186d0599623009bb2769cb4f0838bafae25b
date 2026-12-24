@@ -1,0 +1,36 @@
+packages/ingest/src/watermark.test.ts
+  s_0e7614050654d6::t_9b17ac985b7e96 2,22-31,39-41
+packages/db/src/scripts/suggest-entities.ts
+  s_0e7614050654d6::t_70618ce4e800e5 1-251
+packages/ingest/src/watermark.ts
+  s_0e7614050654d6::t_4b260dc0a45745 26-47
+packages/db/package.json
+  s_0e7614050654d6::t_a949a43db02e21 20-21
+package.json
+  s_0e7614050654d6::t_3d66a24581133c 15
+packages/ingest/src/scripts/ingest-meta.ts
+  s_0e7614050654d6::t_a93e4eb25c19b7 117-119
+  s_0e7614050654d6::t_2b606ebda19a0f 31
+packages/db/src/scripts/suggest-entities.test.ts
+  s_0e7614050654d6::t_2dd1d537cc0663 1-180
+.github/workflows/daily-pipeline.yml
+  s_0e7614050654d6::t_10cdd41db07c74 121
+status.md
+  s_0e7614050654d6::t_9cfd408ce04808 11-19,23-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8015186d0599623009bb2769cb4f0838bafae25b",
+  "prompts": {},
+  "sessions": {
+    "s_0e7614050654d6": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "ec09673e-45c8-4557-b1a6-92ce0012258b",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
