@@ -29,12 +29,16 @@
   - URLs públicas sin `access_token`: en la ingesta, en la base y al serializar (`sanitizePublicAdUrl`).
   - Buscador global y descarga CSV/JSON en `/mapa`, `/clusters` y fichas de entidad.
   - Acordeón de `/mapa` sin el reparto 28/72 ni los avisos estimados.
-- [ ] Track Cifras Territoriales y Ventanas (`json-builder.ts`):
-  - `provinces.json` sale de una tabla fija de Google (`CANONICAL_PROVINCE_GEO_SPEND`), sin Meta, a 1.200 ARS/USD y con rango ±10%.
-  - Las ventanas 7d/30d/90d de provincias y cuentas sin verificar son factores fijos (0,05/0,18/0,45), no datos por fecha.
+- [x] Track Cifras Territoriales y Ventanas (`json-builder.ts`):
+  - Provincias calculadas desde `raw_ads` (Google + Meta, USD MEP histórico, rangos reales); se eliminó la tabla fija.
+  - Ventanas 7d/30d/90d por fecha de inicio de cada aviso en portada, provincias, cuentas sin verificar y fichas.
+  - Avisos con varias provincias: gasto en partes iguales. Sin provincia declarada: informado aparte (`unallocated_spend`).
+- [ ] Rigor pendiente:
+  - Rangos ±10% calculados en totales históricos por anunciante, intermediarios y gasto propio de entidades.
+  - Radar extraterritorial: cuenta "Buenos Aires" de Google (CABA) como provincia y reparte por fragmento de ubicación.
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Claude Code
-- Archivos tocados: `json-builder.ts`, `json-builder.test.ts`, `MapDashboard.tsx`, `STATUS.md` (antes `status.md`).
-- Qué quedó incompleto: Track Cifras Territoriales y Ventanas.
-- Tests/Build ejecutados: `pnpm --filter @gastos/build-data test`, `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.
+- Archivos tocados: `json-builder.ts`, `json-builder.test.ts`, componentes `*Dashboard.tsx`, `HeaderControls.tsx`, `STATUS.md`.
+- Qué quedó incompleto: ítems de "Rigor pendiente".
+- Tests/Build ejecutados: `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.

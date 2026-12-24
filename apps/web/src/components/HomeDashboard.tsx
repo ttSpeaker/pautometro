@@ -46,8 +46,8 @@ const ELECTORAL_MILESTONES = [
 ];
 
 export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
-  const currency = useStore($currency);
-  const activeWindow = useStore($window);
+  const currency = useStore($currency, { ssr: 'initial' });
+  const activeWindow = useStore($window, { ssr: 'initial' });
   const [activeTab, setActiveTab] = useState<TabType>('political');
   const [isMobile, setIsMobile] = useState<boolean>(false);
 

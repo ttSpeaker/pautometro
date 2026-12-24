@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { useStore } from '@nanostores/react';
 import * as echarts from 'echarts';
-import { $currency, $window } from '../stores/filterStore';
+import { $currency, $window, type TimeWindow } from '../stores/filterStore';
 import provincesGeoJson from '../data/argentina-provinces.json';
 import type { ProvincesData, ProvinceData } from '@gastos/shared';
 import { ExportButton, type ExportRow } from './ExportButton';
@@ -11,8 +11,8 @@ interface Props {
 }
 
 export const MapDashboard: React.FC<Props> = ({ initialData }) => {
-  const currency = useStore($currency);
-  const activeWindow = useStore($window);
+  const currency = useStore($currency, { ssr: 'initial' });
+  const activeWindow = useStore($window, { ssr: 'initial' });
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
   const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
@@ -30,6 +30,12 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       return valB - valA;
     });
   }, [initialData, activeWindow, currency]);
+
+  const unallocated = (
+    initialData as ProvincesData & {
+      unallocated_spend?: Record<TimeWindow, Pick<ProvinceData, 'spend_usd_midpoint' | 'spend_ars_midpoint'>>;
+    }
+  ).unallocated_spend?.[activeWindow];
 
   const nationalTotal = useMemo(() => {
     return provinces.reduce((acc, p) => {
@@ -113,8 +119,8 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
           return `
             <div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">
               <div style="font-weight: 700; color: #0F172A; font-size: 13px; margin-bottom: 2px;">${prov.name}</div>
-              <div style="color: #475569;">Inversión: <b>${formatMoney(mid)}</b> (${pct}% del país)</div>
-              <div style="color: #64748B; font-size: 11px;">Rango estimado (±10%): ${formatMoney(min)} – ${formatMoney(max)}</div>
+              <div style="color: #475569;">Inversión: <b>${formatMoney(mid)}</b> (${pct}% de lo asignado)</div>
+              <div style="color: #64748B; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
               <div style="color: #94A3B8; font-size: 11px; margin-top: 4px;">Clic para ver desglose en el ranking</div>
             </div>
           `;
@@ -246,7 +252,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
                         <div className="min-w-0">
                           <span className="font-bold text-slate-900 text-sm truncate block">{p.name}</span>
                           <span className="text-[11px] text-slate-500 font-mono">
-                            {pctNational}% del total nacional
+                            {pctNational}% de lo asignado a provincias
                           </span>
                         </div>
                       </div>
@@ -271,19 +277,19 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
                           <span className="font-bold text-slate-900 font-mono tabular-nums">{formatMoney(mid)}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 font-mono block text-[11px]">Sobre el total nacional</span>
+                          <span className="text-slate-500 font-mono block text-[11px]">Sobre lo asignado a provincias</span>
                           <span className="font-bold text-slate-900 font-mono tabular-nums">{pctNational}%</span>
                         </div>
                         <div className="sm:col-span-2">
-                          <span className="text-slate-500 font-mono block text-[11px]">Rango estimado (±10%)</span>
+                          <span className="text-slate-500 font-mono block text-[11px]">Rango oficial</span>
                           <span className="font-bold text-slate-900 font-mono tabular-nums">
                             {formatMoney(min)} – {formatMoney(max)}
                           </span>
                         </div>
                         <p className="sm:col-span-2 text-[11px] leading-relaxed text-slate-500">
-                          Corresponde a anuncios de Google Ads con distribución provincial declarada. No incluye Meta Ads.
-                          {activeWindow !== 'all' &&
-                            ' El monto del período se estima como una proporción fija del total histórico.'}
+                          Suma los avisos de Google y Meta que declaran provincia
+                          {activeWindow === 'all' ? '' : ' y empezaron en el período'}. Si un aviso declara varias, su
+                          gasto se divide en partes iguales.
                         </p>
                       </div>
                     )}
@@ -431,7 +437,10 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 text-xs text-slate-600 space-y-2">
         <h3 className="font-bold text-slate-900 text-sm">Metodología de Distribución Geográfica</h3>
         <p className="leading-relaxed">
-          Los datos territoriales reflejan las impresiones y el gasto asignado por las plataformas publicitarias (Meta Ad Library y Google Ads Transparency) a usuarios radicados en cada provincia argentina. Las cifras son deflactadas a USD MEP histórico en cada período y mapeadas sobre la cartografía oficial del Instituto Geográfico Nacional (IGN) para las 23 provincias y la Ciudad Autónoma de Buenos Aires.
+          El ranking suma los rangos de gasto de los avisos de Google y Meta que declaran al menos una provincia argentina. Cuando un aviso declara varias, el gasto se divide en partes iguales, sin ponderar cuánto se difundió en cada una. Cada aviso se cuenta en el período en que empezó y se convierte a USD MEP con la cotización de su fecha.
+          {unallocated && (
+            <> Quedan fuera {formatMoney(currency === 'usd' ? unallocated.spend_usd_midpoint : unallocated.spend_ars_midpoint)} de avisos sin provincia declarada.</>
+          )}
         </p>
       </section>
     </div>

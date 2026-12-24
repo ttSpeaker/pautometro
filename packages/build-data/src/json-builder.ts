@@ -27,11 +27,6 @@ const REPO_ROOT = process.cwd().includes('packages/build-data')
 
 const GENERATED_DIR = path.resolve(REPO_ROOT, 'data/generated');
 const ENTITIES_JSON_PATH = path.resolve(REPO_ROOT, 'data/entities.json');
-const GEO_SPEND_CSV_PATH = path.resolve(
-  REPO_ROOT,
-  'google-political-ads-transparency-bundle/google-political-ads-geo-spend.csv'
-);
-
 async function ensureDir(dir: string) {
   try {
     await fs.mkdir(dir, { recursive: true });
@@ -75,33 +70,145 @@ const PROVINCE_NAMES: Record<string, string> = {
   'AR-T': 'Tucumán',
 };
 
-// Official Google Ads spend baseline for all 24 Argentine jurisdictions in ARS
-const CANONICAL_PROVINCE_GEO_SPEND: Record<string, number> = {
-  'AR-B': 2866485000,
-  'AR-S': 929985000,
-  'AR-X': 927645000,
-  'AR-C': 857355000,
-  'AR-W': 317310000,
-  'AR-E': 281775000,
-  'AR-H': 270675000,
-  'AR-M': 253545000,
-  'AR-U': 208155000,
-  'AR-A': 155910000,
-  'AR-T': 134175000,
-  'AR-Z': 133620000,
-  'AR-Q': 124560000,
-  'AR-N': 115395000,
-  'AR-R': 80115000,
-  'AR-Y': 80040000,
-  'AR-K': 66975000,
-  'AR-G': 65625000,
-  'AR-J': 64110000,
-  'AR-D': 58740000,
-  'AR-V': 57825000,
-  'AR-P': 51690000,
-  'AR-L': 47760000,
-  'AR-F': 43830000,
+/**
+ * Etiquetas con las que cada plataforma nombra a las jurisdicciones en `geo_targeting_included`.
+ * Google llama "Buenos Aires" a la CABA; Meta usa ese nombre para la provincia.
+ */
+export const PLATFORM_PROVINCE_LABELS: Record<'google' | 'meta', Record<string, string>> = {
+  google: {
+    'Buenos Aires': 'AR-C',
+    'Buenos Aires Province': 'AR-B',
+    'Catamarca Province': 'AR-K',
+    'Chaco Province': 'AR-H',
+    'Chubut Province': 'AR-U',
+    'Cordoba Province': 'AR-X',
+    'Corrientes Province': 'AR-W',
+    'Entre Rios Province': 'AR-E',
+    'Formosa Province': 'AR-P',
+    'Jujuy Province': 'AR-Y',
+    'La Pampa Province': 'AR-L',
+    'La Rioja Province': 'AR-F',
+    'Mendoza Province': 'AR-M',
+    'Misiones Province': 'AR-N',
+    'Neuquen Province': 'AR-Q',
+    'Rio Negro Province': 'AR-R',
+    'Salta Province': 'AR-A',
+    'San Juan Province': 'AR-J',
+    'San Luis Province': 'AR-D',
+    'Santa Cruz Province': 'AR-Z',
+    'Santa Fe Province': 'AR-S',
+    'Santiago del Estero Province': 'AR-G',
+    'Tierra del Fuego Province': 'AR-V',
+    'Tucuman Province': 'AR-T',
+  },
+  meta: {
+    'Ciudad Autónoma de Buenos Aires': 'AR-C',
+    'Buenos Aires': 'AR-B',
+    Catamarca: 'AR-K',
+    Chaco: 'AR-H',
+    Chubut: 'AR-U',
+    'Córdoba': 'AR-X',
+    Corrientes: 'AR-W',
+    'Entre Rios': 'AR-E',
+    Formosa: 'AR-P',
+    Jujuy: 'AR-Y',
+    'La Pampa': 'AR-L',
+    'La Rioja': 'AR-F',
+    Mendoza: 'AR-M',
+    Misiones: 'AR-N',
+    'Neuquén': 'AR-Q',
+    'Río Negro': 'AR-R',
+    Salta: 'AR-A',
+    'San Juan': 'AR-J',
+    'San Luis': 'AR-D',
+    'Santa Cruz': 'AR-Z',
+    'Santa Fe': 'AR-S',
+    'Santiago del Estero': 'AR-G',
+    'Tierra del Fuego': 'AR-V',
+    Tucuman: 'AR-T',
+  },
 };
+
+export interface SpendTotals {
+  ars_min: number;
+  ars_max: number;
+  usd_min: number;
+  usd_max: number;
+}
+
+export interface ProvinceSpendRow extends SpendTotals {
+  /** null: avisos sin provincia argentina declarada. */
+  province_id: string | null;
+  window_days: number | null;
+}
+
+export interface AdvertiserWindowSpend extends SpendTotals {
+  ad_count: number;
+}
+
+function toSpendFields(t: SpendTotals) {
+  return {
+    spend_ars_min: Math.round(t.ars_min),
+    spend_ars_max: Math.round(t.ars_max),
+    spend_ars_midpoint: Math.round((t.ars_min + t.ars_max) / 2),
+    spend_usd_min: Math.round(t.usd_min),
+    spend_usd_max: Math.round(t.usd_max),
+    spend_usd_midpoint: Math.round((t.usd_min + t.usd_max) / 2),
+  };
+}
+
+const NO_SPEND: SpendTotals = { ars_min: 0, ars_max: 0, usd_min: 0, usd_max: 0 };
+
+/** Arma el ranking de las 24 jurisdicciones y el gasto sin provincia declarada para una ventana. */
+export function computeProvinceSpend(rows: ProvinceSpendRow[], windowDays: number | null) {
+  const byProvince = new Map(
+    rows.filter((r) => r.window_days === windowDays).map((r) => [r.province_id, r])
+  );
+  const provinces: ProvinceData[] = Object.entries(PROVINCE_NAMES)
+    .map(([province_id, name]) => ({
+      province_id,
+      name,
+      ...toSpendFields(byProvince.get(province_id) ?? NO_SPEND),
+      top_advertisers: [],
+    }))
+    .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint);
+  return { provinces, unallocated: toSpendFields(byProvince.get(null) ?? NO_SPEND) };
+}
+
+/**
+ * Gasto de un anunciante en una ventana. El histórico usa el total del anunciante; las ventanas suman
+ * los rangos de los avisos iniciados en el período, y sin avisos devuelve null.
+ */
+export function getAdvertiserSpend(
+  adv: { id: string; spendArs: string | null; spendUsd: string | null; totalCreatives: number },
+  windowDays: number | null,
+  windowSpend: Map<string, AdvertiserWindowSpend>
+) {
+  if (windowDays === null) {
+    const ars = parseFloat(adv.spendArs || '0');
+    const usd = parseFloat(adv.spendUsd || '0');
+    return {
+      minArs: ars * 0.9,
+      maxArs: ars * 1.1,
+      ars,
+      minUsd: usd * 0.9,
+      maxUsd: usd * 1.1,
+      usd,
+      adCount: adv.totalCreatives,
+    };
+  }
+  const t = windowSpend.get(`${adv.id}|${windowDays}`);
+  if (!t) return null;
+  return {
+    minArs: t.ars_min,
+    maxArs: t.ars_max,
+    ars: (t.ars_min + t.ars_max) / 2,
+    minUsd: t.usd_min,
+    maxUsd: t.usd_max,
+    usd: (t.usd_min + t.usd_max) / 2,
+    adCount: t.ad_count,
+  };
+}
 
 export function getTransparencyUrl(platform: string, externalId: string): string {
   if (platform === 'meta') {
@@ -1304,6 +1411,8 @@ export async function buildData() {
     spend_ars: number;
   }> = [];
   const pollsterSampleQuotesMap = new Map<string, string>();
+  const provinceSpendRows: ProvinceSpendRow[] = [];
+  const advertiserWindowSpend = new Map<string, AdvertiserWindowSpend>();
 
   try {
     advertisers = await db.select().from(schema.advertisers);
@@ -1621,6 +1730,60 @@ export async function buildData() {
       });
     }
 
+    // Gasto por anunciante y ventana según la fecha de inicio de cada aviso
+    const advertiserWindowRes = await db.execute(sql`
+      SELECT
+        r.advertiser_id,
+        w.days,
+        count(*)::int AS ad_count,
+        sum(coalesce(r.spend_range_min_ars, 0))::float8 AS ars_min,
+        sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0))::float8 AS ars_max,
+        sum(coalesce(r.spend_range_min_usd_historical, 0))::float8 AS usd_min,
+        sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0))::float8 AS usd_max
+      FROM raw_ads r
+      JOIN (VALUES (7), (30), (90)) AS w(days)
+        ON coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
+      GROUP BY r.advertiser_id, w.days
+    `);
+    for (const row of advertiserWindowRes as unknown as Array<
+      AdvertiserWindowSpend & { advertiser_id: string; days: number }
+    >) {
+      advertiserWindowSpend.set(`${row.advertiser_id}|${row.days}`, row);
+    }
+
+    // Gasto por provincia: cada aviso reparte su rango en partes iguales entre las provincias que declara
+    const provinceLabelValues = sql.join(
+      Object.entries(PLATFORM_PROVINCE_LABELS).flatMap(([platform, labels]) =>
+        Object.entries(labels).map(([label, iso]) => sql`(${platform}::text, ${label}::text, ${iso}::text)`)
+      ),
+      sql`, `
+    );
+    const provinceSpendRes = await db.execute(sql`
+      WITH labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
+      ad_provinces AS (
+        SELECT DISTINCT r.id, l.iso
+        FROM raw_ads r
+        CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) elem
+        JOIN labels l ON l.platform = r.platform AND l.label = elem
+      ),
+      ad_shares AS (
+        SELECT id, iso, count(*) OVER (PARTITION BY id) AS n FROM ad_provinces
+      )
+      SELECT
+        s.iso AS province_id,
+        w.days AS window_days,
+        sum(coalesce(r.spend_range_min_ars, 0) / coalesce(s.n, 1))::float8 AS ars_min,
+        sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) / coalesce(s.n, 1))::float8 AS ars_max,
+        sum(coalesce(r.spend_range_min_usd_historical, 0) / coalesce(s.n, 1))::float8 AS usd_min,
+        sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) / coalesce(s.n, 1))::float8 AS usd_max
+      FROM raw_ads r
+      LEFT JOIN ad_shares s ON s.id = r.id
+      JOIN (VALUES (7), (30), (90), (NULL::int)) AS w(days)
+        ON w.days IS NULL OR coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
+      GROUP BY s.iso, w.days
+    `);
+    provinceSpendRows.push(...(provinceSpendRes as unknown as ProvinceSpendRow[]));
+
     // Consulta SQL para muestra textual limpia de firmas de encuestas y sondeos
     const pollsterQuotesRes = await db.execute(sql`
       WITH pollster_advs AS (
@@ -1691,31 +1854,25 @@ export async function buildData() {
     let unverifiedArsMid = 0;
     let unverifiedUsdMid = 0;
 
-    const windowScale = windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
+    let windowAds = 0;
 
     for (const adv of advertisers) {
-      const baseArs = parseFloat(adv.spendArs || '0');
-      const baseUsd = parseFloat(adv.spendUsd || '0');
-      const ars = baseArs * windowScale;
-      const usd = baseUsd * windowScale;
+      const spend = getAdvertiserSpend(adv, windowDays, advertiserWindowSpend);
+      if (!spend) continue;
 
-      spendArsMid += ars;
-      spendArsMin += ars * 0.9;
-      spendArsMax += ars * 1.1;
-      spendUsdMid += usd;
-      spendUsdMin += usd * 0.9;
-      spendUsdMax += usd * 1.1;
+      spendArsMid += spend.ars;
+      spendArsMin += spend.minArs;
+      spendArsMax += spend.maxArs;
+      spendUsdMid += spend.usd;
+      spendUsdMin += spend.minUsd;
+      spendUsdMax += spend.maxUsd;
+      windowAds += spend.adCount;
 
       if (adv.matchSource !== 'verified') {
-        unverifiedArsMid += ars;
-        unverifiedUsdMid += usd;
+        unverifiedArsMid += spend.ars;
+        unverifiedUsdMid += spend.usd;
       }
     }
-
-    const windowAds = advertisers.reduce(
-      (acc, a) => acc + (windowDays === null ? a.totalCreatives : Math.max(1, Math.round(a.totalCreatives * windowScale))),
-      0
-    );
 
     const stats: TimeWindowStats = {
       spend_ars_min: Math.round(spendArsMin),
@@ -1737,16 +1894,9 @@ export async function buildData() {
     const unverifiedList: TopAdvertiser[] = [];
 
     for (const adv of advertisers) {
-      const baseArs = parseFloat(adv.spendArs || '0');
-      const baseUsd = parseFloat(adv.spendUsd || '0');
-      const ars = baseArs * windowScale;
-      const usd = baseUsd * windowScale;
-
-      const minArs = ars * 0.9;
-      const maxArs = ars * 1.1;
-      const minUsd = usd * 0.9;
-      const maxUsd = usd * 1.1;
-      const adCount = windowDays === null ? adv.totalCreatives : Math.max(1, Math.round(adv.totalCreatives * windowScale));
+      const spend = getAdvertiserSpend(adv, windowDays, advertiserWindowSpend);
+      if (!spend) continue;
+      const { minArs, maxArs, ars, minUsd, maxUsd, usd, adCount } = spend;
 
       const ent = adv.entityId ? entityMap.get(adv.entityId) : null;
       const isPolitical =
@@ -2045,72 +2195,29 @@ export async function buildData() {
 
   // 6. Provinces Data with by_window support
   console.log('Procesando datos geográficos de provincias para las 24 jurisdicciones...');
-  
-  // Read from CSV if available, otherwise use canonical official values
-  const rawProvinceSpend = new Map<string, number>();
-  for (const [isoId, spend] of Object.entries(CANONICAL_PROVINCE_GEO_SPEND)) {
-    rawProvinceSpend.set(isoId, spend);
-  }
-
-  try {
-    const csvContent = await fs.readFile(GEO_SPEND_CSV_PATH, 'utf-8');
-    const lines = csvContent.split('\n');
-    for (const line of lines) {
-      if (line.startsWith('AR,AR-')) {
-        const parts = line.split(',');
-        const isoId = parts[1]!.trim();
-        const baseArsSpend = parseFloat(parts[19] || '0');
-        if (baseArsSpend > 0) {
-          rawProvinceSpend.set(isoId, baseArsSpend);
-        }
-      }
-    }
-  } catch {
-    // Uses CANONICAL_PROVINCE_GEO_SPEND fallback
-  }
-
-  function computeProvincesForWindow(windowDays: number | null): ProvinceData[] {
-    const scale = windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
-    const items: ProvinceData[] = [];
-
-    for (const [isoId, provName] of Object.entries(PROVINCE_NAMES)) {
-      const baseArs = rawProvinceSpend.get(isoId) ?? 50000000;
-      const arsSpend = baseArs * scale;
-      const usdSpend = arsSpend / 1200; // Tipo de cambio MEP de referencia
-
-      items.push({
-        province_id: isoId,
-        name: provName,
-        spend_ars_min: Math.round(arsSpend * 0.9),
-        spend_ars_max: Math.round(arsSpend * 1.1),
-        spend_ars_midpoint: Math.round(arsSpend),
-        spend_usd_min: Math.round(usdSpend * 0.9),
-        spend_usd_max: Math.round(usdSpend * 1.1),
-        spend_usd_midpoint: Math.round(usdSpend),
-        top_advertisers: [],
-      });
-    }
-
-    return items.sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint);
-  }
-
-  const provAll = computeProvincesForWindow(null);
-  const prov90d = computeProvincesForWindow(90);
-  const prov30d = computeProvincesForWindow(30);
-  const prov7d = computeProvincesForWindow(7);
+  const provAll = computeProvinceSpend(provinceSpendRows, null);
+  const prov90d = computeProvinceSpend(provinceSpendRows, 90);
+  const prov30d = computeProvinceSpend(provinceSpendRows, 30);
+  const prov7d = computeProvinceSpend(provinceSpendRows, 7);
 
   const provincesData: ProvincesData = {
     last_updated: nowIso,
-    provinces: provAll,
+    provinces: provAll.provinces,
     by_window: {
-      '7d': { provinces: prov7d },
-      '30d': { provinces: prov30d },
-      '90d': { provinces: prov90d },
-      'all': { provinces: provAll },
+      '7d': { provinces: prov7d.provinces },
+      '30d': { provinces: prov30d.provinces },
+      '90d': { provinces: prov90d.provinces },
+      'all': { provinces: provAll.provinces },
     },
   };
   const finalProvinces = {
     ...ProvincesSchema.parse(provincesData),
+    unallocated_spend: {
+      '7d': prov7d.unallocated,
+      '30d': prov30d.unallocated,
+      '90d': prov90d.unallocated,
+      'all': provAll.unallocated,
+    },
     extraterritorial_spend: extraterritorialSpend,
   };
   await fs.writeFile(
@@ -2120,30 +2227,26 @@ export async function buildData() {
 
   // 7. Clusters Data & Unverified Top 20 per window
   function computeUnverifiedForWindow(windowDays: number | null): TopAdvertiser[] {
-    const scale = windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
     return advertisers
       .filter((a) => a.matchSource !== 'verified')
-      .map((adv) => {
-        const baseArs = parseFloat(adv.spendArs || '0');
-        const baseUsd = parseFloat(adv.spendUsd || '0');
-        const ars = baseArs * scale;
-        const usd = baseUsd * scale;
-        const adCount = windowDays === null ? adv.totalCreatives : Math.max(1, Math.round(adv.totalCreatives * scale));
-        return {
+      .flatMap((adv) => {
+        const spend = getAdvertiserSpend(adv, windowDays, advertiserWindowSpend);
+        if (!spend) return [];
+        return [{
           id: adv.id,
           name: adv.name,
-          spend_ars_min: Math.round(ars * 0.9),
-          spend_ars_max: Math.round(ars * 1.1),
-          spend_ars_midpoint: Math.round(ars),
-          spend_usd_min: Math.round(usd * 0.9),
-          spend_usd_max: Math.round(usd * 1.1),
-          spend_usd_midpoint: Math.round(usd),
-          ad_count: adCount,
+          spend_ars_min: Math.round(spend.minArs),
+          spend_ars_max: Math.round(spend.maxArs),
+          spend_ars_midpoint: Math.round(spend.ars),
+          spend_usd_min: Math.round(spend.minUsd),
+          spend_usd_max: Math.round(spend.maxUsd),
+          spend_usd_midpoint: Math.round(spend.usd),
+          ad_count: spend.adCount,
           entity_id: adv.entityId,
           match_source: adv.matchSource,
           platform: adv.platform,
           official_url: getTransparencyUrl(adv.platform, adv.platformId),
-        };
+        }];
       })
       .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint)
       .slice(0, 20);
@@ -2316,7 +2419,6 @@ export async function buildData() {
     const entityClassifications = classifications.filter((c) => c.entityId === entity.id);
 
     function computeEntityWindowMetrics(windowDays: number | null) {
-      const scale = windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
       const cutoffDate = windowDays !== null ? new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000) : null;
 
       const ownAgg = entityOwnSpendMap.get(entity.id);
@@ -2337,10 +2439,11 @@ export async function buildData() {
           ownArs = ownAgg.own_ars_all;
           ownUsd = ownAgg.own_usd_all;
         }
-      } else {
+      } else if (windowDays === null) {
+        // Sin avisos en la base no hay fechas: el total del anunciante solo vale para el histórico
         for (const a of entityAdvList) {
-          ownArs += parseFloat(a.spendArs || '0') * scale;
-          ownUsd += parseFloat(a.spendUsd || '0') * scale;
+          ownArs += parseFloat(a.spendArs || '0');
+          ownUsd += parseFloat(a.spendUsd || '0');
         }
       }
 
@@ -2394,15 +2497,7 @@ export async function buildData() {
         }
       }
 
-      // If no classified third party in short window, fallback to scaled base
-      if (windowDays !== null && matchingClasses.length === 0) {
-        forArsMid = forArsMid * scale;
-        forUsdMid = forUsdMid * scale;
-        againstArsMid = againstArsMid * scale;
-        againstUsdMid = againstUsdMid * scale;
-      }
-
-      const topAdsWindow = (matchingClasses.length > 0 ? matchingClasses : entityClassifications)
+      const topAdsWindow = matchingClasses
         .slice(0, 5)
         .map((c) => {
           const ad = rawAdMap.get(c.rawAdId);

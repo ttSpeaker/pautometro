@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useStore } from '@nanostores/react';
-import { $currency, $window } from '../stores/filterStore';
+import { $currency, $window, type TimeWindow } from '../stores/filterStore';
 import type { ClustersData } from '@gastos/shared';
 import { ExportButton, type ExportRow } from './ExportButton';
 
@@ -62,9 +62,16 @@ export function classifyUnverifiedSubtype(name: string): string {
   return 'Página / Operador opaco';
 }
 
+const WINDOW_LABELS: Record<TimeWindow, string> = {
+  '7d': 'Últimos 7 días',
+  '30d': 'Últimos 30 días',
+  '90d': 'Últimos 90 días',
+  all: 'Histórico',
+};
+
 export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
-  const currency = useStore($currency);
-  const activeWindow = useStore($window);
+  const currency = useStore($currency, { ssr: 'initial' });
+  const activeWindow = useStore($window, { ssr: 'initial' });
 
   const formatMoney = (val: number) => {
     if (currency === 'usd') {
@@ -694,7 +701,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
               </p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
-              <span className="text-xs text-slate-400 font-mono">Moneda: {currency.toUpperCase()}</span>
+              <span className="text-xs text-slate-400 font-mono">{WINDOW_LABELS[activeWindow]} · {currency.toUpperCase()}</span>
               <ExportButton
                 dataset="cuentas-sin-verificar"
                 getRows={getUnverifiedRows}

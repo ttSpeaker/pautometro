@@ -77,8 +77,8 @@ function getPublicAdUrl(ad: AdSnapshot): string {
 }
 
 export const EntityDashboard: React.FC<Props> = ({ entity }) => {
-  const currency = useStore($currency);
-  const activeWindow = useStore($window);
+  const currency = useStore($currency, { ssr: 'initial' });
+  const activeWindow = useStore($window, { ssr: 'initial' });
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
   const weeklyChartRef = useRef<HTMLDivElement>(null);

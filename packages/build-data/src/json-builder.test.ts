@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   getTransparencyUrl,
   getAdSnapshotUrl,
+  PLATFORM_PROVINCE_LABELS,
+  computeProvinceSpend,
+  getAdvertiserSpend,
   sanitizePublicAdUrl,
   stringifyPublicJson,
   generateDescriptiveClusterLabel,
@@ -76,6 +79,45 @@ describe('Build Data Network & Aggregation Optimization', () => {
       });
       expect(json).not.toMatch(/access_token|SECRETO/);
       expect(JSON.parse(json)).toEqual({ name: 'Nombre & Cía?', layer: [{ any_field: 'https://x.com/?id=1' }] });
+    });
+  });
+
+  describe('Gasto por provincia y ventana', () => {
+    it('cubre las 24 jurisdicciones en ambas plataformas y distingue CABA de la provincia', () => {
+      for (const labels of Object.values(PLATFORM_PROVINCE_LABELS)) {
+        expect(new Set(Object.values(labels)).size).toBe(24);
+      }
+      expect(PLATFORM_PROVINCE_LABELS.google['Buenos Aires']).toBe('AR-C');
+      expect(PLATFORM_PROVINCE_LABELS.meta['Buenos Aires']).toBe('AR-B');
+    });
+
+    it('usa solo las filas de la ventana, conserva los rangos y separa lo no asignado', () => {
+      const rows = [
+        { province_id: 'AR-X', window_days: 7, ars_min: 100, ars_max: 300, usd_min: 1, usd_max: 3 },
+        { province_id: 'AR-X', window_days: null, ars_min: 900, ars_max: 1100, usd_min: 9, usd_max: 11 },
+        { province_id: null, window_days: 7, ars_min: 50, ars_max: 50, usd_min: 5, usd_max: 5 },
+      ];
+      const { provinces, unallocated } = computeProvinceSpend(rows, 7);
+      expect(provinces).toHaveLength(24);
+      expect(provinces[0]).toMatchObject({
+        province_id: 'AR-X',
+        spend_ars_min: 100,
+        spend_ars_max: 300,
+        spend_ars_midpoint: 200,
+        spend_usd_midpoint: 2,
+      });
+      expect(provinces[1]!.spend_usd_midpoint).toBe(0);
+      expect(unallocated.spend_usd_midpoint).toBe(5);
+    });
+
+    it('no estima ventanas a partir del total: sin avisos en el período devuelve null', () => {
+      const adv = { id: 'meta:1', spendArs: '1000', spendUsd: '10', totalCreatives: 4 };
+      const spend = new Map([
+        ['meta:1|30', { ad_count: 2, ars_min: 100, ars_max: 200, usd_min: 1, usd_max: 2 }],
+      ]);
+      expect(getAdvertiserSpend(adv, 7, spend)).toBeNull();
+      expect(getAdvertiserSpend(adv, 30, spend)).toMatchObject({ minUsd: 1, maxUsd: 2, usd: 1.5, adCount: 2 });
+      expect(getAdvertiserSpend(adv, null, spend)).toMatchObject({ usd: 10, adCount: 4 });
     });
   });
 

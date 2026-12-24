@@ -17,8 +17,8 @@ export interface HeaderControlsProps {
 export const HeaderControls: React.FC<HeaderControlsProps> = ({
   showWindowControls = true,
 }) => {
-  const currency = useStore($currency);
-  const activeWindow = useStore($window);
+  const currency = useStore($currency, { ssr: 'initial' });
+  const activeWindow = useStore($window, { ssr: 'initial' });
 
   useEffect(() => {
     initFilters();
