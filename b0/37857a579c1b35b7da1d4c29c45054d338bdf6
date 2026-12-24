@@ -1,0 +1,36 @@
+.github/workflows/daily-pipeline.yml
+  s_7e43d77d4f9576::t_e2aaa051ad9eaa 116
+  s_7e43d77d4f9576::t_057b7648a84ed6 5-6
+packages/ingest/src/scripts/ingest-meta.ts
+  s_7e43d77d4f9576::t_f6be5f82c6f0e9 42,55-61
+  s_7e43d77d4f9576::t_8ef02f3d759ec6 138-150,223-226,229-234,257,267,287
+  s_7e43d77d4f9576::t_d8ad6b8879e9d8 62-63
+packages/ingest/src/scripts/ingest-meta.test.ts
+  s_7e43d77d4f9576::t_a4fb25d4a037f9 101-171
+  s_7e43d77d4f9576::t_ddb23596f9221b 4
+status.md
+  s_7e43d77d4f9576::t_eece0837a3c84a 19-21,25-27
+data/entities.json
+  s_7e43d77d4f9576::t_b6112c99865b65 465-467
+  s_7e43d77d4f9576::t_19968455b0b289 180,194-196
+  s_7e43d77d4f9576::t_0cebd4245bb8b2 321-322
+  s_7e43d77d4f9576::t_5b50216e2465f1 604-610,612-617
+  s_7e43d77d4f9576::t_23cc7d804f477c 57-58,67-68
+  s_7e43d77d4f9576::t_4ae0ed327fd9f3 142-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b037857a579c1b35b7da1d4c29c45054d338bdf6",
+  "prompts": {},
+  "sessions": {
+    "s_7e43d77d4f9576": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "21b0536b-9285-4c6a-bea8-3b4cf1142479",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
