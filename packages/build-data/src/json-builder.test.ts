@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   getTransparencyUrl,
   getAdSnapshotUrl,
+  sanitizePublicAdUrl,
+  stringifyPublicJson,
   generateDescriptiveClusterLabel,
   findSharedPrefix,
   computeOpacityByForce,
@@ -43,6 +45,38 @@ describe('Build Data Network & Aggregation Optimization', () => {
 
     const customUrl = getAdSnapshotUrl('meta', 'ad_meta_2', 'https://custom.url/ad');
     expect(customUrl).toBe('https://custom.url/ad');
+  });
+
+  describe('Sanitización de URLs públicas', () => {
+    it('elimina access_token en cualquier posición y conserva el resto de la URL', () => {
+      expect(sanitizePublicAdUrl('https://x.com/a?access_token=T')).toBe('https://x.com/a');
+      expect(sanitizePublicAdUrl('https://x.com/a?access_token=T&id=1')).toBe('https://x.com/a?id=1');
+      expect(sanitizePublicAdUrl('https://x.com/a?id=1&access_token=T&b=2')).toBe('https://x.com/a?id=1&b=2');
+      expect(sanitizePublicAdUrl('https://x.com/a?id=1&ACCESS_TOKEN=T#ref')).toBe('https://x.com/a?id=1#ref');
+    });
+
+    it('no altera URLs que ya son públicas', () => {
+      for (const url of [getTransparencyUrl('meta', '123'), getTransparencyUrl('google', 'AR1')]) {
+        expect(sanitizePublicAdUrl(url)).toBe(url);
+      }
+    });
+
+    it('convierte render_ad de Meta al enlace de la biblioteca pública', () => {
+      const expected = 'https://www.facebook.com/ads/library/?id=123';
+      const base = 'https://www.facebook.com/ads/archive/render_ad/';
+      expect(sanitizePublicAdUrl(`${base}?id=123&access_token=T`)).toBe(expected);
+      expect(sanitizePublicAdUrl(`${base}?access_token=T&id=123`)).toBe(expected);
+      expect(getAdSnapshotUrl('meta', '123', `${base}?id=123&access_token=T`)).toBe(expected);
+    });
+
+    it('sanitiza URLs anidadas al serializar sin tocar otros textos', () => {
+      const json = stringifyPublicJson({
+        name: 'Nombre & Cía?',
+        layer: [{ any_field: 'https://x.com/?access_token=SECRETO&id=1' }],
+      });
+      expect(json).not.toMatch(/access_token|SECRETO/);
+      expect(JSON.parse(json)).toEqual({ name: 'Nombre & Cía?', layer: [{ any_field: 'https://x.com/?id=1' }] });
+    });
   });
 
   describe('Descriptive Cluster Naming', () => {

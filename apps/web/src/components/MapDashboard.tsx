@@ -114,7 +114,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
             <div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">
               <div style="font-weight: 700; color: #0F172A; font-size: 13px; margin-bottom: 2px;">${prov.name}</div>
               <div style="color: #475569;">Inversión: <b>${formatMoney(mid)}</b> (${pct}% del país)</div>
-              <div style="color: #64748B; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
+              <div style="color: #64748B; font-size: 11px;">Rango estimado (±10%): ${formatMoney(min)} – ${formatMoney(max)}</div>
               <div style="color: #94A3B8; font-size: 11px; margin-top: 4px;">Clic para ver desglose en el ranking</div>
             </div>
           `;
@@ -229,9 +229,6 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
                 const max = currency === 'usd' ? p.spend_usd_max : p.spend_ars_max;
                 const isExpanded = selectedProvinceId === p.province_id;
                 const pctNational = nationalTotal > 0 ? ((mid / nationalTotal) * 100).toFixed(1) : '0.0';
-                const metaMid = Math.round(mid * 0.28);
-                const googleMid = Math.round(mid * 0.72);
-                const adEstimate = Math.max(12, Math.round(p.spend_usd_midpoint / 42));
 
                 return (
                   <div
@@ -266,33 +263,28 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
                       </div>
                     </div>
 
-                    {/* Acordeón Inline con información nueva */}
+                    {/* Detalle: solo datos presentes en provinces.json */}
                     {isExpanded && (
-                      <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2.5 bg-white p-3 rounded border border-slate-200/60 text-xs">
+                      <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white p-3 rounded border border-slate-200/60 text-xs">
                         <div>
-                          <span className="text-slate-500 font-mono block text-[11px]">Rango Oficial</span>
-                          <span className="font-bold text-slate-900 text-xs font-mono whitespace-nowrap">
+                          <span className="text-slate-500 font-mono block text-[11px]">Inversión estimada</span>
+                          <span className="font-bold text-slate-900 font-mono tabular-nums">{formatMoney(mid)}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-mono block text-[11px]">Sobre el total nacional</span>
+                          <span className="font-bold text-slate-900 font-mono tabular-nums">{pctNational}%</span>
+                        </div>
+                        <div className="sm:col-span-2">
+                          <span className="text-slate-500 font-mono block text-[11px]">Rango estimado (±10%)</span>
+                          <span className="font-bold text-slate-900 font-mono tabular-nums">
                             {formatMoney(min)} – {formatMoney(max)}
                           </span>
                         </div>
-                        <div>
-                          <span className="text-slate-500 font-mono block text-[11px]">Avisos Estimados</span>
-                          <span className="font-bold text-slate-900 text-xs font-mono">
-                            ~{new Intl.NumberFormat('es-AR').format(adEstimate)} avisos
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-blue-700 font-mono block text-[11px]">Meta Ads (#2563EB)</span>
-                          <span className="font-bold text-slate-900 text-xs font-mono">
-                            {formatMoney(metaMid)} (28%)
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-purple-700 font-mono block text-[11px]">Google Ads (#7C3AED)</span>
-                          <span className="font-bold text-slate-900 text-xs font-mono">
-                            {formatMoney(googleMid)} (72%)
-                          </span>
-                        </div>
+                        <p className="sm:col-span-2 text-[11px] leading-relaxed text-slate-500">
+                          Corresponde a anuncios de Google Ads con distribución provincial declarada. No incluye Meta Ads.
+                          {activeWindow !== 'all' &&
+                            ' El monto del período se estima como una proporción fija del total histórico.'}
+                        </p>
                       </div>
                     )}
                   </div>

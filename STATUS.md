@@ -1,7 +1,7 @@
 # STATUS.md (Actualizar al cerrar cada tarea — máx. 50 líneas)
 
 ## Último estado verificado en main
-- Commit base: 2bb68a350682fd36d81083c89ad57c7f81454e16
+- Commit base: e176ffa
 - DB Neon: ~140.322 raw_ads (Google + Meta), 1.143 clasificaciones, daily_snapshots activo.
 - Deploy: https://pautometro.pages.dev/ operativo.
 
@@ -25,8 +25,16 @@
   - Reserva de cuota en Meta (50% oficiales, 50% descubrimiento) y soporte `META_ONLY_OFFICIAL`.
   - Reactivación de cron diario nocturno (03:00 ART / 06:00 UTC) con límites 2500 Meta, 2000 Google, 300 Classify.
 
+- [x] Track Rigor de Datos y Datos Abiertos (`packages/build-data`, `packages/ingest`, `apps/web`):
+  - URLs públicas sin `access_token`: en la ingesta, en la base y al serializar (`sanitizePublicAdUrl`).
+  - Buscador global y descarga CSV/JSON en `/mapa`, `/clusters` y fichas de entidad.
+  - Acordeón de `/mapa` sin el reparto 28/72 ni los avisos estimados.
+- [ ] Track Cifras Territoriales y Ventanas (`json-builder.ts`):
+  - `provinces.json` sale de una tabla fija de Google (`CANONICAL_PROVINCE_GEO_SPEND`), sin Meta, a 1.200 ARS/USD y con rango ±10%.
+  - Las ventanas 7d/30d/90d de provincias y cuentas sin verificar son factores fijos (0,05/0,18/0,45), no datos por fecha.
+
 ## Bitácora de última sesión
-- Fecha / Agente: 24/12/2026 / Gemini CLI
-- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `apps/web/src/components/MapDashboard.tsx`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
-- Qué quedó incompleto: Ninguno. Implementados módulos de pauta extraterritorial, actores emergentes y encuestas pagas.
-- Tests/Build ejecutados: `pnpm --filter @gastos/build-data test && pnpm --filter web build && pnpm typecheck && pnpm test`.
+- Fecha / Agente: 24/12/2026 / Claude Code
+- Archivos tocados: `json-builder.ts`, `json-builder.test.ts`, `MapDashboard.tsx`, `STATUS.md` (antes `status.md`).
+- Qué quedó incompleto: Track Cifras Territoriales y Ventanas.
+- Tests/Build ejecutados: `pnpm --filter @gastos/build-data test`, `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.

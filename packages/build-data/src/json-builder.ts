@@ -110,8 +110,31 @@ export function getTransparencyUrl(platform: string, externalId: string): string
   return `https://adstransparency.google.com/advertiser/${externalId}?region=AR`;
 }
 
+/**
+ * Devuelve una URL apta para publicar: sin `access_token` y, para los `render_ad` de Meta
+ * (que no abren sin token), el enlace equivalente de la biblioteca pública.
+ */
+export function sanitizePublicAdUrl(url: string): string {
+  const renderAdId = url.match(/facebook\.com\/ads\/archive\/render_ad\/?\?(?:[^#]*&)?id=(\d+)/i)?.[1];
+  if (renderAdId) return `https://www.facebook.com/ads/library/?id=${renderAdId}`;
+  return url
+    .replace(/([?&])access_token=[^&#]*/gi, '$1')
+    .replace(/([?&])&+/g, '$1')
+    .replace(/[?&]+(?=#|$)/, '');
+}
+
+/** Serializa los JSON públicos sanitizando toda URL, sin importar en qué campo esté. */
+export function stringifyPublicJson(data: unknown): string {
+  return JSON.stringify(
+    data,
+    (_key, value: unknown) =>
+      typeof value === 'string' && /^https?:\/\//i.test(value) ? sanitizePublicAdUrl(value) : value,
+    2
+  );
+}
+
 export function getAdSnapshotUrl(platform: string, platformAdId: string, adUrl?: string | null): string {
-  if (adUrl && adUrl.startsWith('http')) return adUrl;
+  if (adUrl && adUrl.startsWith('http')) return sanitizePublicAdUrl(adUrl);
   if (platform === 'meta') {
     return `https://www.facebook.com/ads/library/?id=${platformAdId}`;
   }
@@ -1182,7 +1205,7 @@ export async function updateExistingClustersData(): Promise<void> {
 
     await fs.writeFile(
       clustersFilePath,
-      JSON.stringify(finalUpdated, null, 2)
+      stringifyPublicJson(finalUpdated)
     );
     console.log('✅ clusters.json actualizado con ordenamiento por gasto, is_official y nueva terminología.');
   } catch (err) {
@@ -2017,7 +2040,7 @@ export async function buildData() {
 
   await fs.writeFile(
     path.join(GENERATED_DIR, 'overview.json'),
-    JSON.stringify(finalOverview, null, 2)
+    stringifyPublicJson(finalOverview)
   );
 
   // 6. Provinces Data with by_window support
@@ -2092,7 +2115,7 @@ export async function buildData() {
   };
   await fs.writeFile(
     path.join(GENERATED_DIR, 'provinces.json'),
-    JSON.stringify(finalProvinces, null, 2)
+    stringifyPublicJson(finalProvinces)
   );
 
   // 7. Clusters Data & Unverified Top 20 per window
@@ -2267,7 +2290,7 @@ export async function buildData() {
 
   await fs.writeFile(
     path.join(GENERATED_DIR, 'clusters.json'),
-    JSON.stringify(finalClusters, null, 2)
+    stringifyPublicJson(finalClusters)
   );
 
   // 8. Meta Stats
@@ -2278,7 +2301,7 @@ export async function buildData() {
   };
   await fs.writeFile(
     path.join(GENERATED_DIR, 'meta.json'),
-    JSON.stringify(MetaStatsSchema.parse(metaStatsData), null, 2)
+    stringifyPublicJson(MetaStatsSchema.parse(metaStatsData))
   );
 
   // 9. Entity Detail JSONs with by_window support and linked third-party activity
@@ -2643,7 +2666,7 @@ export async function buildData() {
 
     await fs.writeFile(
       path.join(GENERATED_DIR, 'entities', `${entity.id}.json`),
-      JSON.stringify(finalDetail, null, 2)
+      stringifyPublicJson(finalDetail)
     );
   }
 
