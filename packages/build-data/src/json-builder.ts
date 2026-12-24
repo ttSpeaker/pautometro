@@ -276,10 +276,12 @@ export async function updateExistingClustersData(): Promise<void> {
     const dbClusterMap = new Map(dbClusters.map((cl) => [cl.id, cl]));
 
     const transformCluster = (c: any, layer: 'a' | 'c') => {
-      const members = (c.members || []).map((m: any) => ({
-        ...m,
-        is_official: m.is_official ?? officialAccountIds.has(m.advertiser_id),
-      }));
+      const members = (c.members || [])
+        .map((m: any) => ({
+          ...m,
+          is_official: m.is_official ?? officialAccountIds.has(m.advertiser_id),
+        }))
+        .sort((a: any, b: any) => (b.spend_usd_midpoint || 0) - (a.spend_usd_midpoint || 0));
 
       let stance = c.primary_stance;
       if (layer === 'c') {
@@ -1114,7 +1116,8 @@ export async function buildData() {
             spend_usd_midpoint: Math.round(parseFloat(adv?.spendUsd || '0')),
             is_official: adv?.isOfficial ?? false,
           };
-        });
+        })
+        .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint);
 
       const label = generateDescriptiveClusterLabel(
         {
@@ -1165,7 +1168,8 @@ export async function buildData() {
             spend_usd_midpoint: Math.round(parseFloat(adv?.spendUsd || '0')),
             is_official: adv?.isOfficial ?? false,
           };
-        });
+        })
+        .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint);
 
       const desc = c.description || '';
       const cName = c.name || '';

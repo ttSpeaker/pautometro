@@ -12,6 +12,7 @@
   - Evolución mensual 2025–2026 con hitos escalonados, mapa federal y archivo documental ProPublica.
   - Titulación precisa de Capa C ("a favor", "contra" o "vinculada a") y subtítulo de vínculo neutral.
   - Alineación superior en tarjetas de bloques coordinados (eliminado `justify-between`, agregado `mt-4`).
+  - Ordenamiento de participantes de cada red por gasto descendente (ARS/USD reactivo y build-time).
 - [x] Track Ingesta Incremental y Descubrimiento de Entidades (`packages/db`, `packages/ingest`, `.github`):
   - CLI `pnpm db:suggest-entities` con query SQL liviana de anunciantes sin verificar (>= USD 3.000).
   - Coincidencias de alias pendientes contra `entities.json` y Top 25 no mapeadas clasificadas por razón social.

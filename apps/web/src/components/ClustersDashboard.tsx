@@ -223,6 +223,12 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
         ? 'Vínculo: pauta simultánea sobre el mismo actor'
         : 'Vínculo: pauta simultánea sobre un mismo actor con idéntica postura';
 
+    const sortedMembers = [...cl.members].sort((a, b) => {
+      const spendA = currency === 'usd' ? (a.spend_usd_midpoint || 0) : (a.spend_ars_midpoint || 0);
+      const spendB = currency === 'usd' ? (b.spend_usd_midpoint || 0) : (b.spend_ars_midpoint || 0);
+      return spendB - spendA;
+    });
+
     return (
       <div key={cl.id} className="p-4 border border-slate-200 rounded bg-[#FCFCFD] flex flex-col">
         <div>
@@ -244,7 +250,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
           </div>
         </div>
         <ul className="mt-4 text-xs space-y-1.5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
-          {cl.members.map((m) => (
+          {sortedMembers.map((m) => (
             <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
               <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
                 {m.name}
