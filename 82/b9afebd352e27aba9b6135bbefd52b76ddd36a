@@ -1,0 +1,38 @@
+packages/build-data/src/json-builder.ts
+  s_b72460e47842ad::t_b9698cb1d56aba 250-251,261,291,307-310,314,316,318-338,340-347,410-411,421-422,430-432,443,453-484,488,491-492,497-503,506-507,512-515,524-525
+  s_b72460e47842ad::t_c95f427f480d2b 571-575
+  s_b72460e47842ad::t_15efcfc1604e2c 694-704,707
+packages/build-data/src/json-builder.test.ts
+  s_b72460e47842ad::t_4c19c088092d89 170-173,192-221,264,269,273,278-279,281-282,285,289-290,294-295,301-314,324-325,339-343,348-369
+  s_b72460e47842ad::t_6f7e56df614f62 370-371
+apps/web/src/components/HomeDashboard.tsx
+  s_b72460e47842ad::t_6a33a5289193d2 26-27,37
+  s_b72460e47842ad::t_88e7b8cfb7cbf7 646,669,671-673,687,698,703-708,711-713,723,730,736
+status.md
+  s_b72460e47842ad::t_e13ff4f6f811dd 4,17-18,29-30
+apps/web/src/components/ClustersDashboard.tsx
+  s_b72460e47842ad::t_f7cd5ecefde96b 469
+  s_b72460e47842ad::t_f77358b3315d4f 522,564
+  s_b72460e47842ad::t_8e8f3c775733ec 421
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "82b9afebd352e27aba9b6135bbefd52b76ddd36a",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_b72460e47842ad": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "af9b77f9-723a-4d3c-8978-3fca2fc08c3c",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
