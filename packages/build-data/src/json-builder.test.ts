@@ -110,14 +110,14 @@ describe('Build Data Network & Aggregation Optimization', () => {
       expect(unallocated.spend_usd_midpoint).toBe(5);
     });
 
-    it('no estima ventanas a partir del total: sin avisos en el período devuelve null', () => {
-      const adv = { id: 'meta:1', spendArs: '1000', spendUsd: '10', totalCreatives: 4 };
+    it('toma el rango de los avisos, sin estimar: sin avisos en el período devuelve null', () => {
       const spend = new Map([
         ['meta:1|30', { ad_count: 2, ars_min: 100, ars_max: 200, usd_min: 1, usd_max: 2 }],
+        ['meta:1|null', { ad_count: 4, ars_min: 500, ars_max: 900, usd_min: 5, usd_max: 9 }],
       ]);
-      expect(getAdvertiserSpend(adv, 7, spend)).toBeNull();
-      expect(getAdvertiserSpend(adv, 30, spend)).toMatchObject({ minUsd: 1, maxUsd: 2, usd: 1.5, adCount: 2 });
-      expect(getAdvertiserSpend(adv, null, spend)).toMatchObject({ usd: 10, adCount: 4 });
+      expect(getAdvertiserSpend('meta:1', 7, spend)).toBeNull();
+      expect(getAdvertiserSpend('meta:1', 30, spend)).toMatchObject({ minUsd: 1, maxUsd: 2, usd: 1.5, adCount: 2 });
+      expect(getAdvertiserSpend('meta:1', null, spend)).toMatchObject({ minUsd: 5, maxUsd: 9, usd: 7, adCount: 4 });
     });
   });
 
@@ -488,13 +488,16 @@ describe('Build Data Network & Aggregation Optimization', () => {
 
       const intermediaries = computeCommercialIntermediaries({
         advertisers: mockAdvs,
+        spendRanges: new Map([
+          ['google:adv1|null', { ad_count: 100, ars_min: 50000000, ars_max: 70000000, usd_min: 40000, usd_max: 60000 }],
+        ]),
       });
 
       expect(intermediaries).toHaveLength(2);
       expect(intermediaries[0]!.name).toBe('Quarq SAS');
       expect(intermediaries[0]!.total_spend_usd).toBe(50000);
-      expect(intermediaries[0]!.spend_min_usd).toBe(45000);
-      expect(intermediaries[0]!.spend_max_usd).toBe(55000);
+      expect(intermediaries[0]!.spend_min_usd).toBe(40000);
+      expect(intermediaries[0]!.spend_max_usd).toBe(60000);
       expect(intermediaries[0]!.ads_count).toBe(100);
       expect(intermediaries[0]!.avg_ticket_usd).toBe(500); // 50000 / 100
       expect(intermediaries[0]!.top_regions).toEqual(['Buenos Aires', 'Córdoba']);

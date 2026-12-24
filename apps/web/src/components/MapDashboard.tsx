@@ -313,7 +313,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-            Auditoría de gobiernos y mandatarios provinciales que invierten fondos públicos en publicidad digital dirigida a usuarios ubicados fuera de su propio territorio. Compara la inversión local frente a la pauta orientada a otros distritos.
+            Gasto histórico de las cuentas oficiales de gobiernos y mandatarios provinciales, según la provincia donde declaran los avisos. Si un aviso alcanza varias provincias, su gasto se divide en partes iguales.
           </p>
         </div>
 

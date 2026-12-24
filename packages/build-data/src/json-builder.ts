@@ -176,28 +176,15 @@ export function computeProvinceSpend(rows: ProvinceSpendRow[], windowDays: numbe
 }
 
 /**
- * Gasto de un anunciante en una ventana. El histórico usa el total del anunciante; las ventanas suman
- * los rangos de los avisos iniciados en el período, y sin avisos devuelve null.
+ * Gasto de un anunciante en una ventana (null = histórico): suma de los rangos de sus avisos
+ * iniciados en el período. Sin avisos devuelve null.
  */
 export function getAdvertiserSpend(
-  adv: { id: string; spendArs: string | null; spendUsd: string | null; totalCreatives: number },
+  advertiserId: string,
   windowDays: number | null,
   windowSpend: Map<string, AdvertiserWindowSpend>
 ) {
-  if (windowDays === null) {
-    const ars = parseFloat(adv.spendArs || '0');
-    const usd = parseFloat(adv.spendUsd || '0');
-    return {
-      minArs: ars * 0.9,
-      maxArs: ars * 1.1,
-      ars,
-      minUsd: usd * 0.9,
-      maxUsd: usd * 1.1,
-      usd,
-      adCount: adv.totalCreatives,
-    };
-  }
-  const t = windowSpend.get(`${adv.id}|${windowDays}`);
+  const t = windowSpend.get(`${advertiserId}|${windowDays}`);
   if (!t) return null;
   return {
     minArs: t.ars_min,
@@ -713,8 +700,9 @@ export function computeCommercialIntermediaries(params: {
     regions?: string[] | null;
   }>;
   advertiserTopRegionsMap?: Map<string, string[]>;
+  spendRanges?: Map<string, AdvertiserWindowSpend>;
 }): CommercialIntermediary[] {
-  const { advertisers, advertiserTopRegionsMap } = params;
+  const { advertisers, advertiserTopRegionsMap, spendRanges } = params;
 
   const filtered = advertisers.filter((a) => {
     if (a.isOfficial) return false;
@@ -735,6 +723,7 @@ export function computeCommercialIntermediaries(params: {
     const adsCount = a.totalCreatives || 0;
     const avgTicketUsd = adsCount > 0 ? Math.round(totalSpendUsd / adsCount) : 0;
     const avgTicketArs = adsCount > 0 ? Math.round(totalSpendArs / adsCount) : 0;
+    const range = spendRanges?.get(`${a.id}|null`);
 
     let topRegions: string[] = [];
     if (advertiserTopRegionsMap && advertiserTopRegionsMap.has(a.id)) {
@@ -760,11 +749,11 @@ export function computeCommercialIntermediaries(params: {
       platform_id: a.platformId,
       name: a.name,
       total_spend_usd: Math.round(totalSpendUsd),
-      spend_min_usd: Math.round(totalSpendUsd * 0.9),
-      spend_max_usd: Math.round(totalSpendUsd * 1.1),
+      spend_min_usd: Math.round(range?.usd_min ?? totalSpendUsd),
+      spend_max_usd: Math.round(range?.usd_max ?? totalSpendUsd),
       total_spend_ars: Math.round(totalSpendArs),
-      spend_min_ars: Math.round(totalSpendArs * 0.9),
-      spend_max_ars: Math.round(totalSpendArs * 1.1),
+      spend_min_ars: Math.round(range?.ars_min ?? totalSpendArs),
+      spend_max_ars: Math.round(range?.ars_max ?? totalSpendArs),
       ads_count: adsCount,
       avg_ticket_usd: avgTicketUsd,
       avg_ticket_ars: avgTicketArs,
@@ -1351,20 +1340,6 @@ export async function buildData() {
     creatives_90d: 0,
   };
 
-  const entityOwnSpendMap = new Map<
-    string,
-    {
-      own_ars_all: number;
-      own_usd_all: number;
-      own_ars_7d: number;
-      own_usd_7d: number;
-      own_ars_30d: number;
-      own_usd_30d: number;
-      own_ars_90d: number;
-      own_usd_90d: number;
-    }
-  >();
-
   const entityWeeklyOwnSpendMap = new Map<
     string,
     Array<{ week_start: string; own_ars: number; own_usd: number }>
@@ -1444,54 +1419,13 @@ export async function buildData() {
       };
     }
 
-    // Totales de gasto propio por entidad y ventana (7d, 30d, 90d, all) resueltos directamente en SQL
-    const ownSpendRes = await db.execute(sql`
-      SELECT
-        a.entity_id,
-        coalesce(sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)), 0)::numeric as own_ars_all,
-        coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as own_usd_all,
-        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '7 days' THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as own_ars_7d,
-        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '7 days' THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as own_usd_7d,
-        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '30 days' THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as own_ars_30d,
-        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '30 days' THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as own_usd_30d,
-        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '90 days' THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as own_ars_90d,
-        coalesce(sum(CASE WHEN coalesce(r.first_served, r.created_at) >= NOW() - INTERVAL '90 days' THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as own_usd_90d
-      FROM raw_ads r
-      JOIN advertisers a ON r.advertiser_id = a.id
-      WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
-      GROUP BY a.entity_id
-    `);
-
-    for (const row of ownSpendRes as unknown as Array<{
-      entity_id: string;
-      own_ars_all: string | number;
-      own_usd_all: string | number;
-      own_ars_7d: string | number;
-      own_usd_7d: string | number;
-      own_ars_30d: string | number;
-      own_usd_30d: string | number;
-      own_ars_90d: string | number;
-      own_usd_90d: string | number;
-    }>) {
-      entityOwnSpendMap.set(row.entity_id, {
-        own_ars_all: parseFloat(String(row.own_ars_all || '0')),
-        own_usd_all: parseFloat(String(row.own_usd_all || '0')),
-        own_ars_7d: parseFloat(String(row.own_ars_7d || '0')),
-        own_usd_7d: parseFloat(String(row.own_usd_7d || '0')),
-        own_ars_30d: parseFloat(String(row.own_ars_30d || '0')),
-        own_usd_30d: parseFloat(String(row.own_usd_30d || '0')),
-        own_ars_90d: parseFloat(String(row.own_ars_90d || '0')),
-        own_usd_90d: parseFloat(String(row.own_usd_90d || '0')),
-      });
-    }
-
     // Agrupación semanal (weeklyMap) resuelta en SQL para el gasto propio por entidad
     const weeklyOwnRes = await db.execute(sql`
       SELECT
         a.entity_id,
         date_trunc('week', coalesce(r.first_served, r.created_at))::date::text as week_start,
-        coalesce(sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)), 0)::numeric as own_ars,
-        coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as own_usd
+        coalesce(sum((coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2), 0)::numeric as own_ars,
+        coalesce(sum((coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2), 0)::numeric as own_usd
       FROM raw_ads r
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
@@ -1519,8 +1453,8 @@ export async function buildData() {
       SELECT
         a.entity_id,
         r.platform,
-        coalesce(sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)), 0)::numeric as spend_ars,
-        coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as spend_usd
+        coalesce(sum((coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2), 0)::numeric as spend_ars,
+        coalesce(sum((coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2), 0)::numeric as spend_usd
       FROM raw_ads r
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
@@ -1555,10 +1489,10 @@ export async function buildData() {
     const monthlySeriesRes = await db.execute(sql`
       SELECT
         to_char(date_trunc('month', coalesce(r.first_served, r.created_at)), 'YYYY-MM') as month,
-        coalesce(sum(CASE WHEN (a.is_official = true OR a.match_source = 'verified') THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as official_ars,
-        coalesce(sum(CASE WHEN (a.is_official = true OR a.match_source = 'verified') THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as official_usd,
-        coalesce(sum(CASE WHEN (a.is_official = false AND (a.match_source IS NULL OR a.match_source != 'verified')) THEN coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) ELSE 0 END), 0)::numeric as unverified_ars,
-        coalesce(sum(CASE WHEN (a.is_official = false AND (a.match_source IS NULL OR a.match_source != 'verified')) THEN coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) ELSE 0 END), 0)::numeric as unverified_usd
+        coalesce(sum(CASE WHEN (a.is_official = true OR a.match_source = 'verified') THEN (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2 ELSE 0 END), 0)::numeric as official_ars,
+        coalesce(sum(CASE WHEN (a.is_official = true OR a.match_source = 'verified') THEN (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2 ELSE 0 END), 0)::numeric as official_usd,
+        coalesce(sum(CASE WHEN (a.is_official = false AND (a.match_source IS NULL OR a.match_source != 'verified')) THEN (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2 ELSE 0 END), 0)::numeric as unverified_ars,
+        coalesce(sum(CASE WHEN (a.is_official = false AND (a.match_source IS NULL OR a.match_source != 'verified')) THEN (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2 ELSE 0 END), 0)::numeric as unverified_usd
       FROM raw_ads r
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE r.first_served IS NOT NULL OR r.created_at IS NOT NULL
@@ -1687,19 +1621,27 @@ export async function buildData() {
       .map((id) => `'${id}'`)
       .join(', ');
 
+    const provinceLabelValues = sql.join(
+      Object.entries(PLATFORM_PROVINCE_LABELS).flatMap(([platform, labels]) =>
+        Object.entries(labels).map(([label, iso]) => sql`(${platform}::text, ${label}::text, ${iso}::text)`)
+      ),
+      sql`, `
+    );
     const extraterritorialSpendRes = await db.execute(sql`
-      WITH ad_regions AS (
-        SELECT
+      WITH labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
+      ad_regions AS (
+        SELECT DISTINCT
           r.id AS ad_id,
           a.entity_id,
-          COALESCE(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)::numeric AS ad_usd,
-          COALESCE(r.spend_range_max_ars, r.spend_range_min_ars, 0)::numeric AS ad_ars,
-          elem AS raw_region
+          (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2 AS ad_usd,
+          (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2 AS ad_ars,
+          l.iso AS raw_region
         FROM raw_ads r
         JOIN advertisers a ON r.advertiser_id = a.id
         CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) elem
+        JOIN labels l ON l.platform = r.platform AND l.label = elem
         WHERE a.entity_id IN (${sql.raw(provincialActorIdsList)})
-          AND elem NOT IN ('Argentina', 'AR')
+          AND (a.is_official = true OR a.match_source = 'verified')
       ),
       ad_counts AS (
         SELECT ad_id, count(*) AS reg_count
@@ -1741,23 +1683,26 @@ export async function buildData() {
         sum(coalesce(r.spend_range_min_usd_historical, 0))::float8 AS usd_min,
         sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0))::float8 AS usd_max
       FROM raw_ads r
-      JOIN (VALUES (7), (30), (90)) AS w(days)
-        ON coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
+      JOIN (VALUES (7), (30), (90), (NULL::int)) AS w(days)
+        ON w.days IS NULL OR coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
       GROUP BY r.advertiser_id, w.days
     `);
     for (const row of advertiserWindowRes as unknown as Array<
-      AdvertiserWindowSpend & { advertiser_id: string; days: number }
+      AdvertiserWindowSpend & { advertiser_id: string; days: number | null }
     >) {
       advertiserWindowSpend.set(`${row.advertiser_id}|${row.days}`, row);
     }
+    // advertisers.spend_* guarda la suma de los topes de cada rango: se usa el punto medio de los avisos
+    advertisers = advertisers.map((a) => {
+      const t = advertiserWindowSpend.get(`${a.id}|null`);
+      return {
+        ...a,
+        spendArs: String(t ? (t.ars_min + t.ars_max) / 2 : 0),
+        spendUsd: String(t ? (t.usd_min + t.usd_max) / 2 : 0),
+      };
+    });
 
     // Gasto por provincia: cada aviso reparte su rango en partes iguales entre las provincias que declara
-    const provinceLabelValues = sql.join(
-      Object.entries(PLATFORM_PROVINCE_LABELS).flatMap(([platform, labels]) =>
-        Object.entries(labels).map(([label, iso]) => sql`(${platform}::text, ${label}::text, ${iso}::text)`)
-      ),
-      sql`, `
-    );
     const provinceSpendRes = await db.execute(sql`
       WITH labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
       ad_provinces AS (
@@ -1857,7 +1802,7 @@ export async function buildData() {
     let windowAds = 0;
 
     for (const adv of advertisers) {
-      const spend = getAdvertiserSpend(adv, windowDays, advertiserWindowSpend);
+      const spend = getAdvertiserSpend(adv.id, windowDays, advertiserWindowSpend);
       if (!spend) continue;
 
       spendArsMid += spend.ars;
@@ -1894,7 +1839,7 @@ export async function buildData() {
     const unverifiedList: TopAdvertiser[] = [];
 
     for (const adv of advertisers) {
-      const spend = getAdvertiserSpend(adv, windowDays, advertiserWindowSpend);
+      const spend = getAdvertiserSpend(adv.id, windowDays, advertiserWindowSpend);
       if (!spend) continue;
       const { minArs, maxArs, ars, minUsd, maxUsd, usd, adCount } = spend;
 
@@ -2230,7 +2175,7 @@ export async function buildData() {
     return advertisers
       .filter((a) => a.matchSource !== 'verified')
       .flatMap((adv) => {
-        const spend = getAdvertiserSpend(adv, windowDays, advertiserWindowSpend);
+        const spend = getAdvertiserSpend(adv.id, windowDays, advertiserWindowSpend);
         if (!spend) return [];
         return [{
           id: adv.id,
@@ -2369,6 +2314,7 @@ export async function buildData() {
   const commercialIntermediaries = computeCommercialIntermediaries({
     advertisers,
     advertiserTopRegionsMap,
+    spendRanges: advertiserWindowSpend,
   });
 
   const clustersData: ClustersData = {
@@ -2421,30 +2367,14 @@ export async function buildData() {
     function computeEntityWindowMetrics(windowDays: number | null) {
       const cutoffDate = windowDays !== null ? new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000) : null;
 
-      const ownAgg = entityOwnSpendMap.get(entity.id);
-      let ownArs = 0;
-      let ownUsd = 0;
-
-      if (ownAgg && (ownAgg.own_ars_all > 0 || ownAgg.own_usd_all > 0)) {
-        if (windowDays === 7) {
-          ownArs = ownAgg.own_ars_7d;
-          ownUsd = ownAgg.own_usd_7d;
-        } else if (windowDays === 30) {
-          ownArs = ownAgg.own_ars_30d;
-          ownUsd = ownAgg.own_usd_30d;
-        } else if (windowDays === 90) {
-          ownArs = ownAgg.own_ars_90d;
-          ownUsd = ownAgg.own_usd_90d;
-        } else {
-          ownArs = ownAgg.own_ars_all;
-          ownUsd = ownAgg.own_usd_all;
-        }
-      } else if (windowDays === null) {
-        // Sin avisos en la base no hay fechas: el total del anunciante solo vale para el histórico
-        for (const a of entityAdvList) {
-          ownArs += parseFloat(a.spendArs || '0');
-          ownUsd += parseFloat(a.spendUsd || '0');
-        }
+      const own = { ...NO_SPEND };
+      for (const a of entityAdvList) {
+        const t = advertiserWindowSpend.get(`${a.id}|${windowDays}`);
+        if (!t) continue;
+        own.ars_min += t.ars_min;
+        own.ars_max += t.ars_max;
+        own.usd_min += t.usd_min;
+        own.usd_max += t.usd_max;
       }
 
       let forArsMin = 0;
@@ -2532,12 +2462,12 @@ export async function buildData() {
       return {
         kpis: {
           own_official_spend: {
-            ars_min: Math.round(ownArs * 0.9),
-            ars_max: Math.round(ownArs * 1.1),
-            ars_midpoint: Math.round(ownArs),
-            usd_min: Math.round(ownUsd * 0.9),
-            usd_max: Math.round(ownUsd * 1.1),
-            usd_midpoint: Math.round(ownUsd),
+            ars_min: Math.round(own.ars_min),
+            ars_max: Math.round(own.ars_max),
+            ars_midpoint: Math.round((own.ars_min + own.ars_max) / 2),
+            usd_min: Math.round(own.usd_min),
+            usd_max: Math.round(own.usd_max),
+            usd_midpoint: Math.round((own.usd_min + own.usd_max) / 2),
           },
           third_party_for: {
             ars_min: Math.round(forArsMin),

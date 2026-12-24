@@ -33,12 +33,12 @@
   - Provincias calculadas desde `raw_ads` (Google + Meta, USD MEP histórico, rangos reales); se eliminó la tabla fija.
   - Ventanas 7d/30d/90d por fecha de inicio de cada aviso en portada, provincias, cuentas sin verificar y fichas.
   - Avisos con varias provincias: gasto en partes iguales. Sin provincia declarada: informado aparte (`unallocated_spend`).
+- [x] Rangos reales: totales, anunciantes, intermediarios y gasto propio suman min/max de los avisos (sin ±10%); el punto medio reemplaza al tope.
 - [ ] Rigor pendiente:
-  - Rangos ±10% calculados en totales históricos por anunciante, intermediarios y gasto propio de entidades.
-  - Radar extraterritorial: cuenta "Buenos Aires" de Google (CABA) como provincia y reparte por fragmento de ubicación.
+  - Radar extraterritorial NO confiable: con avisos de una sola provincia el gasto fuera de distrito es ~0% en casi todos los gobiernos; el resto sale de repartir en partes iguales. Falta ponderar por `delivery_by_region` (está en `raw_payload`) u ocultar la sección. El ranking de `/mapa` usa el mismo reparto.
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Claude Code
-- Archivos tocados: `json-builder.ts`, `json-builder.test.ts`, componentes `*Dashboard.tsx`, `HeaderControls.tsx`, `STATUS.md`.
-- Qué quedó incompleto: ítems de "Rigor pendiente".
+- Archivos tocados: `json-builder.ts`, `json-builder.test.ts`, `MapDashboard.tsx`, `EntityDashboard.tsx`, `STATUS.md`.
+- Qué quedó incompleto: commit local sin push, a la espera de revisión; radar extraterritorial.
 - Tests/Build ejecutados: `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.

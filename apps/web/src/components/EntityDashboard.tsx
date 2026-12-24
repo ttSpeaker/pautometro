@@ -102,11 +102,11 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
 
   const defaultKpis = {
     own_official_spend: {
-      ars_min: Math.round(entity.total_spend_ars_midpoint * 0.9),
-      ars_max: Math.round(entity.total_spend_ars_midpoint * 1.1),
+      ars_min: entity.total_spend_ars_midpoint,
+      ars_max: entity.total_spend_ars_midpoint,
       ars_midpoint: entity.total_spend_ars_midpoint,
-      usd_min: Math.round(entity.total_spend_usd_midpoint * 0.9),
-      usd_max: Math.round(entity.total_spend_usd_midpoint * 1.1),
+      usd_min: entity.total_spend_usd_midpoint,
+      usd_max: entity.total_spend_usd_midpoint,
       usd_midpoint: entity.total_spend_usd_midpoint,
     },
     third_party_for: { ars_min: 0, ars_max: 0, ars_midpoint: 0, usd_min: 0, usd_max: 0, usd_midpoint: 0 },
