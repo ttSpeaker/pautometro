@@ -17,6 +17,9 @@ export function isPlatformBoilerplateText(text?: string | null): boolean {
     /este anuncio se difundi[oó] sin (un |el )?descargo/i,
     /anuncio sin descargo/i,
     /sin descargo de responsabilidad/i,
+    // Avisos retirados por Meta: el texto original fue reemplazado por el mensaje de la plataforma
+    /this ad was run by an account or page we later disabled/i,
+    /this content was removed because it didn.t follow our advertising standards/i,
   ];
 
   for (const pattern of disclaimerPatterns) {

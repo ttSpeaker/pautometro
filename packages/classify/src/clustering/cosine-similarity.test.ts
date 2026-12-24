@@ -56,6 +56,6 @@ describe('Cosine Similarity & Behavioral Clustering', () => {
     expect(clusters[0]?.advertiserIds.sort()).toEqual(['page-1', 'page-2']);
     expect(clusters[0]?.predominantTarget).toBe('javier-milei');
     expect(clusters[0]?.predominantStance).toBe('against');
-    expect(clusters[0]?.clusterName).toMatch(/Bloque coordinado no oficial #01 · 2 cuentas · \d+% del gasto en contra de \[javier-milei\]/);
+    expect(clusters[0]?.clusterName).toMatch(/Cuentas con postura similar #01 · 2 cuentas · \d+% del gasto en contra de \[javier-milei\]/);
   });
 });

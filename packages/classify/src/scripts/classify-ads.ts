@@ -113,16 +113,66 @@ export function buildPendingAdsQuery(limit: number): string {
     `r.${rawAdsScalarColumns.firstServed.name}`,
   ].join(', ');
 
+  // Un solo aviso por cuenta y texto: los repetidos reciben la clasificación por copia
   return `
-    SELECT ${cols}
-    FROM raw_ads r
-    JOIN advertisers a ON r.advertiser_id = a.id
-    LEFT JOIN creative_classifications c ON r.id = c.raw_ad_id
-    WHERE c.id IS NULL
-      AND (length(coalesce(r.body_text, '')) + length(coalesce(r.title_text, ''))) >= 20
-    ORDER BY r.spend_range_max_usd_historical DESC NULLS LAST, r.first_served DESC
+    WITH classified_texts AS (
+      SELECT DISTINCT r2.advertiser_id, r2.creative_hash
+      FROM creative_classifications c2
+      JOIN raw_ads r2 ON r2.id = c2.raw_ad_id
+      WHERE r2.creative_hash IS NOT NULL
+    ),
+    pending AS (
+      SELECT ${cols},
+        sum(r.spend_range_max_usd_historical) OVER (PARTITION BY r.advertiser_id, r.creative_hash) AS text_spend_usd,
+        row_number() OVER (
+          PARTITION BY r.advertiser_id, r.creative_hash
+          ORDER BY r.spend_range_max_usd_historical DESC NULLS LAST, r.first_served DESC
+        ) AS text_rank
+      FROM raw_ads r
+      JOIN advertisers a ON r.advertiser_id = a.id
+      LEFT JOIN classified_texts c ON c.advertiser_id = r.advertiser_id AND c.creative_hash = r.creative_hash
+      WHERE c.creative_hash IS NULL
+        AND r.creative_hash IS NOT NULL
+        AND (length(coalesce(r.body_text, '')) + length(coalesce(r.title_text, ''))) >= 20
+        AND coalesce(r.body_text, '') NOT ILIKE '%account or page we later disabled%'
+        AND coalesce(r.body_text, '') NOT ILIKE '%follow our advertising standards%'
+    )
+    SELECT * FROM pending
+    WHERE text_rank = 1
+    ORDER BY text_spend_usd DESC NULLS LAST, first_served DESC
     LIMIT ${limit}
   `.trim();
+}
+
+/**
+ * Copia la clasificación de un aviso a los demás avisos de la misma cuenta con el mismo texto.
+ * Idempotente: solo inserta donde todavía no hay clasificación.
+ */
+export function buildPropagateQuery(): string {
+  return `
+    WITH source AS (
+      SELECT DISTINCT ON (r.advertiser_id, r.creative_hash)
+        r.advertiser_id, r.creative_hash, c.*
+      FROM creative_classifications c
+      JOIN raw_ads r ON r.id = c.raw_ad_id
+      WHERE r.creative_hash IS NOT NULL AND c.classification_source <> 'propagated'
+      ORDER BY r.advertiser_id, r.creative_hash, c.confidence DESC NULLS LAST, c.id
+    )
+    INSERT INTO creative_classifications
+      (id, raw_ad_id, entity_id, topic, tone, stance, classification_source, confidence, unlisted_targets_json, metadata)
+    SELECT 'class:' || r.id, r.id, s.entity_id, s.topic, s.tone, s.stance, 'propagated', s.confidence,
+      s.unlisted_targets_json, coalesce(s.metadata, '{}'::jsonb) || jsonb_build_object('propagatedFrom', s.raw_ad_id)
+    FROM raw_ads r
+    JOIN source s ON s.advertiser_id = r.advertiser_id AND s.creative_hash = r.creative_hash
+    WHERE NOT EXISTS (SELECT 1 FROM creative_classifications x WHERE x.raw_ad_id = r.id)
+    ON CONFLICT (id) DO NOTHING
+    RETURNING id
+  `.trim();
+}
+
+export async function propagateClassifications(): Promise<number> {
+  const rows = await getDb().execute(sql.raw(buildPropagateQuery()));
+  return (rows as unknown as Array<{ id: string }>).length;
 }
 
 export async function runBatchClassification(): Promise<{
@@ -281,7 +331,12 @@ export async function runBatchClassification(): Promise<{
 }
 
 async function main() {
+  if (process.argv.includes('--propagate-only')) {
+    console.log(`Clasificaciones copiadas a textos idénticos: ${await propagateClassifications()}`);
+    process.exit(0);
+  }
   const result = await runBatchClassification();
+  console.log(`Clasificaciones copiadas a textos idénticos: ${await propagateClassifications()}`);
   console.log('\n' + '='.repeat(120));
   console.log('CLASIFICACIONES DE ANUNCIOS REALES DE META EN NEON');
   console.log('='.repeat(120));

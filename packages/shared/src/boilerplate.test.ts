@@ -75,4 +75,9 @@ describe('computeCreativeHash with boilerplate filtering', () => {
     expect(hash).toBeTypeOf('string');
     expect(hash?.length).toBe(64);
   });
+
+  it('detects the messages Meta shows instead of the text of removed ads', () => {
+    expect(isPlatformBoilerplateText('This ad was run by an account or Page we later disabled for not following our Advertising Standards.')).toBe(true);
+    expect(isPlatformBoilerplateText("This content was removed because it didn't follow our Advertising Standards.")).toBe(true);
+  });
 });

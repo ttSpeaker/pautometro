@@ -19,6 +19,7 @@ import {
   type TimeWindowStats,
   type WindowDataSet,
   type ProvinceData,
+  isPlatformBoilerplateText,
 } from '@gastos/shared';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
@@ -175,6 +176,65 @@ export function computeProvinceSpend(rows: ProvinceSpendRow[], windowDays: numbe
   return { provinces, unallocated: toSpendFields(byProvince.get(null) ?? NO_SPEND) };
 }
 
+/** Misma entidad, o entidades unidas por un espacio en común (padre directo). */
+export function isSamePoliticalSpace(
+  a: string,
+  b: string,
+  parentOf: (id: string) => string | null | undefined
+): boolean {
+  return (parentOf(a) ?? a) === (parentOf(b) ?? b);
+}
+
+export interface ClassificationCoverage {
+  classified_ads: number;
+  total_ads: number;
+  classified_usd: number;
+  meta_usd: number;
+  total_usd: number;
+}
+
+const WINDOW_KEYS = ['7d', '30d', '90d', 'all'] as const;
+
+/**
+ * Frena la publicación si las cifras se contradicen. Devuelve los problemas encontrados;
+ * con al menos uno, el build falla y el sitio conserva la versión anterior.
+ */
+export function findPublishProblems(input: {
+  windows: Record<(typeof WINDOW_KEYS)[number], TimeWindowStats>;
+  provinces: Record<(typeof WINDOW_KEYS)[number], ReturnType<typeof computeProvinceSpend>>;
+  coverage: Record<(typeof WINDOW_KEYS)[number], ClassificationCoverage>;
+}): string[] {
+  const problems: string[] = [];
+  let previous = 0;
+  for (const key of WINDOW_KEYS) {
+    const w = input.windows[key];
+    if (!(w.spend_usd_min <= w.spend_usd_midpoint && w.spend_usd_midpoint <= w.spend_usd_max)) {
+      problems.push(`${key}: el punto medio está fuera del rango oficial`);
+    }
+    if (w.unverified_spend_usd_midpoint > w.spend_usd_midpoint) {
+      problems.push(`${key}: el gasto sin verificar supera al total`);
+    }
+    if (w.spend_usd_midpoint < previous) {
+      problems.push(`${key}: el total es menor que el de un período más corto`);
+    }
+    previous = w.spend_usd_midpoint;
+
+    const p = input.provinces[key];
+    const territorial = p.provinces.reduce((acc, x) => acc + x.spend_usd_midpoint, 0) + p.unallocated.spend_usd_midpoint;
+    // 1% de tolerancia más el redondeo de las 25 filas
+    if (Math.abs(territorial - w.spend_usd_midpoint) > w.spend_usd_midpoint * 0.01 + 25) {
+      problems.push(`${key}: provincias más no asignado suman USD ${territorial} y el total es USD ${w.spend_usd_midpoint}`);
+    }
+
+    const c = input.coverage[key];
+    if (c.classified_ads > c.total_ads || c.classified_usd > c.total_usd + 1) {
+      problems.push(`${key}: lo clasificado supera al total`);
+    }
+  }
+  if (input.windows.all.total_ads === 0) problems.push('la base no devolvió avisos');
+  return problems;
+}
+
 /**
  * Gasto de un anunciante en una ventana (null = histórico): suma de los rangos de sus avisos
  * iniciados en el período. Sin avisos devuelve null.
@@ -299,7 +359,7 @@ export function generateDescriptiveClusterLabel(
   // 1. Miembro oficial
   const official = sortedMembers.find((m) => m.is_official);
   if (official) {
-    return `Red vinculada a ${official.name} · ${count} ${count === 1 ? 'cuenta' : 'cuentas'}`;
+    return `Red con cuenta oficial: ${official.name} · ${count} ${count === 1 ? 'cuenta' : 'cuentas'}`;
   }
 
   // 2. Capa C o entidad objetivo explícita
@@ -333,12 +393,12 @@ export function generateDescriptiveClusterLabel(
     }
 
     if (stance === 'for') {
-      return `Red coordinada a favor de ${entityName} · ${count} páginas`;
+      return `Postura similar a favor de ${entityName} · ${count} cuentas`;
     }
     if (stance === 'against') {
-      return `Red coordinada contra ${entityName} · ${count} páginas`;
+      return `Postura similar contra ${entityName} · ${count} cuentas`;
     }
-    return `Red coordinada vinculada a ${entityName} · ${count} páginas`;
+    return `Pauta sobre ${entityName} · ${count} cuentas`;
   }
 
   // 3. Prefijo compartido (ej. "Argentina Informa", "Escobar")
@@ -356,7 +416,7 @@ export function generateDescriptiveClusterLabel(
     return `Red ${top2[0]} · 1 cuenta`;
   }
 
-  return `Red coordinada · ${count} cuentas`;
+  return `Red · ${count} cuentas`;
 }
 
 export interface OpacityByForce {
@@ -1360,6 +1420,9 @@ export async function buildData() {
     unverified_usd: number;
   }> = [];
 
+  /** Primer mes con cobertura regular (al menos 100 avisos) por plataforma. */
+  const platformStart: Record<string, string> = {};
+
   const rawAdMap = new Map<
     string,
     {
@@ -1517,6 +1580,21 @@ export async function buildData() {
         unverified_ars: Math.round(parseFloat(String(row.unverified_ars || '0'))),
         unverified_usd: Math.round(parseFloat(String(row.unverified_usd || '0'))),
       });
+    }
+
+    const platformStartRes = await db.execute(sql`
+      SELECT platform, min(month) AS month
+      FROM (
+        SELECT platform, to_char(first_served, 'YYYY-MM') AS month
+        FROM raw_ads
+        WHERE first_served IS NOT NULL
+        GROUP BY 1, 2
+        HAVING count(*) >= 100
+      ) m
+      GROUP BY platform
+    `);
+    for (const row of platformStartRes as unknown as Array<{ platform: string; month: string }>) {
+      platformStart[row.platform] = row.month;
     }
 
     // Descarga de anuncios individuales: ÚNICAMENTE para los que tienen match en creative_classifications
@@ -1779,6 +1857,11 @@ export async function buildData() {
     `Cargados: ${advertisers.length} anunciantes, ${rawAdMap.size} anuncios clasificados (de ${creativeCounts.total_creatives} totales), ${classifications.length} clasificaciones.`
   );
 
+  // Un aviso retirado por Meta ya no muestra su texto: su postura no se puede auditar
+  classifications = classifications.filter(
+    (c) => !isPlatformBoilerplateText(rawAdMap.get(c.rawAdId)?.bodyText)
+  );
+
   const advMap = new Map<string, typeof advertisers[0]>();
   for (const a of advertisers) {
     advMap.set(a.id, a);
@@ -1965,6 +2048,11 @@ export async function buildData() {
       }
 
       const rawAd = rawAdMap.get(c.rawAdId);
+      // Los rankings miden pauta de terceros: se excluye la cuenta propia y las del mismo espacio
+      const advertiserEntityId = rawAd ? advMap.get(rawAd.advertiserId)?.entityId : null;
+      if (advertiserEntityId && isSamePoliticalSpace(advertiserEntityId, c.entityId, (id) => entityMap.get(id)?.parent_entity_id)) {
+        continue;
+      }
       if (windowDays !== null && rawAd) {
         const adDate = rawAd.firstServed ?? rawAd.createdAt;
         if (adDate && new Date(adDate) < cutoffDate!) {
@@ -1972,11 +2060,11 @@ export async function buildData() {
         }
       }
 
-      const minArs = parseFloat(rawAd?.spendRangeMinArs || '5000');
+      const minArs = parseFloat(rawAd?.spendRangeMinArs || '0');
       const maxArs = parseFloat(rawAd?.spendRangeMaxArs || String(minArs));
       const midArs = (minArs + maxArs) / 2;
 
-      const minUsd = parseFloat(rawAd?.spendRangeMinUsdHistorical || '5');
+      const minUsd = parseFloat(rawAd?.spendRangeMinUsdHistorical || '0');
       const maxUsd = parseFloat(rawAd?.spendRangeMaxUsdHistorical || String(minUsd));
       const midUsd = (minUsd + maxUsd) / 2;
 
@@ -2042,23 +2130,6 @@ export async function buildData() {
   const data90d = computeWindowData(90);
   const dataAll = computeWindowData(null);
 
-  // Fallback mensual si la base no devolvió filas
-  if (monthlySeries.length === 0) {
-    const fallbackMonths = [
-      '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06',
-      '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12',
-    ];
-    for (const m of fallbackMonths) {
-      monthlySeries.push({
-        month: m,
-        official_ars: 450000000,
-        official_usd: 375000,
-        unverified_ars: 280000000,
-        unverified_usd: 233000,
-      });
-    }
-  }
-
   const overviewData: OverviewData = {
     last_updated: nowIso,
     windows: {
@@ -2108,6 +2179,36 @@ export async function buildData() {
 
   const validatedOverview = OverviewSchema.parse(overviewData);
 
+  const classifiedAdIds = new Set(classifications.map((c) => c.rawAdId));
+  const computeCoverage = (windowDays: number | null, stats: TimeWindowStats): ClassificationCoverage => {
+    const cutoff = windowDays !== null ? now.getTime() - windowDays * 24 * 60 * 60 * 1000 : null;
+    let classifiedAds = 0;
+    let classifiedUsd = 0;
+    for (const id of classifiedAdIds) {
+      const ad = rawAdMap.get(id);
+      if (!ad || (cutoff !== null && (ad.firstServed ?? ad.createdAt).getTime() < cutoff)) continue;
+      const min = parseFloat(ad.spendRangeMinUsdHistorical || '0');
+      classifiedAds += 1;
+      classifiedUsd += (min + parseFloat(ad.spendRangeMaxUsdHistorical || String(min))) / 2;
+    }
+    const metaUsd = advertisers
+      .filter((a) => a.platform === 'meta')
+      .reduce((acc, a) => acc + (getAdvertiserSpend(a.id, windowDays, advertiserWindowSpend)?.usd ?? 0), 0);
+    return {
+      classified_ads: classifiedAds,
+      total_ads: stats.total_ads,
+      classified_usd: Math.round(classifiedUsd),
+      meta_usd: Math.round(metaUsd),
+      total_usd: stats.spend_usd_midpoint,
+    };
+  };
+  const coverage = {
+    '7d': computeCoverage(7, data7d.stats),
+    '30d': computeCoverage(30, data30d.stats),
+    '90d': computeCoverage(90, data90d.stats),
+    'all': computeCoverage(null, dataAll.stats),
+  };
+
   const extraterritorialSpend = computeExtraterritorialSpend({
     entities: rawEntities,
     targetSpendRows: extraterritorialSpendRows,
@@ -2136,12 +2237,28 @@ export async function buildData() {
     },
     top_favored: dataAll.top_favored,
     monthly_series: monthlySeries,
+    classification_coverage: coverage,
+    platform_start: platformStart,
     opacity_by_force: opacityByForceAll,
     // Sin publicar hasta ponderar por provincia: el reparto en partes iguales no es confiable
     extraterritorial_spend: PUBLISH_EXTRATERRITORIAL ? extraterritorialSpend : [],
     emerging_unlisted_targets: emergingUnlistedTargets,
     paid_pollsters: paidPollsters,
   };
+
+  const provAll = computeProvinceSpend(provinceSpendRows, null);
+  const prov90d = computeProvinceSpend(provinceSpendRows, 90);
+  const prov30d = computeProvinceSpend(provinceSpendRows, 30);
+  const prov7d = computeProvinceSpend(provinceSpendRows, 7);
+
+  const problems = findPublishProblems({
+    windows: overviewData.windows,
+    provinces: { '7d': prov7d, '30d': prov30d, '90d': prov90d, 'all': provAll },
+    coverage,
+  });
+  if (problems.length > 0) {
+    throw new Error(`Control de publicación: ${problems.join('; ')}`);
+  }
 
   await fs.writeFile(
     path.join(GENERATED_DIR, 'overview.json'),
@@ -2150,11 +2267,6 @@ export async function buildData() {
 
   // 6. Provinces Data with by_window support
   console.log('Procesando datos geográficos de provincias para las 24 jurisdicciones...');
-  const provAll = computeProvinceSpend(provinceSpendRows, null);
-  const prov90d = computeProvinceSpend(provinceSpendRows, 90);
-  const prov30d = computeProvinceSpend(provinceSpendRows, 30);
-  const prov7d = computeProvinceSpend(provinceSpendRows, 7);
-
   const provincesData: ProvincesData = {
     last_updated: nowIso,
     provinces: provAll.provinces,
@@ -2254,8 +2366,9 @@ export async function buildData() {
           ? {
               entity_id: c.entityId,
               entity_name: entityName,
+              evidence: c.description,
             }
-          : null,
+          : { evidence: c.description },
         members,
       };
     })
@@ -2411,10 +2524,10 @@ export async function buildData() {
 
       for (const c of matchingClasses) {
         const ad = rawAdMap.get(c.rawAdId);
-        const minArs = parseFloat(ad?.spendRangeMinArs || '5000');
+        const minArs = parseFloat(ad?.spendRangeMinArs || '0');
         const maxArs = parseFloat(ad?.spendRangeMaxArs || String(minArs));
         const midArs = (minArs + maxArs) / 2;
-        const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '5');
+        const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '0');
         const maxUsd = parseFloat(ad?.spendRangeMaxUsdHistorical || String(minUsd));
         const midUsd = (minUsd + maxUsd) / 2;
 
@@ -2536,10 +2649,10 @@ export async function buildData() {
     // 2. Third-party spend linked to this entity (both for and against)
     for (const c of entityClassifications) {
       const ad = rawAdMap.get(c.rawAdId);
-      const minArs = parseFloat(ad?.spendRangeMinArs || '5000');
+      const minArs = parseFloat(ad?.spendRangeMinArs || '0');
       const maxArs = parseFloat(ad?.spendRangeMaxArs || String(minArs));
       const midArs = (minArs + maxArs) / 2;
-      const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '5');
+      const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '0');
       const maxUsd = parseFloat(ad?.spendRangeMaxUsdHistorical || String(minUsd));
       const midUsd = (minUsd + maxUsd) / 2;
 
@@ -2578,10 +2691,10 @@ export async function buildData() {
 
     for (const c of entityClassifications) {
       const ad = rawAdMap.get(c.rawAdId);
-      const minArs = parseFloat(ad?.spendRangeMinArs || '5000');
+      const minArs = parseFloat(ad?.spendRangeMinArs || '0');
       const maxArs = parseFloat(ad?.spendRangeMaxArs || String(minArs));
       const midArs = (minArs + maxArs) / 2;
-      const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '5');
+      const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '0');
       const maxUsd = parseFloat(ad?.spendRangeMaxUsdHistorical || String(minUsd));
       const midUsd = (minUsd + maxUsd) / 2;
 

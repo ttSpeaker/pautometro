@@ -12,7 +12,8 @@ describe('Classification Queue Prioritization', () => {
     expect(query).toContain('ORDER BY r.spend_range_max_usd_historical DESC NULLS LAST, r.first_served DESC');
     expect(query).toContain('LIMIT 30');
     expect(query).toContain('raw_ads r');
-    expect(query).toContain('LEFT JOIN creative_classifications c');
+    expect(query).toContain('PARTITION BY r.advertiser_id, r.creative_hash');
+    expect(query).toContain('WHERE text_rank = 1');
   });
 
   it('sorts candidates with highest spend first', () => {

@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { UnionFind, buildHardClusters } from './union-find.js';
+import { UnionFind, buildHardClusters,
+  describeHardClusterEvidence,
+  formatHardClusterEvidence,
+} from './union-find.js';
 
 describe('UnionFind', () => {
   it('adds elements as disjoint sets', () => {
@@ -265,5 +268,21 @@ describe('UnionFind', () => {
 
     expect(res.clusters.length).toBe(1);
     expect(res.clusters[0]?.members.sort()).toEqual(['meta:401', 'meta:402']);
+  });
+});
+
+describe('describeHardClusterEvidence', () => {
+  const ad = (hash: string, date: string) => ({ creativeHash: hash, publishedDate: date });
+
+  it('reports only bylines and texts shared by at least two members within 14 days', () => {
+    const evidence = describeHardClusterEvidence([
+      { advertiserId: 'a', bylineNormalized: 'pj brown', creatives: [ad('x', '2026-11-01'), ad('x', '2026-11-02'), ad('y', '2026-11-01')] },
+      { advertiserId: 'b', bylineNormalized: 'pj brown', creatives: [ad('x', '2026-11-10'), ad('y', '2026-12-20')] },
+      { advertiserId: 'c', bylineNormalized: 'otro', creatives: [ad('z', '2026-11-01'), ad('z', '2026-11-01')] },
+    ]);
+    expect(evidence).toEqual({ sharedBylines: ['pj brown'], sharedTexts: 1 });
+    expect(formatHardClusterEvidence(evidence)).toBe(
+      'mismo financiador declarado (pj brown) y 1 texto idéntico publicado con hasta 14 días de diferencia'
+    );
   });
 });

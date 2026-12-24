@@ -97,21 +97,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
   }, [currentDataset, initialData]);
 
   const monthlySeries: MonthlyDataPoint[] = useMemo(() => {
-    const raw: MonthlyDataPoint[] =
-      (initialData as any).monthly_series || [
-        { month: '2025-01', official_usd: 125000, official_ars: 140000000, unverified_usd: 85000, unverified_ars: 95000000 },
-        { month: '2025-02', official_usd: 142000, official_ars: 161000000, unverified_usd: 98000, unverified_ars: 111000000 },
-        { month: '2025-03', official_usd: 215000, official_ars: 247000000, unverified_usd: 145000, unverified_ars: 166000000 },
-        { month: '2025-04', official_usd: 380000, official_ars: 440000000, unverified_usd: 260000, unverified_ars: 301000000 },
-        { month: '2025-05', official_usd: 490000, official_ars: 578000000, unverified_usd: 340000, unverified_ars: 401000000 },
-        { month: '2025-06', official_usd: 290000, official_ars: 348000000, unverified_usd: 210000, unverified_ars: 252000000 },
-        { month: '2025-07', official_usd: 350000, official_ars: 427000000, unverified_usd: 275000, unverified_ars: 335000000 },
-        { month: '2025-08', official_usd: 620000, official_ars: 768000000, unverified_usd: 480000, unverified_ars: 595000000 },
-        { month: '2025-09', official_usd: 710000, official_ars: 894000000, unverified_usd: 540000, unverified_ars: 680000000 },
-        { month: '2025-10', official_usd: 980000, official_ars: 1254000000, unverified_usd: 790000, unverified_ars: 1011000000 },
-        { month: '2025-11', official_usd: 220000, official_ars: 286000000, unverified_usd: 150000, unverified_ars: 195000000 },
-        { month: '2025-12', official_usd: 180000, official_ars: 237000000, unverified_usd: 120000, unverified_ars: 158000000 },
-      ];
+    const raw: MonthlyDataPoint[] = (initialData as any).monthly_series || [];
     return raw.filter((d) => d.month >= '2025-01');
   }, [initialData]);
 
@@ -122,6 +108,18 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
       []
     );
   }, [currentDataset, initialData]);
+
+  const coverageNote = useMemo(() => {
+    const c = (initialData as any).classification_coverage?.[activeWindow] as
+      | { classified_ads: number; classified_usd: number; meta_usd: number; total_usd: number }
+      | undefined;
+    if (!c || c.total_usd <= 0) return null;
+    const pct = (part: number, whole: number) =>
+      whole > 0 ? (part / whole).toLocaleString('es-AR', { style: 'percent', maximumFractionDigits: 0 }) : '0%';
+    return `Cobertura: ${c.classified_ads.toLocaleString('es-AR')} avisos con postura analizada, que reúnen el ${pct(c.classified_usd, c.meta_usd)} del gasto en Meta y el ${pct(c.classified_usd, c.total_usd)} del total del período. Google no informa el texto de los avisos, por lo que no se analiza su postura.`;
+  }, [initialData, activeWindow]);
+
+  const platformStart = ((initialData as any).platform_start ?? {}) as { google?: string; meta?: string };
 
   // Formateadores monetarios
   const formatMoney = (val: number) => {
@@ -502,6 +500,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
             <p className="text-xs text-slate-500 mt-1">
               Inversión acumulada mensual oficial verificada vs. pauta sin afiliación, con los comicios clave de 2025.
             </p>
+            {platformStart.google && platformStart.meta && (
+              <p className="text-xs text-slate-500 mt-1">
+                La base tiene cobertura regular de Google desde {platformStart.google.split('-').reverse().join('/')} y de Meta desde {platformStart.meta.split('-').reverse().join('/')}. Los meses anteriores no incluyen el gasto en Meta y no son comparables con los posteriores.
+              </p>
+            )}
           </div>
           <span className="text-xs font-mono text-slate-400">
             Líneas verticales: Hitos electorales
@@ -645,6 +648,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
             Calculado sobre la base de anuncios clasificados y auditados: proporción del gasto de apoyo proveniente de terceros sin verificar sobre el total de apoyo auditado (oficial directo clasificado + terceros a favor). La pauta en contra de terceros se reporta por separado sin sumarse a la opacidad de apoyo.
           </p>
+          {coverageNote && <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">{coverageNote}</p>}
         </div>
 
         {opacityByForce.length === 0 ? (
@@ -756,8 +760,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Figuras y espacios con mayor volumen de avisos de terceros clasificados en oposición o crítica.
+              Figuras y espacios con mayor volumen de avisos de terceros clasificados en oposición o crítica. No incluye la pauta de su propio espacio político.
             </p>
+            {coverageNote && <p className="text-xs text-slate-500 mt-1">{coverageNote}</p>}
           </div>
 
           {topAttacked.length === 0 ? (
@@ -822,8 +827,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Figuras y espacios con mayor volumen de avisos de apoyo financiados por cuentas de terceros.
+              Figuras y espacios con mayor volumen de avisos de apoyo financiados por cuentas de terceros. No incluye la pauta de la propia entidad ni la de su espacio político.
             </p>
+            {coverageNote && <p className="text-xs text-slate-500 mt-1">{coverageNote}</p>}
           </div>
 
           {topFavored.length === 0 ? (

@@ -35,11 +35,16 @@
   - Avisos con varias provincias: gasto en partes iguales. Sin provincia declarada: informado aparte (`unallocated_spend`).
 - [x] Rangos reales: totales, anunciantes, intermediarios y gasto propio suman min/max de los avisos (sin ±10%); el punto medio reemplaza al tope.
 - [x] Reparto provincial ponderado: Meta por `delivery_by_region` (agregado en SQL); Google solo avisos de una provincia.
-- [ ] Rigor pendiente:
-  - Radar extraterritorial oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`): ya se calcula ponderado; falta decidir si se republica.
+- [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "postura similar" ya no se llama coordinada.
+- [x] Clasificación: un aviso por cuenta y texto en la cola; copia a textos idénticos (`propagated`); cobertura visible en portada.
+- [x] Rankings a favor/en contra sin pauta propia ni del mismo espacio; sin montos por defecto ni serie mensual de relleno.
+- [x] Control de publicación (`findPublishProblems`): el build falla si los totales no cierran.
+- Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
+- [ ] Revisar los 100 mayores anunciantes (78% del gasto) con `pnpm export:review`; toda atribución requiere fuente.
+- [ ] Ampliar la clasificación (46% del gasto en Meta) y traer Meta 2025.
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Claude Code
-- Archivos tocados: `json-builder.ts`, `json-builder.test.ts`, `MapDashboard.tsx`, `EntityDashboard.tsx`, `STATUS.md`.
-- Qué quedó incompleto: republicar (o no) el radar extraterritorial.
+- Archivos tocados: `json-builder.ts`, `union-find.ts`, `cluster.ts`, `classify-ads.ts`, `export-review.ts`, `HomeDashboard.tsx`, `ClustersDashboard.tsx`.
+- Qué quedó incompleto: los dos pendientes de arriba.
 - Tests/Build ejecutados: `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.

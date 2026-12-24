@@ -23,6 +23,7 @@
     "classify:pilot": "pnpm --filter @gastos/classify run classify:pilot",
     "classify:ads": "pnpm --filter @gastos/classify run classify:ads",
     "classify:cluster": "pnpm --filter @gastos/classify run classify:cluster",
+    "export:review": "pnpm --filter @gastos/db run export:review",
     "report:triage": "pnpm --filter @gastos/db run report:triage",
     "check:meta-token": "tsx ./scripts/check-meta-token.ts",
     "build:data": "pnpm --filter @gastos/build-data run start"

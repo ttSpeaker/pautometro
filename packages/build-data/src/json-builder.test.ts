@@ -5,6 +5,8 @@ import {
   PLATFORM_PROVINCE_LABELS,
   computeProvinceSpend,
   getAdvertiserSpend,
+  findPublishProblems,
+  isSamePoliticalSpace,
   sanitizePublicAdUrl,
   stringifyPublicJson,
   generateDescriptiveClusterLabel,
@@ -132,7 +134,7 @@ describe('Build Data Network & Aggregation Optimization', () => {
         ],
       };
       const label = generateDescriptiveClusterLabel(cluster, 'a');
-      expect(label).toBe('Red vinculada a Gobierno de Santa Fe · 3 cuentas');
+      expect(label).toBe('Red con cuenta oficial: Gobierno de Santa Fe · 3 cuentas');
     });
 
     it('names cluster with shared multi-word prefix', () => {
@@ -159,7 +161,7 @@ describe('Build Data Network & Aggregation Optimization', () => {
         ],
       };
       expect(generateDescriptiveClusterLabel(clusterAgainst, 'c')).toBe(
-        'Red coordinada contra Javier Milei · 2 páginas'
+        'Postura similar contra Javier Milei · 2 cuentas'
       );
 
       const clusterFor = {
@@ -172,7 +174,7 @@ describe('Build Data Network & Aggregation Optimization', () => {
         ],
       };
       expect(generateDescriptiveClusterLabel(clusterFor, 'c')).toBe(
-        'Red coordinada a favor de Javier Milei · 2 páginas'
+        'Postura similar a favor de Javier Milei · 2 cuentas'
       );
 
       const clusterNeutral = {
@@ -185,7 +187,7 @@ describe('Build Data Network & Aggregation Optimization', () => {
         ],
       };
       expect(generateDescriptiveClusterLabel(clusterNeutral, 'c')).toBe(
-        'Red coordinada vinculada a Javier Milei · 2 páginas'
+        'Pauta sobre Javier Milei · 2 cuentas'
       );
 
       const clusterMixed = {
@@ -199,7 +201,7 @@ describe('Build Data Network & Aggregation Optimization', () => {
         ],
       };
       expect(generateDescriptiveClusterLabel(clusterMixed, 'c')).toBe(
-        'Red coordinada vinculada a Javier Milei · 2 páginas'
+        'Pauta sobre Javier Milei · 2 cuentas'
       );
     });
 
@@ -765,5 +767,62 @@ describe('Build Data Network & Aggregation Optimization', () => {
       expect(res[2]!.name).toBe('QOpinion');
       expect(res[2]!.sample_quote).toBe('Estudio de opinión pública y sondeos digitales');
     });
+  });
+});
+
+describe('findPublishProblems', () => {
+  const stats = (mid: number) => ({
+    spend_ars_min: 0, spend_ars_max: 0, spend_ars_midpoint: 0,
+    spend_usd_min: mid * 0.8, spend_usd_max: mid * 1.2, spend_usd_midpoint: mid,
+    unverified_spend_ars_midpoint: 0, unverified_spend_usd_midpoint: mid / 2,
+    total_ads: 100, total_creatives: 100,
+  });
+  const provinces = (mid: number) =>
+    computeProvinceSpend(
+      [{ province_id: 'AR-X', window_days: null, ars_min: 0, ars_max: 0, usd_min: mid, usd_max: mid }],
+      null
+    );
+  const cov = (mid: number) => ({ classified_ads: 10, total_ads: 100, classified_usd: mid / 4, meta_usd: mid / 2, total_usd: mid });
+  const build = () => ({
+    windows: { '7d': stats(1000), '30d': stats(2000), '90d': stats(3000), all: stats(4000) },
+    provinces: { '7d': provinces(1000), '30d': provinces(2000), '90d': provinces(3000), all: provinces(4000) },
+    coverage: { '7d': cov(1000), '30d': cov(2000), '90d': cov(3000), all: cov(4000) },
+  });
+
+  it('accepts consistent figures', () => {
+    expect(findPublishProblems(build())).toEqual([]);
+  });
+
+  it('flags totals that do not match the provinces, shrinking windows and impossible coverage', () => {
+    const territorial = build();
+    territorial.provinces['30d'] = provinces(1500);
+    expect(findPublishProblems(territorial)).toHaveLength(1);
+
+    const shrinking = build();
+    shrinking.windows.all = stats(2500);
+    shrinking.provinces.all = provinces(2500);
+    expect(findPublishProblems(shrinking).join()).toContain('período más corto');
+
+    const coverage = build();
+    coverage.coverage.all.classified_ads = 101;
+    expect(findPublishProblems(coverage).join()).toContain('lo clasificado supera');
+  });
+
+  it('flags an empty database', () => {
+    const empty = build();
+    empty.windows.all.total_ads = 0;
+    expect(findPublishProblems(empty).join()).toContain('no devolvió avisos');
+  });
+});
+
+describe('isSamePoliticalSpace', () => {
+  const parents: Record<string, string> = { milei: 'lla', karina: 'lla' };
+  const parentOf = (id: string) => parents[id];
+
+  it('joins an entity with itself, its space and its siblings only', () => {
+    expect(isSamePoliticalSpace('gobierno-cordoba', 'gobierno-cordoba', parentOf)).toBe(true);
+    expect(isSamePoliticalSpace('milei', 'lla', parentOf)).toBe(true);
+    expect(isSamePoliticalSpace('milei', 'karina', parentOf)).toBe(true);
+    expect(isSamePoliticalSpace('milei', 'gobierno-cordoba', parentOf)).toBe(false);
   });
 });

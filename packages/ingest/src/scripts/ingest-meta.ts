@@ -17,7 +17,7 @@ for (const cand of envCandidates) {
 
 import { getDb } from '@gastos/db/client';
 import { sql } from 'drizzle-orm';
-import { resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
+import { normalizeByline, resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
 import {
   MetaAdsClient,
   DEFAULT_META_FIELDS,
@@ -195,6 +195,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
         const normAdv = client.normalizeAdvertiser(item);
         advertisersMap.set(item.page_id, {
           ...normAdv,
+          bylineNormalized: normalizeByline(item.bylines) || null,
           entityId: match.entityId,
           isOfficial: match.isOfficial,
           matchSource: match.matchSource,

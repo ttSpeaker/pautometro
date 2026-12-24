@@ -11,6 +11,7 @@ coverage
 !.env.example
 google-political-ads-transparency-bundle/
 /data/generated/
+/data/review/
 *.csv
 *.zip
 session

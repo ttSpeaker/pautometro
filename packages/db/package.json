@@ -18,7 +18,8 @@
     "db:sync-entities": "tsx ./src/scripts/sync-entities.ts",
     "db:snapshot": "tsx ./src/scripts/snapshot.ts",
     "report:triage": "tsx ./src/scripts/report-triage.ts",
-    "suggest-entities": "tsx ./src/scripts/suggest-entities.ts"
+    "suggest-entities": "tsx ./src/scripts/suggest-entities.ts",
+    "export:review": "tsx ./src/scripts/export-review.ts"
   },
   "dependencies": {
     "@gastos/shared": "workspace:*",

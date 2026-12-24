@@ -353,3 +353,54 @@ export function buildHardClusters(advertisers: HardClusterInput[]): {
 
   return { uf, clusters };
 }
+
+export interface HardClusterEvidence {
+  /** Financiadores declarados por al menos dos miembros. */
+  sharedBylines: string[];
+  /** Textos idénticos publicados por al menos dos miembros con hasta 14 días de diferencia. */
+  sharedTexts: number;
+}
+
+/** Evidencia observable que une a los miembros de una red, para mostrarla junto a su nombre. */
+export function describeHardClusterEvidence(members: HardClusterInput[]): HardClusterEvidence {
+  const bylines = new Map<string, Set<string>>();
+  const texts = new Map<string, Array<{ advertiserId: string; date: number }>>();
+
+  for (const m of members) {
+    if (m.bylineNormalized && !isGenericByline(m.bylineNormalized)) {
+      const key = m.bylineNormalized.trim().toLowerCase();
+      bylines.set(key, (bylines.get(key) ?? new Set<string>()).add(m.advertiserId));
+    }
+    for (const cr of m.creatives ?? []) {
+      const list = texts.get(cr.creativeHash) ?? [];
+      list.push({ advertiserId: m.advertiserId, date: new Date(cr.publishedDate).getTime() });
+      texts.set(cr.creativeHash, list);
+    }
+  }
+
+  const windowMs = 14 * 24 * 60 * 60 * 1000;
+  const isShared = (entries: Array<{ advertiserId: string; date: number }>) =>
+    entries.some((a, i) =>
+      entries.slice(i + 1).some((b) => a.advertiserId !== b.advertiserId && Math.abs(a.date - b.date) <= windowMs)
+    );
+
+  return {
+    sharedBylines: Array.from(bylines).filter(([, ids]) => ids.size > 1).map(([b]) => b),
+    sharedTexts: Array.from(texts.values()).filter(isShared).length,
+  };
+}
+
+export function formatHardClusterEvidence(e: HardClusterEvidence): string {
+  const parts: string[] = [];
+  if (e.sharedBylines.length > 0) {
+    parts.push(`mismo financiador declarado (${e.sharedBylines.join('; ')})`);
+  }
+  if (e.sharedTexts > 0) {
+    parts.push(
+      e.sharedTexts === 1
+        ? '1 texto idéntico publicado con hasta 14 días de diferencia'
+        : `${e.sharedTexts} textos idénticos publicados con hasta 14 días de diferencia`
+    );
+  }
+  return parts.join(' y ');
+}

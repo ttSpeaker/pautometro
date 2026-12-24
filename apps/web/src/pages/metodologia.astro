@@ -54,6 +54,7 @@ import Layout from '../layouts/Layout.astro';
 						<li><b>Esquema estricto:</b> Las respuestas se fuerzan mediante esquemas JSON tipados validados con Zod antes de ingresar a la base de datos.</li>
 						<li><b>Trazabilidad completa:</b> Cada fila clasificada conserva la cita textual exacta del texto del anuncio (<code>evidence_quote</code>), la versión del modelo evaluador (<code>model_version</code>) y el enlace directo al anuncio original en la biblioteca oficial de Meta o Google.</li>
 						<li><b>Separación de prensa y campaña:</b> Las notas de medios periodísticos promocionadas son catalogadas como <code>news_coverage</code> para evitar que la cobertura informativa habitual contamine los rankings de pauta a favor o en contra de candidatos.</li>
+						<li><b>Alcance:</b> se analizan solo avisos de Meta con texto, empezando por los de mayor gasto. Google no publica el texto de los avisos. Cuando una cuenta repite el mismo texto en varios avisos, todos reciben la misma clasificación. La portada informa qué parte del gasto cubre el análisis.</li>
 					</ul>
 				</div>
 			</section>
@@ -71,16 +72,16 @@ import Layout from '../layouts/Layout.astro';
 				</div>
 			</section>
 
-			{/* 5. Motor de Bloques Coordinados */}
+			{/* 5. Redes y coincidencias entre cuentas */}
 			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
-				<h2 className="text-xl font-bold text-slate-900 mb-3">5. Detección de Bloques Coordinados de Pauta</h2>
+				<h2 className="text-xl font-bold text-slate-900 mb-3">5. Redes y Coincidencias entre Cuentas</h2>
 				<div className="space-y-3 text-sm text-slate-700 leading-relaxed">
 					<p>
 						El motor de detección opera en dos capas complementarias en TypeScript puro, sin heurísticas subjetivas:
 					</p>
 					<ul className="list-disc pl-5 space-y-1.5">
-						<li><b>Capa A (Metadatos duros):</b> Agrupa cuentas mediante algoritmos de grafos disjuntos (Union-Find) cuando comparten un mismo Byline de transparencia o publican textos idénticos en una ventana máxima de 14 días (excluyendo mensajes boilerplate del sistema).</li>
-						<li><b>Capa C (Comportamental):</b> Modela a cada anunciante no oficial como un vector multidimensional de gasto por entidad y postura. Si la similitud coseno entre dos anunciantes supera el umbral de <b>0,80</b> (con al menos 3 anuncios clasificados), se asocian en un bloque coordinado comportamental nombrado de forma estrictamente descriptiva.</li>
+						<li><b>Vínculo directo:</b> agrupa cuentas que declaran el mismo financiador en Meta o que publican textos idénticos con hasta 14 días de diferencia. Se excluyen los mensajes con que la plataforma reemplaza el texto de avisos retirados. Cada red muestra la evidencia que la une.</li>
+						<li><b>Postura similar:</b> compara el gasto de cada cuenta no oficial por actor y postura. Dos cuentas se agrupan si la similitud coseno alcanza <b>0,80</b> y cada una tiene al menos 3 textos distintos analizados. Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.</li>
 					</ul>
 				</div>
 			</section>

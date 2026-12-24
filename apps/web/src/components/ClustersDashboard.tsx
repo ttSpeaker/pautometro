@@ -223,7 +223,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
 
     const official = sortedMembers.find((m) => m.is_official);
     if (official) {
-      return `Red vinculada a ${official.name} · ${count} ${count === 1 ? 'cuenta' : 'cuentas'}`;
+      return `Red con cuenta oficial: ${official.name} · ${count} ${count === 1 ? 'cuenta' : 'cuentas'}`;
     }
 
     const entityName =
@@ -251,12 +251,12 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
       }
 
       if (stance === 'for') {
-        return `Red coordinada a favor de ${entityName} · ${count} páginas`;
+        return `Postura similar a favor de ${entityName} · ${count} cuentas`;
       }
       if (stance === 'against') {
-        return `Red coordinada contra ${entityName} · ${count} páginas`;
+        return `Postura similar contra ${entityName} · ${count} cuentas`;
       }
-      return `Red coordinada vinculada a ${entityName} · ${count} páginas`;
+      return `Pauta sobre ${entityName} · ${count} cuentas`;
     }
 
     const prefix = findSharedPrefix(cl.members.map((m) => m.name));
@@ -272,7 +272,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
       return `Red ${top2[0]} · 1 cuenta`;
     }
 
-    return `Red coordinada · ${count} cuentas`;
+    return `Red · ${count} cuentas`;
   };
 
   const renderClusterLabel = (cl: ClustersData['layer_a'][0], layer: 'a' | 'c') => {
@@ -346,10 +346,10 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
 
     const relationText =
       layer === 'a'
-        ? 'Vínculo: anuncios y enlaces compartidos'
+        ? `Evidencia: ${(cl.metrics?.['evidence'] as string | undefined) || 'ver metodología'}`
         : stance === 'neutral'
-        ? 'Vínculo: pauta simultánea sobre el mismo actor'
-        : 'Vínculo: pauta simultánea sobre un mismo actor con idéntica postura';
+        ? 'Coincidencia: pautan sobre el mismo actor'
+        : 'Coincidencia: pautan sobre el mismo actor con la misma postura';
 
     const sortedMembers = [...cl.members].sort((a, b) => {
       const spendA = currency === 'usd' ? (a.spend_usd_midpoint || 0) : (a.spend_ars_midpoint || 0);
@@ -400,24 +400,24 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
 
   return (
     <div className="space-y-12 sm:space-y-16">
-      {/* 1. SECCIÓN SUPERIOR: Bloques Coordinados Detectados */}
+      {/* 1. SECCIÓN SUPERIOR: Redes y coincidencias entre cuentas */}
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
         <div className="border-b border-slate-200 pb-4 mb-6">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Bloques Coordinados Detectados
+            Redes y Coincidencias entre Cuentas
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Agrupaciones algorítmicas de anunciantes según dos capas complementarias: <b>Redes por Vínculo Directo</b> (piezas creativas, enlaces o descargos compartidos) y <b>Redes por Sincronización de Campaña</b> (pauta en simultáneo sobre un mismo actor con idéntica postura).
+            Agrupaciones algorítmicas de anunciantes según dos capas complementarias: <b>Redes por Vínculo Directo</b> (mismo financiador declarado o textos idénticos con hasta 14 días de diferencia) y <b>Cuentas con Postura Similar</b> (pautan sobre los mismos actores con la misma postura). La segunda describe una coincidencia de contenido: no prueba coordinación ni financiamiento común.
           </p>
         </div>
 
         {!hasClusters ? (
           <div className="bg-slate-50 border border-slate-200 rounded p-6 text-center">
             <p className="text-sm font-semibold text-slate-800 mb-1">
-              Sin bloques coordinados automáticos en la muestra actual
+              Sin redes automáticas en la muestra actual
             </p>
             <p className="text-xs text-slate-500 max-w-2xl mx-auto">
-              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan Byline oficial, anuncios idénticos en una ventana de 14 días (Vínculo Directo), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Sincronización de Campaña).
+              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan financiador declarado, anuncios idénticos en una ventana de 14 días (Vínculo Directo), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Cuentas con Postura Similar).
             </p>
           </div>
         ) : (
@@ -430,7 +430,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                     Redes por Vínculo Directo
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Cuentas que comparten piezas creativas idénticas, enlaces de destino o el mismo descargo de financiación.
+                    Cuentas con el mismo financiador declarado en Meta o con textos idénticos publicados con hasta 14 días de diferencia.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -439,15 +439,15 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
               </div>
             )}
 
-            {/* Capa C: Redes por Sincronización de Campaña */}
+            {/* Capa C: Cuentas con postura similar */}
             {initialData.layer_c.length > 0 && (
               <div>
                 <div className="mb-3">
                   <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                    Redes por Sincronización de Campaña
+                    Cuentas con Postura Similar
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Páginas sin vínculo formal declarado que pautan en simultáneo sobre un mismo actor con idéntica postura.
+                    Cuentas no oficiales cuyo gasto analizado se dirige a los mismos actores con la misma postura (mínimo 3 textos distintos por cuenta). No se conoce vínculo entre ellas.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

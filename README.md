@@ -23,9 +23,9 @@ Pautómetro cruza los registros oficiales para responder tres preguntas pública
 
 * **Portada (`/`):** KPIs nacionales, proporción visual entre gasto oficial y pauta sin verificar, evolución mensual con los hitos electorales marcados, **Índice de Opacidad por Espacio Político** y rankings de pauta *a favor* y *en contra*.
 * **Mapa Federal (`/mapa`):** distribución territorial de la inversión declarada en las 24 jurisdicciones argentinas con desglose por plataforma y peso sobre el total nacional.
-* **Pauta Coordinada y Agencias (`/clusters`):**
-  * *Redes por Vínculo Directo:* cuentas que comparten piezas creativas idénticas, enlaces de destino o descargos de financiación.
-  * *Redes por Sincronización de Campaña:* páginas sin vínculo formal que pautan en simultáneo sobre un mismo actor con idéntica postura.
+* **Redes y Cuentas (`/clusters`):**
+  * *Redes por Vínculo Directo:* cuentas con el mismo financiador declarado o textos idénticos publicados con hasta 14 días de diferencia.
+  * *Cuentas con Postura Similar:* cuentas que pautan sobre los mismos actores con la misma postura. Es una coincidencia de contenido, no una prueba de coordinación.
   * *Agencias e Intermediarios Comerciales:* consultoras, productoras y agencias (`SRL`, `SAS`, `S.A.`) que compran publicidad política a nombre propio.
   * *Cuentas Sin Afiliación Verificada:* ranking de operadores opacos categorizados por tipo de actor.
 * **Fichas de Entidad (`/entidad/[slug]`):** auditoría individual por partido, coalición, dirigente u organismo estatal, con balance entre gasto propio y pauta de terceros, evolución semanal y archivo documental de anuncios con enlace directo al repositorio oficial.
@@ -100,7 +100,8 @@ El archivo `.env` contiene credenciales y no debe commitearse.
 | `pnpm ingest:google` | Ingesta de anuncios políticos de Google. |
 | `pnpm ingest:meta` | Ingesta de anuncios de la Meta Ad Library. |
 | `pnpm classify:ads` | Clasifica tema, figuras mencionadas y postura. |
-| `pnpm classify:cluster` | Calcula las redes de pauta coordinada. |
+| `pnpm export:review` | Arma en `data/review/` el paquete de mayores anunciantes para revisar con otra IA. |
+| `pnpm classify:cluster` | Calcula las redes y coincidencias entre cuentas. |
 | `pnpm build:data` | Genera los JSON estáticos en `data/generated/`. |
 | `pnpm --filter web dev` | Levanta el sitio en desarrollo (requiere `data/generated/`). |
 | `pnpm --filter web build` | Compila el sitio estático (requiere `data/generated/`). |

@@ -18,10 +18,12 @@ for (const cand of envCandidates) {
 import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
 import { clusters, clusterMembers } from '@gastos/db/schema';
-import { loadEntitiesJson } from '@gastos/shared';
+import { loadEntitiesJson, normalizeByline } from '@gastos/shared';
 import {
   buildHardClusters,
   buildBehavioralClusters,
+  describeHardClusterEvidence,
+  formatHardClusterEvidence,
   MAX_HARD_CLUSTER_SIZE,
   type HardClusterInput,
   type AdvertiserBehaviorInput,
@@ -89,27 +91,28 @@ export async function runClustering(): Promise<{
   // 1. CAPA A: Hard Metadata Clustering
   const advRows = (await db.execute(
     sql.raw(`
-      SELECT id, platform_id, name, byline_normalized, coalesce(spend_ars, 0) as spend_ars, coalesce(spend_usd, 0) as spend_usd
+      SELECT id, platform_id, name, byline, coalesce(spend_ars, 0) as spend_ars, coalesce(spend_usd, 0) as spend_usd
       FROM advertisers
     `)
   )) as unknown as Array<{
     id: string;
     platform_id: string;
     name: string | null;
-    byline_normalized: string | null;
+    byline: string | null;
     spend_ars: string | number;
     spend_usd: string | number;
   }>;
 
   const adsWithCreatives = (await db.execute(
     sql.raw(`
-      SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date,
-             ad_url as link_caption
+      SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date
       FROM raw_ads
-      WHERE (creative_hash IS NOT NULL OR ad_url IS NOT NULL)
+      WHERE creative_hash IS NOT NULL
         AND (body_text IS NULL OR (
           body_text NOT ILIKE '%without%disclaimer%'
           AND body_text NOT ILIKE '%sin%descargo%'
+          AND body_text NOT ILIKE '%account or page we later disabled%'
+          AND body_text NOT ILIKE '%follow our advertising standards%'
         ))
         AND (title_text IS NULL OR (
           title_text NOT ILIKE '%instagram photos and videos%'
@@ -118,39 +121,29 @@ export async function runClustering(): Promise<{
     `)
   )) as unknown as Array<{
     advertiser_id: string;
-    creative_hash: string | null;
+    creative_hash: string;
     pub_date: string | Date;
-    link_caption: string | null;
   }>;
 
   const creativesByAdv = new Map<string, Array<{ creativeHash: string; publishedDate: string | Date }>>();
-  const domainsByAdv = new Map<string, string[]>();
 
   for (const row of adsWithCreatives) {
-    if (row.creative_hash) {
-      const list = creativesByAdv.get(row.advertiser_id) ?? [];
-      list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
-      creativesByAdv.set(row.advertiser_id, list);
-    }
-
-    if (row.link_caption) {
-      const domainList = domainsByAdv.get(row.advertiser_id) ?? [];
-      domainList.push(row.link_caption);
-      domainsByAdv.set(row.advertiser_id, domainList);
-    }
+    const list = creativesByAdv.get(row.advertiser_id) ?? [];
+    list.push({ creativeHash: row.creative_hash, publishedDate: row.pub_date });
+    creativesByAdv.set(row.advertiser_id, list);
   }
 
   const hardInputs: HardClusterInput[] = advRows.map((a) => ({
     advertiserId: a.id,
     platformId: a.platform_id,
     name: a.name,
-    bylineNormalized: a.byline_normalized,
+    bylineNormalized: normalizeByline(a.byline),
     spendArs: typeof a.spend_ars === 'number' ? a.spend_ars : parseFloat(String(a.spend_ars || '0')),
     spendUsd: typeof a.spend_usd === 'number' ? a.spend_usd : parseFloat(String(a.spend_usd || '0')),
-    linkDomains: domainsByAdv.get(a.id) ?? [],
     creatives: creativesByAdv.get(a.id) ?? [],
   }));
 
+  const hardInputById = new Map(hardInputs.map((h) => [h.advertiserId, h]));
   const { clusters: hardClusters } = buildHardClusters(hardInputs);
 
   // 2. CAPA C: Behavioral Clustering (proyecta únicamente advertiser_id, entity_id, stance, objective, spend)
@@ -163,11 +156,14 @@ export async function runClustering(): Promise<{
         c.entity_id,
         c.stance,
         c.topic as objective,
+        coalesce(r.creative_hash, r.id) as text_key,
         coalesce(r.spend_range_max_usd_historical, 0) as spend_usd
       FROM creative_classifications c
       JOIN raw_ads r ON c.raw_ad_id = r.id
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.is_official = false AND c.entity_id IS NOT NULL
+        AND coalesce(r.body_text, '') NOT ILIKE '%account or page we later disabled%'
+        AND coalesce(r.body_text, '') NOT ILIKE '%follow our advertising standards%'
     `)
   )) as unknown as Array<{
     advertiser_id: string;
@@ -176,10 +172,13 @@ export async function runClustering(): Promise<{
     entity_id: string;
     stance: string;
     objective: string | null;
+    text_key: string;
     spend_usd: string | number;
   }>;
 
   const behavioralMap = new Map<string, AdvertiserBehaviorInput>();
+  // El mínimo de avisos se cuenta por texto distinto: repetir un aviso no suma evidencia
+  const seenTexts = new Set<string>();
   for (const row of behavioralRows) {
     const entry = behavioralMap.get(row.advertiser_id) ?? {
       advertiserId: row.advertiser_id,
@@ -194,7 +193,11 @@ export async function runClustering(): Promise<{
     const dim = `${row.entity_id}:${row.stance}`;
     entry.spendByDimension[dim] = (entry.spendByDimension[dim] ?? 0) + spend;
     entry.totalSpendUsd += spend;
-    entry.classifiedAdsCount += 1;
+    const textKey = `${row.advertiser_id}|${row.text_key}`;
+    if (!seenTexts.has(textKey)) {
+      seenTexts.add(textKey);
+      entry.classifiedAdsCount += 1;
+    }
     behavioralMap.set(row.advertiser_id, entry);
   }
 
@@ -224,12 +227,14 @@ export async function runClustering(): Promise<{
     seenAdvertiserSets.add(sortedKey);
 
     const clusterId = `cluster:hard:${hc.rootId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-    const clusterName = `Bloque coordinado metadatos duros #${String(clustersToSave.length + 1).padStart(2, '0')} · ${hc.members.length} cuentas`;
+    const clusterName = `Red por vínculo directo #${String(clustersToSave.length + 1).padStart(2, '0')} · ${hc.members.length} cuentas`;
 
     clustersToSave.push({
       id: clusterId,
       name: clusterName,
-      description: hc.reasons.join(', '),
+      description: formatHardClusterEvidence(
+        describeHardClusterEvidence(hc.members.flatMap((m) => hardInputById.get(m) ?? []))
+      ),
       entityId: null,
       members: hc.members.map((m) => ({
         advertiserId: m,
