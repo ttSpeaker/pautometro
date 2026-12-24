@@ -1,7 +1,7 @@
 # STATUS.md (Actualizar al cerrar cada tarea — máx. 50 líneas)
 
 ## Último estado verificado en main
-- Commit base: 2ca2eb36fb1ada75ab23bcf2c9094fc0709cf8fb
+- Commit base: 8015186d9a9cdff60f1b2c554e7d44ec632551ec
 - DB Neon: ~140.322 raw_ads (Google + Meta), 1.143 clasificaciones, daily_snapshots activo.
 - Deploy: https://pautometro.pages.dev/ operativo.
 
@@ -10,7 +10,8 @@
 - [x] Track Rediseño Editorial & Mobile-First (`apps/web`, `packages/build-data`):
   - Mobile-first 375px, franjas Financial Times, barra proporcional OpenSecrets y rankings Datawrapper.
   - Evolución mensual 2025–2026 con hitos escalonados, mapa federal y archivo documental ProPublica.
-  - Identidad de bloques coordinados ("Redes por Vínculo Directo" / "Sincronización de Campaña").
+  - Titulación precisa de Capa C ("a favor", "contra" o "vinculada a") y subtítulo de vínculo neutral.
+  - Alineación superior en tarjetas de bloques coordinados (eliminado `justify-between`, agregado `mt-4`).
 - [x] Track Ingesta Incremental y Descubrimiento de Entidades (`packages/db`, `packages/ingest`, `.github`):
   - CLI `pnpm db:suggest-entities` con query SQL liviana de anunciantes sin verificar (>= USD 3.000).
   - Coincidencias de alias pendientes contra `entities.json` y Top 25 no mapeadas clasificadas por razón social.
@@ -20,6 +21,6 @@
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Gemini CLI
-- Archivos tocados: `packages/db/src/scripts/suggest-entities.ts`, `packages/db/src/scripts/suggest-entities.test.ts`, `packages/db/package.json`, `package.json`, `packages/ingest/src/watermark.ts`, `packages/ingest/src/watermark.test.ts`, `packages/ingest/src/scripts/ingest-meta.ts`, `.github/workflows/daily-pipeline.yml`, `status.md`.
-- Qué quedó incompleto: Ninguno. CLI y pipeline incremental verificados con tests y typecheck.
-- Tests/Build ejecutados: `pnpm --filter @gastos/db test && pnpm --filter @gastos/ingest test && pnpm typecheck`.
+- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
+- Qué quedó incompleto: Ninguno. Títulos de Capa C y alineación de cards verificados con build SSG y tests.
+- Tests/Build ejecutados: `pnpm --filter @gastos/build-data test && pnpm --filter web build && pnpm typecheck`.

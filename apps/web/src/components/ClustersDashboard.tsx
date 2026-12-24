@@ -100,18 +100,35 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
 
     const entityName =
       (cl.metrics?.['entity_name'] as string | undefined) ??
-      cl.label.match(/(?:sobre|contra|a favor de)\s+([^·]+)/i)?.[1]?.trim();
+      cl.label.match(/(?:sobre|contra|a favor de|vinculada a)\s+([^·]+)/i)?.[1]?.trim();
 
     if ((layer === 'c' || cl.metrics?.['entity_name']) && entityName) {
-      const stance =
-        cl.primary_stance ||
-        (cl.label.includes('en contra')
-          ? 'against'
-          : cl.label.includes('a favor')
-          ? 'for'
-          : null);
-      const prep = stance === 'against' ? 'contra ' : stance === 'for' ? 'a favor de ' : 'sobre ';
-      return `Red coordinada ${prep}${entityName} · ${count} páginas`;
+      const rawStance = cl.primary_stance;
+      let stance: 'for' | 'against' | 'neutral' = 'neutral';
+
+      if (rawStance === 'for') {
+        stance = 'for';
+      } else if (rawStance === 'against') {
+        stance = 'against';
+      } else if (rawStance === 'neutral') {
+        stance = 'neutral';
+      } else {
+        if (cl.label.includes('a favor') || cl.label.includes('a favor de')) {
+          stance = 'for';
+        } else if (cl.label.includes('en contra') || cl.label.includes('contra')) {
+          stance = 'against';
+        } else {
+          stance = 'neutral';
+        }
+      }
+
+      if (stance === 'for') {
+        return `Red coordinada a favor de ${entityName} · ${count} páginas`;
+      }
+      if (stance === 'against') {
+        return `Red coordinada contra ${entityName} · ${count} páginas`;
+      }
+      return `Red coordinada vinculada a ${entityName} · ${count} páginas`;
     }
 
     const prefix = findSharedPrefix(cl.members.map((m) => m.name));
@@ -181,13 +198,33 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
     const totalArs = cl.members.reduce((acc, m) => acc + (m.spend_ars_midpoint || 0), 0);
     const totalSpend = currency === 'usd' ? totalUsd : totalArs;
 
+    const rawStance = cl.primary_stance;
+    let stance: 'for' | 'against' | 'neutral' = 'neutral';
+    if (rawStance === 'for') {
+      stance = 'for';
+    } else if (rawStance === 'against') {
+      stance = 'against';
+    } else if (rawStance === 'neutral') {
+      stance = 'neutral';
+    } else {
+      if (cl.label.includes('a favor') || cl.label.includes('a favor de')) {
+        stance = 'for';
+      } else if (cl.label.includes('en contra') || cl.label.includes('contra')) {
+        stance = 'against';
+      } else {
+        stance = 'neutral';
+      }
+    }
+
     const relationText =
       layer === 'a'
         ? 'Vínculo: anuncios y enlaces compartidos'
+        : stance === 'neutral'
+        ? 'Vínculo: pauta simultánea sobre el mismo actor'
         : 'Vínculo: pauta simultánea sobre un mismo actor con idéntica postura';
 
     return (
-      <div key={cl.id} className="p-4 border border-slate-200 rounded bg-[#FCFCFD] flex flex-col justify-between">
+      <div key={cl.id} className="p-4 border border-slate-200 rounded bg-[#FCFCFD] flex flex-col">
         <div>
           <div className="flex items-start justify-between gap-3 mb-1.5">
             <div className="font-bold text-sm text-slate-900 leading-snug">
@@ -206,7 +243,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
             {relationText}
           </div>
         </div>
-        <ul className="text-xs space-y-1.5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
+        <ul className="mt-4 text-xs space-y-1.5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
           {cl.members.map((m) => (
             <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
               <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">

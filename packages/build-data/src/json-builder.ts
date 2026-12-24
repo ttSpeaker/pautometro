@@ -161,6 +161,7 @@ export function generateDescriptiveClusterLabel(
   cluster: {
     id?: string;
     label?: string;
+    description?: string | null;
     primary_stance?: string | null;
     metrics?: { entity_id?: string | null; entity_name?: string | null } | null;
     members: Array<{
@@ -187,18 +188,40 @@ export function generateDescriptiveClusterLabel(
   // 2. Capa C o entidad objetivo explícita
   const entityName =
     cluster.metrics?.entity_name ||
-    cluster.label?.match(/(?:sobre|contra|a favor de)\s+([^·]+)/i)?.[1]?.trim();
+    cluster.label?.match(/(?:sobre|contra|a favor de|vinculada a)\s+([^·]+)/i)?.[1]?.trim();
 
   if ((layer === 'c' || cluster.metrics?.entity_name) && entityName) {
-    const stance =
-      cluster.primary_stance ||
-      (cluster.label?.includes('en contra')
-        ? 'against'
-        : cluster.label?.includes('a favor')
-        ? 'for'
-        : null);
-    const prep = stance === 'against' ? 'contra ' : stance === 'for' ? 'a favor de ' : 'sobre ';
-    return `Red coordinada ${prep}${entityName} · ${count} páginas`;
+    const rawStance = cluster.primary_stance;
+    let stance: 'for' | 'against' | 'neutral' = 'neutral';
+
+    if (rawStance === 'for') {
+      stance = 'for';
+    } else if (rawStance === 'against') {
+      stance = 'against';
+    } else if (rawStance === 'neutral') {
+      stance = 'neutral';
+    } else {
+      const textToInspect = `${cluster.description || ''} ${cluster.label || ''}`.toLowerCase();
+      if (textToInspect.includes('(for)') || textToInspect.includes('a favor')) {
+        stance = 'for';
+      } else if (
+        textToInspect.includes('(against)') ||
+        textToInspect.includes('en contra') ||
+        textToInspect.includes('contra')
+      ) {
+        stance = 'against';
+      } else {
+        stance = 'neutral';
+      }
+    }
+
+    if (stance === 'for') {
+      return `Red coordinada a favor de ${entityName} · ${count} páginas`;
+    }
+    if (stance === 'against') {
+      return `Red coordinada contra ${entityName} · ${count} páginas`;
+    }
+    return `Red coordinada vinculada a ${entityName} · ${count} páginas`;
   }
 
   // 3. Prefijo compartido (ej. "Argentina Informa", "Escobar")
@@ -248,17 +271,42 @@ export async function updateExistingClustersData(): Promise<void> {
       }
     }
 
+    const db = getDb();
+    const dbClusters = await db.select().from(schema.clusters).catch(() => []);
+    const dbClusterMap = new Map(dbClusters.map((cl) => [cl.id, cl]));
+
     const transformCluster = (c: any, layer: 'a' | 'c') => {
       const members = (c.members || []).map((m: any) => ({
         ...m,
         is_official: m.is_official ?? officialAccountIds.has(m.advertiser_id),
       }));
 
-      const label = generateDescriptiveClusterLabel({ ...c, members }, layer);
+      let stance = c.primary_stance;
+      if (layer === 'c') {
+        const dbCl = dbClusterMap.get(c.id);
+        const desc = dbCl?.description || c.description || '';
+        const name = dbCl?.name || '';
+        if (desc.includes('(for)') || name.includes('a favor')) {
+          stance = 'for';
+        } else if (desc.includes('(against)') || name.includes('en contra')) {
+          stance = 'against';
+        } else if (desc.includes('(mixed)') || name.includes('sobre')) {
+          stance = 'neutral';
+        } else if (c.primary_stance === 'for') {
+          stance = 'for';
+        } else if (c.primary_stance === 'against') {
+          stance = 'against';
+        } else {
+          stance = 'neutral';
+        }
+      }
+
+      const label = generateDescriptiveClusterLabel({ ...c, primary_stance: stance, members }, layer);
 
       return {
         ...c,
         label,
+        primary_stance: stance,
         members,
       };
     };
@@ -1119,11 +1167,21 @@ export async function buildData() {
           };
         });
 
+      const desc = c.description || '';
+      const cName = c.name || '';
+      const stance: 'for' | 'against' | 'neutral' =
+        desc.includes('(for)') || cName.includes('a favor')
+          ? 'for'
+          : desc.includes('(against)') || cName.includes('en contra') || cName.includes('contra')
+          ? 'against'
+          : 'neutral';
+
       const label = generateDescriptiveClusterLabel(
         {
           id: c.id,
           label: c.name,
-          primary_stance: c.entityId ? 'against' : null,
+          description: c.description,
+          primary_stance: stance,
           metrics: c.entityId ? { entity_id: c.entityId, entity_name: entityName } : null,
           members,
         },
@@ -1133,7 +1191,7 @@ export async function buildData() {
       return {
         id: c.id,
         label,
-        primary_stance: c.entityId ? 'against' : null,
+        primary_stance: stance,
         metrics: c.entityId
           ? {
               entity_id: c.entityId,

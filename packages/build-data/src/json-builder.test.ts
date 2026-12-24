@@ -64,21 +64,58 @@ describe('Build Data Network & Aggregation Optimization', () => {
     });
 
     it('names Layer C cluster with target entity and stance', () => {
-      const cluster = {
+      const clusterAgainst = {
         id: 'cluster:3',
         primary_stance: 'against',
         metrics: { entity_id: 'javier-milei', entity_name: 'Javier Milei' },
         members: [
           { name: 'Basta Milei', spend_usd_midpoint: 5000 },
           { name: 'Unidos contra Milei', spend_usd_midpoint: 3000 },
-          { name: 'Izquierda Web', spend_usd_midpoint: 2000 },
-          { name: 'El Faro', spend_usd_midpoint: 1000 },
-          { name: 'Noticias Hoy', spend_usd_midpoint: 500 },
-          { name: 'MediaPay', spend_usd_midpoint: 200 },
         ],
       };
-      const label = generateDescriptiveClusterLabel(cluster, 'c');
-      expect(label).toBe('Red coordinada contra Javier Milei · 6 páginas');
+      expect(generateDescriptiveClusterLabel(clusterAgainst, 'c')).toBe(
+        'Red coordinada contra Javier Milei · 2 páginas'
+      );
+
+      const clusterFor = {
+        id: 'cluster:4',
+        primary_stance: 'for',
+        metrics: { entity_id: 'javier-milei', entity_name: 'Javier Milei' },
+        members: [
+          { name: 'Fuerza Milei', spend_usd_midpoint: 4000 },
+          { name: 'Leones de la Libertad', spend_usd_midpoint: 2000 },
+        ],
+      };
+      expect(generateDescriptiveClusterLabel(clusterFor, 'c')).toBe(
+        'Red coordinada a favor de Javier Milei · 2 páginas'
+      );
+
+      const clusterNeutral = {
+        id: 'cluster:5',
+        primary_stance: 'neutral',
+        metrics: { entity_id: 'javier-milei', entity_name: 'Javier Milei' },
+        members: [
+          { name: 'Noticias Federales', spend_usd_midpoint: 3000 },
+          { name: 'El Diario Web', spend_usd_midpoint: 1000 },
+        ],
+      };
+      expect(generateDescriptiveClusterLabel(clusterNeutral, 'c')).toBe(
+        'Red coordinada vinculada a Javier Milei · 2 páginas'
+      );
+
+      const clusterMixed = {
+        id: 'cluster:6',
+        primary_stance: 'mixed',
+        label: 'Bloque coordinado no oficial #02 · 2 cuentas · 89% del gasto sobre Javier Milei',
+        metrics: { entity_id: 'javier-milei', entity_name: 'Javier Milei' },
+        members: [
+          { name: 'Explanans', spend_usd_midpoint: 3000 },
+          { name: 'La calle dice', spend_usd_midpoint: 1000 },
+        ],
+      };
+      expect(generateDescriptiveClusterLabel(clusterMixed, 'c')).toBe(
+        'Red coordinada vinculada a Javier Milei · 2 páginas'
+      );
     });
 
     it('names cluster by top 2 spenders when no official member or prefix', () => {
