@@ -19,8 +19,17 @@
   - Archivo documental de anuncios ProPublica con borde de 3px por postura, etiquetas oficial/sin verificar y citas limpias.
   - Clasificación en 5 subtipos para cuentas no verificadas y vocabulario editorial ("Bloques coordinados", "Anuncios").
 
+- [x] Track Pulido UX y Narrativa Editorial (`apps/web`, `packages/build-data`):
+  - Fix definitivo del selector de ventana en `HeaderControls.tsx` sin estado local duplicado (exclusivamente nanostores) y oculto en `/clusters` y `/metodologia`.
+  - Unificación de marca a `Pautómetro` en navbar y footer (`Layout.astro`).
+  - Identidad y relato en pauta coordinada: "Redes por Vínculo Directo" y "Redes por Sincronización de Campaña".
+  - Títulos descriptivos con identidad para cada bloque (red vinculada a entidad oficial, prefijo compartido o top 2 anunciantes por gasto/objetivo) en `json-builder.ts` y `ClustersDashboard.tsx`.
+  - Monto total acumulado y explicación de vínculo en cabecera de bloques coordinados; botón de tabla acortado a "Aportar dato →".
+  - Gráfico mensual de portada enfocado en 2025–2026 (filtrado a `>= 2025-01`) y escalonamiento en 2 alturas para hitos de Ago, Sep y Oct 2025.
+  - Congelamiento de OG images dinámicas en `build-data` y fijación de `og:image` estática `/og/home.png` en `Layout.astro`.
+
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Gemini CLI
-- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/og-builder.ts`, `data/generated/overview.json`, `apps/web/src/stores/filterStore.ts`, `apps/web/src/components/HeaderControls.tsx`, `apps/web/src/components/HomeDashboard.tsx`, `apps/web/src/components/EntityDashboard.tsx`, `apps/web/src/components/ClustersDashboard.tsx`, `apps/web/src/components/MapDashboard.tsx`, `apps/web/src/layouts/Layout.astro`, `apps/web/src/pages/index.astro`, `apps/web/src/pages/mapa.astro`, `apps/web/src/pages/clusters.astro`, `apps/web/src/pages/metodologia.astro`, `status.md`.
-- Qué quedó incompleto: Ninguno. Rediseño editorial integral implementado y verificado con 121 tests pasando, build SSG y typecheck estrictos.
+- Archivos tocados: `apps/web/src/components/HeaderControls.tsx`, `apps/web/src/layouts/Layout.astro`, `apps/web/src/pages/index.astro`, `apps/web/src/components/ClustersDashboard.tsx`, `apps/web/src/components/HomeDashboard.tsx`, `packages/build-data/src/index.ts`, `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `status.md`.
+- Qué quedó incompleto: Ninguno. Todo pulido, probado con 135 tests y build SSG sin errores.
 - Tests/Build ejecutados: `pnpm --filter @gastos/build-data test && pnpm --filter web build && pnpm typecheck && pnpm test`.

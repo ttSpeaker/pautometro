@@ -21,11 +21,15 @@ import {
   type ProvinceData,
 } from '@gastos/shared';
 
-const GENERATED_DIR = path.resolve(process.cwd(), '../../data/generated');
-const ENTITIES_JSON_PATH = path.resolve(process.cwd(), '../../data/entities.json');
+const REPO_ROOT = process.cwd().includes('packages/build-data')
+  ? path.resolve(process.cwd(), '../..')
+  : process.cwd();
+
+const GENERATED_DIR = path.resolve(REPO_ROOT, 'data/generated');
+const ENTITIES_JSON_PATH = path.resolve(REPO_ROOT, 'data/entities.json');
 const GEO_SPEND_CSV_PATH = path.resolve(
-  process.cwd(),
-  '../../google-political-ads-transparency-bundle/google-political-ads-geo-spend.csv'
+  REPO_ROOT,
+  'google-political-ads-transparency-bundle/google-political-ads-geo-spend.csv'
 );
 
 async function ensureDir(dir: string) {
@@ -114,6 +118,107 @@ export function getAdSnapshotUrl(platform: string, platformAdId: string, adUrl?:
   return `https://adstransparency.google.com/creative/${platformAdId}?region=AR`;
 }
 
+export function findSharedPrefix(names: string[]): string | null {
+  if (!names || names.length < 2) return null;
+  const tokenized = names.map((n) => n.trim().split(/\s+/));
+  const firstTokens = tokenized[0];
+  if (!firstTokens || firstTokens.length === 0) return null;
+  const firstWord = firstTokens[0];
+  if (!firstWord || firstWord.length < 4) return null;
+
+  // Verificar coincidencia de la primera palabra en >= 50% de los miembros (mínimo 2)
+  const matchFirst = tokenized.filter(
+    (t) => t[0]?.toLowerCase() === firstWord.toLowerCase()
+  ).length;
+
+  if (matchFirst < Math.max(2, Math.ceil(names.length * 0.5))) {
+    return null;
+  }
+
+  let prefix = firstWord;
+  if (firstTokens.length > 1 && firstTokens[1]) {
+    const secondWord = firstTokens[1];
+    const matchSecond = tokenized.filter(
+      (t) =>
+        t.length > 1 &&
+        t[0]?.toLowerCase() === firstWord.toLowerCase() &&
+        t[1]?.toLowerCase() === secondWord.toLowerCase()
+    ).length;
+    if (matchSecond >= Math.max(2, Math.ceil(names.length * 0.5))) {
+      prefix = `${firstWord} ${secondWord}`;
+    }
+  }
+
+  // Para 2 miembros, exigir prefijo de al menos 2 palabras para evitar palabras genéricas
+  if (names.length === 2 && !prefix.includes(' ')) {
+    return null;
+  }
+
+  return prefix;
+}
+
+export function generateDescriptiveClusterLabel(
+  cluster: {
+    id?: string;
+    label?: string;
+    primary_stance?: string | null;
+    metrics?: { entity_id?: string | null; entity_name?: string | null } | null;
+    members: Array<{
+      name: string;
+      is_official?: boolean;
+      spend_usd_midpoint?: number;
+      spendArs?: string;
+      spendUsd?: string;
+    }>;
+  },
+  layer: 'a' | 'c'
+): string {
+  const count = cluster.members.length;
+  const sortedMembers = [...cluster.members].sort(
+    (a, b) => (b.spend_usd_midpoint || 0) - (a.spend_usd_midpoint || 0)
+  );
+
+  // 1. Miembro oficial
+  const official = sortedMembers.find((m) => m.is_official);
+  if (official) {
+    return `Red vinculada a ${official.name} · ${count} ${count === 1 ? 'cuenta' : 'cuentas'}`;
+  }
+
+  // 2. Capa C o entidad objetivo explícita
+  const entityName =
+    cluster.metrics?.entity_name ||
+    cluster.label?.match(/(?:sobre|contra|a favor de)\s+([^·]+)/i)?.[1]?.trim();
+
+  if ((layer === 'c' || cluster.metrics?.entity_name) && entityName) {
+    const stance =
+      cluster.primary_stance ||
+      (cluster.label?.includes('en contra')
+        ? 'against'
+        : cluster.label?.includes('a favor')
+        ? 'for'
+        : null);
+    const prep = stance === 'against' ? 'contra ' : stance === 'for' ? 'a favor de ' : 'sobre ';
+    return `Red coordinada ${prep}${entityName} · ${count} páginas`;
+  }
+
+  // 3. Prefijo compartido (ej. "Argentina Informa", "Escobar")
+  const prefix = findSharedPrefix(cluster.members.map((m) => m.name));
+  if (prefix && prefix.length >= 4) {
+    return `Red «${prefix}» · ${count} páginas`;
+  }
+
+  // 4. Cuentas de mayor inversión
+  const top2 = sortedMembers.slice(0, 2).map((m) => m.name.trim());
+  if (top2.length === 2) {
+    return `Red ${top2[0]} y ${top2[1]} · ${count} cuentas`;
+  }
+  if (top2.length === 1) {
+    return `Red ${top2[0]} · 1 cuenta`;
+  }
+
+  return `Red coordinada · ${count} cuentas`;
+}
+
 export async function updateExistingClustersData(): Promise<void> {
   const clustersFilePath = path.join(GENERATED_DIR, 'clusters.json');
   try {
@@ -143,15 +248,13 @@ export async function updateExistingClustersData(): Promise<void> {
       }
     }
 
-    const transformCluster = (c: any) => {
-      const label = (c.label || '')
-        .replace(/\bClústeres\b/g, 'Bloques coordinados')
-        .replace(/\bClúster\b/g, 'Bloque coordinado');
-
+    const transformCluster = (c: any, layer: 'a' | 'c') => {
       const members = (c.members || []).map((m: any) => ({
         ...m,
         is_official: m.is_official ?? officialAccountIds.has(m.advertiser_id),
       }));
+
+      const label = generateDescriptiveClusterLabel({ ...c, members }, layer);
 
       return {
         ...c,
@@ -161,14 +264,14 @@ export async function updateExistingClustersData(): Promise<void> {
     };
 
     const layerA = (existing.layer_a || [])
-      .map(transformCluster)
+      .map((c: any) => transformCluster(c, 'a'))
       .sort((a: any, b: any) => {
         const sumA = a.members.reduce((acc: number, m: any) => acc + (m.spend_usd_midpoint || 0), 0);
         const sumB = b.members.reduce((acc: number, m: any) => acc + (m.spend_usd_midpoint || 0), 0);
         return sumB - sumA;
       });
 
-    const layerC = (existing.layer_c || []).map(transformCluster);
+    const layerC = (existing.layer_c || []).map((c: any) => transformCluster(c, 'c'));
 
     const updatedData: ClustersData = {
       ...existing,
@@ -949,10 +1052,6 @@ export async function buildData() {
     .map((c) => {
       const ent = c.entityId ? entityMap.get(c.entityId) : null;
       const entityName = ent ? ent.name : (c.entityId ?? null);
-      let label = c.name.replace(/\bClústeres\b/g, 'Bloques coordinados').replace(/\bClúster\b/g, 'Bloque coordinado');
-      if (c.entityId && entityName) {
-        label = label.replace(`[${c.entityId}]`, entityName);
-      }
 
       const members = clusterMembers
         .filter((m) => m.clusterId === c.id)
@@ -968,6 +1067,17 @@ export async function buildData() {
             is_official: adv?.isOfficial ?? false,
           };
         });
+
+      const label = generateDescriptiveClusterLabel(
+        {
+          id: c.id,
+          label: c.name,
+          primary_stance: null,
+          metrics: c.entityId ? { entity_id: c.entityId, entity_name: entityName } : null,
+          members,
+        },
+        'a'
+      );
 
       return {
         id: c.id,
@@ -993,10 +1103,6 @@ export async function buildData() {
     .map((c) => {
       const ent = c.entityId ? entityMap.get(c.entityId) : null;
       const entityName = ent ? ent.name : (c.entityId ?? null);
-      let label = c.name.replace(/\bClústeres\b/g, 'Bloques coordinados').replace(/\bClúster\b/g, 'Bloque coordinado');
-      if (c.entityId && entityName) {
-        label = label.replace(`[${c.entityId}]`, entityName);
-      }
 
       const members = clusterMembers
         .filter((m) => m.clusterId === c.id)
@@ -1012,6 +1118,17 @@ export async function buildData() {
             is_official: adv?.isOfficial ?? false,
           };
         });
+
+      const label = generateDescriptiveClusterLabel(
+        {
+          id: c.id,
+          label: c.name,
+          primary_stance: c.entityId ? 'against' : null,
+          metrics: c.entityId ? { entity_id: c.entityId, entity_name: entityName } : null,
+          members,
+        },
+        'c'
+      );
 
       return {
         id: c.id,

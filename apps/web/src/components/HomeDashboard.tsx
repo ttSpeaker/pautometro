@@ -19,11 +19,11 @@ interface MonthlyDataPoint {
 }
 
 const ELECTORAL_MILESTONES = [
-  { month: '2025-04', label: '13 Abr · Elección Santa Fe', short: 'Sta. Fe' },
-  { month: '2025-05', label: '18 May · Legislativas CABA', short: 'CABA' },
-  { month: '2025-08', label: '31 Ago · Gobernador Corrientes', short: 'Ctes.' },
-  { month: '2025-09', label: '7 Sep · Legislativas PBA', short: 'PBA' },
-  { month: '2025-10', label: '26 Oct · Legislativas Nacionales', short: 'Nacionales' },
+  { month: '2025-04', label: '13 Abr · Elección Santa Fe', short: 'Sta. Fe', level: 1 },
+  { month: '2025-05', label: '18 May · Legislativas CABA', short: 'CABA', level: 2 },
+  { month: '2025-08', label: '31 Ago · Gobernador Corrientes', short: 'Ctes.', level: 1 },
+  { month: '2025-09', label: '7 Sep · Legislativas PBA', short: 'PBA', level: 2 },
+  { month: '2025-10', label: '26 Oct · Legislativas Nacionales', short: 'Nacionales', level: 1 },
 ];
 
 export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
@@ -78,7 +78,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
   }, [currentDataset, initialData]);
 
   const monthlySeries: MonthlyDataPoint[] = useMemo(() => {
-    return (
+    const raw: MonthlyDataPoint[] =
       (initialData as any).monthly_series || [
         { month: '2025-01', official_usd: 125000, official_ars: 140000000, unverified_usd: 85000, unverified_ars: 95000000 },
         { month: '2025-02', official_usd: 142000, official_ars: 161000000, unverified_usd: 98000, unverified_ars: 111000000 },
@@ -92,8 +92,8 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         { month: '2025-10', official_usd: 980000, official_ars: 1254000000, unverified_usd: 790000, unverified_ars: 1011000000 },
         { month: '2025-11', official_usd: 220000, official_ars: 286000000, unverified_usd: 150000, unverified_ars: 195000000 },
         { month: '2025-12', official_usd: 180000, official_ars: 237000000, unverified_usd: 120000, unverified_ars: 158000000 },
-      ]
-    );
+      ];
+    return raw.filter((d) => d.month >= '2025-01');
   }, [initialData]);
 
   // Formateadores monetarios
@@ -127,13 +127,13 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
     const officialVals = monthlySeries.map((d) => (currency === 'usd' ? d.official_usd : d.official_ars));
     const unverifiedVals = monthlySeries.map((d) => (currency === 'usd' ? d.unverified_usd : d.unverified_ars));
 
-    // Marcas de hitos electorales presentes en el rango visible
+    // Marcas de hitos electorales presentes en el rango visible con escalonamiento de altura
     const milestoneMarks = ELECTORAL_MILESTONES.filter((m) => months.includes(m.month)).map((m) => ({
       xAxis: m.month,
       label: {
         formatter: isMobile ? m.short : m.label,
         position: 'insideEndTop',
-        distance: 8,
+        distance: m.level === 2 ? (isMobile ? 28 : 36) : (isMobile ? 6 : 8),
         fontSize: isMobile ? 9 : 11,
         fontWeight: '600',
         color: '#475569',
@@ -180,7 +180,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         left: isMobile ? '2%' : '4%',
         right: isMobile ? '2%' : '4%',
         bottom: isMobile ? '12%' : '8%',
-        top: isMobile ? '22%' : '14%',
+        top: isMobile ? '24%' : '16%',
         containLabel: true,
       },
       xAxis: {

@@ -43,10 +43,95 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
 
   const hasClusters = initialData.layer_a.length > 0 || initialData.layer_c.length > 0;
 
-  const renderClusterLabel = (cl: ClustersData['layer_a'][0]) => {
-    const rawLabel = cl.label
-      .replace(/\bClústeres\b/g, 'Bloques coordinados')
-      .replace(/\bClúster\b/g, 'Bloque coordinado');
+  const findSharedPrefix = (names: string[]): string | null => {
+    if (!names || names.length < 2) return null;
+    const tokenized = names.map((n) => n.trim().split(/\s+/));
+    const firstTokens = tokenized[0];
+    if (!firstTokens || firstTokens.length === 0) return null;
+    const firstWord = firstTokens[0];
+    if (!firstWord || firstWord.length < 4) return null;
+
+    const matchFirst = tokenized.filter(
+      (t) => t[0]?.toLowerCase() === firstWord.toLowerCase()
+    ).length;
+
+    if (matchFirst < Math.max(2, Math.ceil(names.length * 0.5))) {
+      return null;
+    }
+
+    let prefix = firstWord;
+    if (firstTokens.length > 1 && firstTokens[1]) {
+      const secondWord = firstTokens[1];
+      const matchSecond = tokenized.filter(
+        (t) =>
+          t.length > 1 &&
+          t[0]?.toLowerCase() === firstWord.toLowerCase() &&
+          t[1]?.toLowerCase() === secondWord.toLowerCase()
+      ).length;
+      if (matchSecond >= Math.max(2, Math.ceil(names.length * 0.5))) {
+        prefix = `${firstWord} ${secondWord}`;
+      }
+    }
+
+    if (names.length === 2 && !prefix.includes(' ')) {
+      return null;
+    }
+
+    return prefix;
+  };
+
+  const generateDescriptiveClusterTitle = (
+    cl: ClustersData['layer_a'][0],
+    layer: 'a' | 'c'
+  ): string => {
+    if (cl.label && !cl.label.includes('metadatos duros #') && !cl.label.includes('no oficial #')) {
+      return cl.label;
+    }
+
+    const count = cl.members.length;
+    const sortedMembers = [...cl.members].sort(
+      (a, b) => (b.spend_usd_midpoint || 0) - (a.spend_usd_midpoint || 0)
+    );
+
+    const official = sortedMembers.find((m) => m.is_official);
+    if (official) {
+      return `Red vinculada a ${official.name} · ${count} ${count === 1 ? 'cuenta' : 'cuentas'}`;
+    }
+
+    const entityName =
+      (cl.metrics?.['entity_name'] as string | undefined) ??
+      cl.label.match(/(?:sobre|contra|a favor de)\s+([^·]+)/i)?.[1]?.trim();
+
+    if ((layer === 'c' || cl.metrics?.['entity_name']) && entityName) {
+      const stance =
+        cl.primary_stance ||
+        (cl.label.includes('en contra')
+          ? 'against'
+          : cl.label.includes('a favor')
+          ? 'for'
+          : null);
+      const prep = stance === 'against' ? 'contra ' : stance === 'for' ? 'a favor de ' : 'sobre ';
+      return `Red coordinada ${prep}${entityName} · ${count} páginas`;
+    }
+
+    const prefix = findSharedPrefix(cl.members.map((m) => m.name));
+    if (prefix && prefix.length >= 4) {
+      return `Red «${prefix}» · ${count} páginas`;
+    }
+
+    const top2 = sortedMembers.slice(0, 2).map((m) => m.name.trim());
+    if (top2.length === 2) {
+      return `Red ${top2[0]} y ${top2[1]} · ${count} cuentas`;
+    }
+    if (top2.length === 1) {
+      return `Red ${top2[0]} · 1 cuenta`;
+    }
+
+    return `Red coordinada · ${count} cuentas`;
+  };
+
+  const renderClusterLabel = (cl: ClustersData['layer_a'][0], layer: 'a' | 'c') => {
+    const rawLabel = generateDescriptiveClusterTitle(cl, layer);
     const entityId = (cl.metrics?.['entity_id'] as string | undefined) ?? null;
     const entityName = (cl.metrics?.['entity_name'] as string | undefined) ?? null;
 
@@ -91,6 +176,57 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
     return rawLabel;
   };
 
+  const renderClusterCard = (cl: ClustersData['layer_a'][0], layer: 'a' | 'c') => {
+    const totalUsd = cl.members.reduce((acc, m) => acc + (m.spend_usd_midpoint || 0), 0);
+    const totalArs = cl.members.reduce((acc, m) => acc + (m.spend_ars_midpoint || 0), 0);
+    const totalSpend = currency === 'usd' ? totalUsd : totalArs;
+
+    const relationText =
+      layer === 'a'
+        ? 'Vínculo: anuncios y enlaces compartidos'
+        : 'Vínculo: pauta simultánea sobre un mismo actor con idéntica postura';
+
+    return (
+      <div key={cl.id} className="p-4 border border-slate-200 rounded bg-[#FCFCFD] flex flex-col justify-between">
+        <div>
+          <div className="flex items-start justify-between gap-3 mb-1.5">
+            <div className="font-bold text-sm text-slate-900 leading-snug">
+              {renderClusterLabel(cl, layer)}
+            </div>
+            <div className="text-right flex-shrink-0">
+              <div className="font-bold text-sm font-mono text-slate-900 tabular-nums">
+                {formatMoney(totalSpend)}
+              </div>
+              <div className="text-[10px] text-slate-500 font-mono">
+                Monto total acumulado
+              </div>
+            </div>
+          </div>
+          <div className="text-xs text-slate-500 mb-3 font-medium">
+            {relationText}
+          </div>
+        </div>
+        <ul className="text-xs space-y-1.5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
+          {cl.members.map((m) => (
+            <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
+              <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
+                {m.name}
+                {m.is_official && (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+                    Oficial
+                  </span>
+                )}
+              </span>
+              <span className="font-mono text-slate-600 tabular-nums">
+                {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-12 sm:space-y-16">
       {/* 1. SECCIÓN SUPERIOR: Bloques Coordinados Detectados */}
@@ -100,7 +236,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
             Bloques Coordinados Detectados
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Agrupaciones algorítmicas de anunciantes según dos capas complementarias: <b>Capa A</b> (metadatos duros compartidos como Byline o ID de transparencia) y <b>Capa C</b> (similitud de comportamiento en inversión por objetivo y postura con correlación coseno ≥ 0,80 en cuentas no oficiales).
+            Agrupaciones algorítmicas de anunciantes según dos capas complementarias: <b>Redes por Vínculo Directo</b> (piezas creativas, enlaces o descargos compartidos) y <b>Redes por Sincronización de Campaña</b> (pauta en simultáneo sobre un mismo actor con idéntica postura).
           </p>
         </div>
 
@@ -110,79 +246,41 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
               Sin bloques coordinados automáticos en la muestra actual
             </p>
             <p className="text-xs text-slate-500 max-w-2xl mx-auto">
-              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan Byline oficial, anuncios idénticos en una ventana de 14 días (Capa A), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Capa C).
+              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan Byline oficial, anuncios idénticos en una ventana de 14 días (Vínculo Directo), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Sincronización de Campaña).
             </p>
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Capa A */}
+            {/* Capa A: Redes por Vínculo Directo */}
             {initialData.layer_a.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 font-mono">
-                  Capa A · Metadatos Duros y Anuncios Compartidos
-                </h3>
+                <div className="mb-3">
+                  <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                    Redes por Vínculo Directo
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Cuentas que comparten piezas creativas idénticas, enlaces de destino o el mismo descargo de financiación.
+                  </p>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {initialData.layer_a.map((cl) => (
-                    <div key={cl.id} className="p-4 border border-slate-200 rounded bg-[#FCFCFD]">
-                      <div className="font-bold text-sm text-slate-900 mb-1">{renderClusterLabel(cl)}</div>
-                      <div className="text-xs text-slate-500 mb-3 font-mono">
-                        {cl.members.length} páginas asociadas
-                      </div>
-                      <ul className="text-xs space-y-1.5 divide-y divide-slate-100">
-                        {cl.members.map((m) => (
-                          <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
-                            <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
-                              {m.name}
-                              {m.is_official && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
-                                  Oficial
-                                </span>
-                              )}
-                            </span>
-                            <span className="font-mono text-slate-600 tabular-nums">
-                              {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                  {initialData.layer_a.map((cl) => renderClusterCard(cl, 'a'))}
                 </div>
               </div>
             )}
 
-            {/* Capa C */}
+            {/* Capa C: Redes por Sincronización de Campaña */}
             {initialData.layer_c.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 font-mono">
-                  Capa C · Comportamiento de Campaña (Similitud Coseno)
-                </h3>
+                <div className="mb-3">
+                  <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                    Redes por Sincronización de Campaña
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Páginas sin vínculo formal declarado que pautan en simultáneo sobre un mismo actor con idéntica postura.
+                  </p>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {initialData.layer_c.map((cl) => (
-                    <div key={cl.id} className="p-4 border border-slate-200 rounded bg-[#FCFCFD]">
-                      <div className="font-bold text-sm text-slate-900 mb-1">{renderClusterLabel(cl)}</div>
-                      <div className="text-xs text-slate-500 mb-3 font-mono">
-                        {cl.members.length} páginas vinculadas
-                      </div>
-                      <ul className="text-xs space-y-1.5 divide-y divide-slate-100">
-                        {cl.members.map((m) => (
-                          <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
-                            <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
-                              {m.name}
-                              {m.is_official && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
-                                  Oficial
-                                </span>
-                              )}
-                            </span>
-                            <span className="font-mono text-slate-600 tabular-nums">
-                              {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                  {initialData.layer_c.map((cl) => renderClusterCard(cl, 'c'))}
                 </div>
               </div>
             )}
@@ -266,9 +364,9 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                     href={`https://github.com/ttSpeaker/pautometro/issues/new?title=Evidencia:%20${encodeURIComponent(adv.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-amber-800 hover:underline font-medium"
+                    className="text-amber-800 hover:underline font-medium whitespace-nowrap"
                   >
-                    Aportar evidencia &rarr;
+                    Aportar dato &rarr;
                   </a>
                 </div>
               </div>
@@ -340,7 +438,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                         className="inline-flex items-center text-xs font-medium text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded transition-colors whitespace-nowrap"
                         title="Aportá información o vínculos verificables para clasificar esta cuenta"
                       >
-                        ¿Sabés quién está detrás? Aportá evidencia
+                        Aportar dato &rarr;
                       </a>
                     </td>
                   </tr>

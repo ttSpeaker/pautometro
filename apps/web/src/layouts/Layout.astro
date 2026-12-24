@@ -7,7 +7,16 @@ interface Props {
 	ogImage?: string;
 }
 
-const { title, description = "Monitoreo cívico de pauta política digital en Argentina.", ogImage = "/og/home.png" } = Astro.props;
+const { title, description = "Monitoreo cívico de pauta política digital en Argentina." } = Astro.props;
+const STATIC_OG_IMAGE = "/og/home.png";
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isStaticTimeWindow =
+	pathname === '/clusters' ||
+	pathname.startsWith('/clusters/') ||
+	pathname === '/metodologia' ||
+	pathname.startsWith('/metodologia/');
+const showWindowControls = !isStaticTimeWindow;
 ---
 
 <!doctype html>
@@ -21,7 +30,11 @@ const { title, description = "Monitoreo cívico de pauta política digital en Ar
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:image" content={new URL(ogImage, Astro.site || Astro.url.origin)} />
+		<meta property="og:image" content={new URL(STATIC_OG_IMAGE, Astro.site || Astro.url.origin)} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={new URL(STATIC_OG_IMAGE, Astro.site || Astro.url.origin)} />
 	</head>
 	<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col selection:bg-[#111827] selection:text-white tabular-nums overflow-x-hidden">
 		<!-- Desktop Header (md+) -->
@@ -29,7 +42,7 @@ const { title, description = "Monitoreo cívico de pauta política digital en Ar
 			<div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
 				<div class="flex items-center gap-6">
 					<a href="/" class="font-extrabold text-lg tracking-tight hover:opacity-80 transition-opacity whitespace-nowrap text-slate-900">
-						Termómetro Electoral
+						Pautómetro
 					</a>
 					<nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
 						<a href="/" class="hover:text-slate-900 transition-colors">Portada</a>
@@ -39,7 +52,7 @@ const { title, description = "Monitoreo cívico de pauta política digital en Ar
 					</nav>
 				</div>
 				<div class="flex items-center gap-4">
-					<HeaderControls client:load />
+					<HeaderControls client:load showWindowControls={showWindowControls} />
 				</div>
 			</div>
 		</header>
@@ -49,7 +62,7 @@ const { title, description = "Monitoreo cívico de pauta política digital en Ar
 			<!-- Row 1: Brand + horizontal scrollable nav links -->
 			<div class="px-4 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100">
 				<a href="/" class="font-extrabold text-base tracking-tight text-slate-900 whitespace-nowrap flex-shrink-0">
-					Termómetro Electoral
+					Pautómetro
 				</a>
 				<nav class="flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-semibold text-slate-600 py-1">
 					<a href="/" class="hover:text-slate-900 transition-colors">Portada</a>
@@ -60,7 +73,7 @@ const { title, description = "Monitoreo cívico de pauta política digital en Ar
 			</div>
 			<!-- Row 2: Sticky full-width filter bar -->
 			<div class="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-1.5 flex items-center justify-between">
-				<HeaderControls client:load />
+				<HeaderControls client:load showWindowControls={showWindowControls} />
 			</div>
 		</header>
 		
@@ -71,7 +84,7 @@ const { title, description = "Monitoreo cívico de pauta política digital en Ar
 		<footer class="border-t border-slate-200 bg-white mt-20">
 			<div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 text-sm text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
 				<div>
-					<p class="font-semibold text-slate-900">Termómetro Electoral · Argentina</p>
+					<p class="font-semibold text-slate-900">Pautómetro · Argentina</p>
 					<p class="text-xs text-slate-500 mt-1">Plataforma cívica open-source basada en reportes oficiales de Meta y Google Ads.</p>
 				</div>
 				<div class="flex items-center gap-4 text-xs">
