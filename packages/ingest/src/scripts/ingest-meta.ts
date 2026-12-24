@@ -39,6 +39,7 @@ export interface IngestMetaOptions {
   fxService?: FxService | undefined;
   maxPagesPerQuery?: number | undefined;
   broadSearchTerms?: readonly string[] | string[] | undefined;
+  onlyOfficial?: boolean | undefined;
 }
 
 export function parseMetaLimit(envVal?: string): number | null {
@@ -49,6 +50,15 @@ export function parseMetaLimit(envVal?: string): number | null {
   }
   const parsed = parseInt(envVal, 10);
   return isNaN(parsed) ? null : parsed;
+}
+
+export function calculateOfficialPagesLimit(
+  totalLimit: number | null,
+  onlyOfficial = false
+): number | null {
+  if (totalLimit === null) return null;
+  if (onlyOfficial) return totalLimit;
+  return Math.floor(totalLimit * 0.5);
 }
 
 export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise<{
@@ -125,6 +135,19 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   console.log('🚀 INGESTA DE META AD LIBRARY (ARGENTINA)');
   console.log(`- ad_active_status: ALL`);
   console.log(`- Límite de avisos: ${limit === null ? 'Ilimitado (hasta agotar páginas)' : limit}`);
+  const onlyOfficial = options.onlyOfficial ?? process.env['META_ONLY_OFFICIAL'] === 'true';
+  const officialLimit = calculateOfficialPagesLimit(limit, onlyOfficial);
+  if (limit !== null) {
+    console.log(
+      `- Cupo para páginas oficiales: ${officialLimit === null ? 'Ilimitado' : `${officialLimit} (${onlyOfficial ? '100%' : '50%'})`}`
+    );
+    if (!onlyOfficial) {
+      console.log(`- Cupo reservado para descubrimiento: ${limit - (officialLimit ?? 0)} (50%)`);
+    }
+  }
+  if (onlyOfficial) {
+    console.log(`- Modo exclusivo: sólo páginas oficiales (META_ONLY_OFFICIAL=true)`);
+  }
   if (dateMin || dateMax) {
     console.log(`- Ventana de entrega: ${dateMin ?? 'inicio'} -> ${dateMax ?? 'actualidad'}`);
   }
@@ -197,10 +220,18 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
 
   // 3. Consultar páginas oficiales registradas en data/entities.json (lotes de 10)
   if (metaPageIds.length > 0) {
-    console.log(`Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10 (sin search_terms)...`);
+    console.log(
+      `Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10 (sin search_terms)...` +
+        (officialLimit !== null ? ` (cupo máx. oficiales: ${officialLimit})` : '')
+    );
     const pageIdBatchSize = 10;
     for (let i = 0; i < metaPageIds.length; i += pageIdBatchSize) {
-      if (limit !== null && seenAdIds.size >= limit) break;
+      if (officialLimit !== null && seenAdIds.size >= officialLimit) {
+        console.log(
+          `[Meta Ingest] Cuota para páginas oficiales alcanzada (${seenAdIds.size}/${officialLimit}). Pasando a fase de descubrimiento.`
+        );
+        break;
+      }
 
       const batch = metaPageIds.slice(i, i + pageIdBatchSize);
       let batchItems: MetaAdItem[] = [];
@@ -223,7 +254,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
             if (!seenAdIds.has(item.id)) {
               seenAdIds.add(item.id);
               batchItems.push(item);
-              if (limit !== null && seenAdIds.size >= limit) break;
+              if (officialLimit !== null && seenAdIds.size >= officialLimit) break;
             }
           }
           if (batchItems.length >= 500) {
@@ -233,7 +264,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
             );
             batchItems = [];
           }
-          if (limit !== null && seenAdIds.size >= limit) break;
+          if (officialLimit !== null && seenAdIds.size >= officialLimit) break;
         }
       } catch (err) {
         console.warn(
@@ -253,7 +284,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
 
   // 4. Barrido general de Argentina iterando sobre términos amplios en español (limit=250)
   const broadTerms = options.broadSearchTerms ?? DEFAULT_BROAD_SEARCH_TERMS;
-  if (limit === null || seenAdIds.size < limit) {
+  if (!onlyOfficial && (limit === null || seenAdIds.size < limit)) {
     console.log(
       `Iniciando barrido general de Meta para Argentina con ${broadTerms.length} términos amplios (${broadTerms.join(', ')}) y limit=250...`
     );

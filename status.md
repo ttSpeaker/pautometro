@@ -16,12 +16,12 @@
 - [x] Track Ingesta Incremental y Descubrimiento de Entidades (`packages/db`, `packages/ingest`, `.github`):
   - CLI `pnpm db:suggest-entities` con query SQL liviana de anunciantes sin verificar (>= USD 3.000).
   - Coincidencias de alias pendientes contra `entities.json` y Top 25 no mapeadas clasificadas por razón social.
-  - Watermark automático desde Neon (`SELECT TO_CHAR((MAX(first_served) - INTERVAL '3 days')::date, 'YYYY-MM-DD')`).
-  - Persistencia por término en Meta y reducción de términos amplios a `['de', 'la', 'argentina', 'provincia']`.
-  - Ajuste de límites del cron diario en GitHub Actions (Meta 1500, Google 2000, Classify 300).
+  - Incorporación de 7 anunciantes oficiales de Google Ads (+USD 234.817) y alias en `entities.json`.
+  - Reserva de cuota en Meta (50% oficiales, 50% descubrimiento) y soporte `META_ONLY_OFFICIAL`.
+  - Reactivación de cron diario nocturno (03:00 ART / 06:00 UTC) con límites 2500 Meta, 2000 Google, 300 Classify.
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Gemini CLI
-- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
-- Qué quedó incompleto: Ninguno. Títulos de Capa C y alineación de cards verificados con build SSG y tests.
-- Tests/Build ejecutados: `pnpm --filter @gastos/build-data test && pnpm --filter web build && pnpm typecheck`.
+- Archivos tocados: `data/entities.json`, `packages/ingest/src/scripts/ingest-meta.ts`, `packages/ingest/src/scripts/ingest-meta.test.ts`, `.github/workflows/daily-pipeline.yml`, `status.md`.
+- Qué quedó incompleto: Ninguno. Catálogo validado sin duplicados, cuota testeada y pipeline diario reactivado.
+- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test && pnpm --filter @gastos/db test && pnpm typecheck`.

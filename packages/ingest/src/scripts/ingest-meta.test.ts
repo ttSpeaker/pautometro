@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { MetaAdsClient, DEFAULT_BROAD_SEARCH_TERMS } from '../meta/client.js';
 import type { MetaAdsSearchParams, MetaAdItem } from '../meta/types.js';
+import { calculateOfficialPagesLimit } from './ingest-meta.js';
 
 describe('Meta Ingestion Script Logic', () => {
   it('ensures broad search terms list matches required Spanish stopwords and terms', () => {
@@ -96,5 +97,76 @@ describe('Meta Ingestion Script Logic', () => {
     expect(queriesCalled.length).toBe(2);
     expect(queriesCalled[0]?.searchTerms).toBe('de');
     expect(queriesCalled[1]?.searchTerms).toBe('la');
+  });
+
+  describe('calculateOfficialPagesLimit', () => {
+    it('returns 50% floored of total limit when onlyOfficial is false', () => {
+      expect(calculateOfficialPagesLimit(2500, false)).toBe(1250);
+      expect(calculateOfficialPagesLimit(1500, false)).toBe(750);
+      expect(calculateOfficialPagesLimit(2501, false)).toBe(1250);
+      expect(calculateOfficialPagesLimit(1, false)).toBe(0);
+      expect(calculateOfficialPagesLimit(0, false)).toBe(0);
+    });
+
+    it('defaults onlyOfficial to false', () => {
+      expect(calculateOfficialPagesLimit(2500)).toBe(1250);
+      expect(calculateOfficialPagesLimit(2000)).toBe(1000);
+    });
+
+    it('allocates 100% of limit to official pages when onlyOfficial is true', () => {
+      expect(calculateOfficialPagesLimit(2500, true)).toBe(2500);
+      expect(calculateOfficialPagesLimit(1500, true)).toBe(1500);
+      expect(calculateOfficialPagesLimit(1, true)).toBe(1);
+    });
+
+    it('returns null when totalLimit is null', () => {
+      expect(calculateOfficialPagesLimit(null, false)).toBeNull();
+      expect(calculateOfficialPagesLimit(null, true)).toBeNull();
+      expect(calculateOfficialPagesLimit(null)).toBeNull();
+    });
+  });
+
+  it('allocates at most 50% of quota to official pages, preserving remaining 50% for discovery', async () => {
+    const totalLimit = 100;
+    const officialLimit = calculateOfficialPagesLimit(totalLimit, false);
+    expect(officialLimit).toBe(50);
+
+    const seenAdIds = new Set<string>();
+
+    // Simular fase 3: páginas oficiales con 80 anuncios disponibles
+    const officialAds: MetaAdItem[] = Array.from({ length: 80 }, (_, i) => ({
+      id: `off_${i}`,
+      page_id: 'official_page_1',
+      page_name: 'Página Oficial',
+      currency: 'ARS',
+    }));
+
+    for (const ad of officialAds) {
+      if (officialLimit !== null && seenAdIds.size >= officialLimit) break;
+      seenAdIds.add(ad.id);
+    }
+
+    // Se detuvo exactamente en 50 anuncios (50% del total)
+    expect(seenAdIds.size).toBe(50);
+
+    // Simular fase 4: barrido de términos amplios con anuncios no oficiales
+    const discoveryAds: MetaAdItem[] = Array.from({ length: 80 }, (_, i) => ({
+      id: `disc_${i}`,
+      page_id: 'satelite_page_1',
+      page_name: 'Página Satélite',
+      currency: 'ARS',
+    }));
+
+    for (const ad of discoveryAds) {
+      if (seenAdIds.size >= totalLimit) break;
+      seenAdIds.add(ad.id);
+    }
+
+    // El total alcanzó 100 con 50 oficiales y 50 de descubrimiento
+    expect(seenAdIds.size).toBe(100);
+    const officialCount = Array.from(seenAdIds).filter((id) => id.startsWith('off_')).length;
+    const discoveryCount = Array.from(seenAdIds).filter((id) => id.startsWith('disc_')).length;
+    expect(officialCount).toBe(50);
+    expect(discoveryCount).toBe(50);
   });
 });

@@ -2,8 +2,8 @@ name: Daily Ingestion & Classification Pipeline
 
 on:
   schedule:
-    # 07:00 UTC = 04:00 ART diario
-    - cron: '0 7 * * *'
+    # 06:00 UTC = 03:00 ART diario
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       skip_deploy:
@@ -113,7 +113,7 @@ jobs:
 
       - name: Ingest Meta Ad Library Ads
         env:
-          META_INGEST_LIMIT: '1500'
+          META_INGEST_LIMIT: '2500'
         run: pnpm ingest:meta
 
       - name: Classify Ads with OpenRouter

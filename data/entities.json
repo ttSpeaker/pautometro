@@ -54,7 +54,8 @@
         "UxP",
         "Frente de Todos",
         "Peronismo",
-        "Kirchnerismo"
+        "Kirchnerismo",
+        "Unión por la Patria de la Provincia de Buenos Aires, Argentina"
       ],
       "parent_entity_id": null,
       "official_accounts": {
@@ -63,7 +64,8 @@
           "AR13605727812655775745",
           "AR03608428782462959617",
           "AR07946901004794986497",
-          "AR00397208505498468353"
+          "AR00397208505498468353",
+          "AR08762597809217077249"
         ],
         "meta": []
       },
@@ -137,7 +139,9 @@
       "aliases": ["UCR", "Radicalismo", "Unión Cívica Radical Nacional"],
       "parent_entity_id": null,
       "official_accounts": {
-        "google": [],
+        "google": [
+          "AR02479939061880455169"
+        ],
         "meta": []
       },
       "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
@@ -173,6 +177,7 @@
         "Provincias Unidas Córdoba",
         "Hacemos Unidos por Córdoba",
         "Ciudadanos Unidos",
+        "Ciudadanos Unidos A.P. - Alianza",
         "Santa Fe Puede",
         "Un País Normal",
         "Despierta Chubut"
@@ -186,7 +191,9 @@
           "AR04730360173883817985",
           "AR12347033925112037377",
           "AR00724858469449990145",
-          "AR04585429612036620289"
+          "AR04585429612036620289",
+          "AR09269184322697428993",
+          "AR08133002418767003649"
         ],
         "meta": []
       },
@@ -311,7 +318,8 @@
       "official_accounts": {
         "google": [
           "AR02887872581753372673",
-          "AR08001709958632570881"
+          "AR08001709958632570881",
+          "AR17251911659753046017"
         ],
         "meta": []
       },
@@ -454,7 +462,9 @@
       "aliases": ["Rodrigo de Loredo", "De Loredo"],
       "parent_entity_id": "ucr",
       "official_accounts": {
-        "google": [],
+        "google": [
+          "AR12480539788052529153"
+        ],
         "meta": ["148539931942743"]
       }
     },
@@ -591,9 +601,20 @@
       "id": "gobierno-nacional",
       "name": "Gobierno de la Nación Argentina",
       "type": "state_org",
-      "aliases": ["Presidencia de la Nación", "Casa Rosada", "Gobierno Nacional", "Argentina.gob.ar"],
+      "aliases": [
+        "Presidencia de la Nación",
+        "Casa Rosada",
+        "Gobierno Nacional",
+        "Argentina.gob.ar",
+        "Secretaría de Medios y Comunicación Pública"
+      ],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] },
+      "official_accounts": {
+        "google": [
+          "AR09972457008072228865"
+        ],
+        "meta": []
+      },
       "evidence_url": "https://www.argentina.gob.ar/"
     },
     {
