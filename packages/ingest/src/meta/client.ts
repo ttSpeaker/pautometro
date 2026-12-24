@@ -339,7 +339,8 @@ export class MetaAdsClient {
     const bodyText = item.ad_creative_bodies?.[0];
     const titleText = item.ad_creative_link_titles?.[0];
     const creativeHash = computeCreativeHash(bodyText ?? '', titleText ?? '');
-    const adUrl = item.ad_snapshot_url || `https://www.facebook.com/ads/library/?id=${item.id}`;
+    // ad_snapshot_url trae el access_token de la API: nunca se persiste, ni en ad_url ni en raw_payload
+    const adUrl = `https://www.facebook.com/ads/library/?id=${item.id}`;
 
     return {
       id: `meta:${item.id}`,
@@ -362,7 +363,7 @@ export class MetaAdsClient {
       firstServed: item.ad_delivery_start_time ? new Date(item.ad_delivery_start_time) : undefined,
       lastServed: item.ad_delivery_stop_time ? new Date(item.ad_delivery_stop_time) : undefined,
       geoTargetingIncluded: geoIncluded,
-      rawPayload: item as unknown as Record<string, unknown>,
+      rawPayload: { ...item, ad_snapshot_url: adUrl },
     };
   }
 

@@ -108,6 +108,22 @@ describe('Meta Ads Client', () => {
     expect(ad.geoTargetingIncluded).toEqual(['Buenos Aires', 'Córdoba', 'Santa Fe']);
   });
 
+  it('never persists the access token embedded in ad_snapshot_url', () => {
+    const client = new MetaAdsClient();
+    const item = {
+      ...MOCK_ARGENTINA_ADS[0]!,
+      id: '123456',
+      ad_snapshot_url:
+        'https://www.facebook.com/ads/archive/render_ad/?id=123456&access_token=EAAB_TEST_TOKEN',
+    };
+
+    const ad = client.normalizeAd(item);
+    expect(ad.adUrl).toBe('https://www.facebook.com/ads/library/?id=123456');
+    expect(ad.rawPayload?.['ad_snapshot_url']).toBe(ad.adUrl);
+    expect(JSON.stringify(ad)).not.toMatch(/access_token|EAAB_TEST_TOKEN/);
+    expect(item.ad_snapshot_url).toContain('access_token');
+  });
+
   it('iterates through pages using cursor pagination', async () => {
     const mockFetch = createMetaMockFetch({ pageSize: 2 });
     const client = new MetaAdsClient({
