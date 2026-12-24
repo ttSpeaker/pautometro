@@ -19,6 +19,7 @@ import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
 import { creativeClassifications, rawAdsScalarColumns } from '@gastos/db/schema';
 import { AdClassifier } from '../llm/client.js';
+import { pickPrimaryTarget } from '../llm/evidence-guard.js';
 import type { AdToClassify } from '../types.js';
 
 export interface BatchClassifyItem {
@@ -233,7 +234,7 @@ export async function runBatchClassification(): Promise<{
         continue;
       }
 
-      const firstTarget = res.classification.targets[0];
+      const firstTarget = pickPrimaryTarget(res.classification.targets);
       const entityId = firstTarget?.entity_id ? sanitizeUnicodeString(firstTarget.entity_id) : null;
       const rawStance =
         firstTarget?.stance ??
@@ -256,7 +257,7 @@ export async function runBatchClassification(): Promise<{
         category: res.classification.category,
         targets: res.classification.targets,
         topics: res.classification.topics,
-        evidenceQuote: res.classification.evidence_quote,
+        evidenceQuote: (firstTarget?.stance !== 'neutral' && firstTarget?.evidence) || res.classification.evidence_quote,
         modelVersion: res.modelUsed,
       });
 

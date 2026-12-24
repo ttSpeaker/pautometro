@@ -22,6 +22,7 @@
     "ingest:meta:backfill": "pnpm --filter @gastos/ingest run ingest:meta:backfill",
     "classify:pilot": "pnpm --filter @gastos/classify run classify:pilot",
     "classify:ads": "pnpm --filter @gastos/classify run classify:ads",
+    "classify:eval": "pnpm --filter @gastos/classify run classify:eval",
     "classify:cluster": "pnpm --filter @gastos/classify run classify:cluster",
     "export:review": "pnpm --filter @gastos/db run export:review",
     "report:triage": "pnpm --filter @gastos/db run report:triage",

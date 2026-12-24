@@ -1,0 +1,953 @@
+[
+ {
+  "ad_id": "meta:1626910105448219",
+  "advertiser": "SI SAN JUAN",
+  "title": "Mejor calidad de vida para cientos de sanjuaninos 🧡👓",
+  "body": "El programa Te veo bien llegó a San Martín, donde se entregaron más de 1.000 anteojos a vecinos que anhelaban este beneficio.\n\nConstruimos el San Juan del futuro con salud pública de calidad para acompañar a los que más necesitan ✨",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1833723051007421",
+  "advertiser": "El Chorrillero de San Luis",
+  "title": null,
+  "body": "💬 La senadora nacional por CABA, Patricia Bullrich consideró que el Gobierno precisa un nuevo impulso financiero para que las familias argentinas mejoren su economía cotidiana, al tiempo que ratificó la continuidad del actual modelo político y aclaró que el factor monetario será clave en las próximas elecciones.\n\n🔗 Para leer la nota completa, ingresá a nuestro sitio web  www.elchorrillero.com\n\n #PatriciaBullrich #ElChorrilleroSL",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1695344715651396",
+  "advertiser": "Encuestar",
+  "title": "Respondé y participá",
+  "body": "¡Opina Argentina! \nResponder toma 5 minutos y es anónimo",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1665594168357376",
+  "advertiser": "Noticias Al Ángulo",
+  "title": null,
+  "body": "#INVERSIONES | El Gobierno aprobó el ingreso al RIGI de un proyecto de Toyota para construir una nueva planta en Zárate, provincia de Buenos Aires. La iniciativa prevé exportaciones por US$1.280 millones anuales y miles de puestos de trabajo, en una apuesta por ampliar la producción industrial y atraer inversiones al país.\r\n\r\nhttps://noticiasalangulo.com/2026/10/22/toyota-invertira-mas-de-us1-250-millones-en-argentina-para-fabricar-vehiculos-hibridos-y-generar-empleo/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1928309032630786",
+  "advertiser": "Victoria Tolosa Paz",
+  "title": null,
+  "body": "QUEREMOS INVERSIONES, NO UN REMATE DEL PAÍS\n\nEl “Súper RIGI” de Milei le regala al poder económico extranjero 30 años de beneficios impositivos, le baja los aportes patronales y entrega soberanía. ¿Y a cambio? Ni una garantía de trabajo argentino.\n\n❌ Les saca recursos de coparticipación a las provincias y profundiza la desigualdad entre ellas.\n❌ No da garantías para cuidar el ambiente ni para la transición energética. Se llevan todo y nos dejan el pasivo.\n❌ Deja afuera a las empresas argentinas de las cadenas de proveedores, con una industria que se cae y fábricas trabajando a media máquina.\n\n📉 Mientras tanto, los datos del SIPA muestran mes a mes cómo se destruye el empleo registrado. Nos venden estos regímenes como motores de desarrollo, pero el único desarrollo que se ve es el de las ganancias de unos pocos.\n\nEl peronismo no está en contra de las inversiones extranjeras. Está en contra de arrodillarse para conseguirlas. Invertir en la Argentina tiene que significar trabajo argentino, industria argentina y soberanía argentina.",
+  "expected": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1721598316219648",
+  "advertiser": "El Chorrillero de San Luis",
+  "title": null,
+  "body": "👉 La Justicia le retiró la tobillera electrónica a la ex presidenta Cristina Kirchner, luego del fallo de la Cámara Federal de Casación Penal que decidió alivianar las condiciones de la prisión domiciliaria que cumple por la condena en la causa Vialidad.\n\n🔗 Para leer la nota completa, ingresá a nuestro sitio web www.elchorrillero.com\n\n#CristinaKirchner #Justicia #Medida #TobilleraElectrónica #ElChorrilleroSL",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2317836885726890",
+  "advertiser": "Actualidad PBA",
+  "title": null,
+  "body": "TIGNANELLI CRUZÓ AL PRO Y A MAGARIO POR DEMORAR LA LEY DE LUDOPATÍA: “CADA DÍA QUE PASA ESTAS EMPRESAS SIGUEN SIN NINGÚN TIPO DE CONTROL, GANANDO PLATA A COSTA DEL SUFRIMIENTO DEL PUEBLO BONAERENSE”.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1060072903278909",
+  "advertiser": "Ratio oficial",
+  "title": null,
+  "body": "El Gobierno acelera la venta de más de 400 propiedades estatales que no cumplen ninguna función. \n\nEn los últimos años ya se subastaron decenas de inmuebles y se recuperaron más de USD 351 millones. \n\nMenos gastos para el Estado y más activos puestos a producir.",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "for"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1070622422484373",
+  "advertiser": "Tu Voz Importa Noticias",
+  "title": null,
+  "body": "🗣️ “CRISTINA TIENE CANDIDATO A INTENDENTE EN AVELLANEDA”\n\nDurante un plenario en Vicente López, Jorge Ferraresi aseguró que Cristina Kirchner ya tiene un nombre para disputar la intendencia de Avellaneda: Emmanuel González Santalla.\n\nLa declaración vuelve a poner al senador bonaerense en el centro de la discusión por el futuro político del distrito.\n\n#Avellaneda #JorgeFerraresi #CristinaKirchner #GonzálezSantalla #Política ProvinciaDeBuenosAires",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:3325433854327212",
+  "advertiser": "Acción Marplatense",
+  "title": null,
+  "body": "🏭 LA CAMPAGNOLA FRENA SU PRODUCCIÓN Y 60 TRABAJADORES QUEDAN EN LA INCERTIDUMBRE.\n\n▪️ Venimos reclamando medidas urgentes para defender la producción y el trabajo en Mar del Plata. La situación de La Campagnola vuelve a demostrar que no podemos seguir esperando. Es necesario actuar ahora para evitar que más empresas paralicen su actividad y más familias vean amenazadas sus fuentes de ingreso.\n\n▪️ Detrás de cada fábrica que se detiene, de cada comercio que vende menos y de cada puesto de trabajo en riesgo, hay familias marplatenses que ven comprometido su presente.\n\n▪️ Le hemos pedido reiteradamente a Montenegro que asuma su responsabilidad y lleve esta situación ante el Gobierno Nacional. Mar del Plata necesita respuestas concretas y medidas económicas que protejan la producción, el consumo y el empleo.\n\n▪️ No podemos acostumbrarnos a que nuestras industrias se paralicen mientras crece la incertidumbre de quienes viven de su trabajo.\n\nMirar para otro lado también es una forma de abandono.\n\n#MarDelPlata #LaCampagnola #Industria #Trabajo #Producción",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:4204049659738617",
+  "advertiser": "Ratio oficial",
+  "title": null,
+  "body": "Argentina podría dar un paso histórico en energía nuclear.\n\nUna empresa presentó un proyecto para construir un nuevo reactor en Atucha con una inversión de 1.200 millones de dólares y financiamiento 100% privado.\n\nMás inversión, más empleo y un nuevo impulso para una de las industrias donde Argentina tiene reconocimiento mundial.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2020577881974704",
+  "advertiser": "Claudio Domínguez",
+  "title": null,
+  "body": "🧪El futuro también se construye con ciencia, tecnología y conocimiento.\n.\nEn Neuquén, el Polo Científico Tecnológico une el trabajo del sector público y privado para impulsar una nueva matriz productiva y generar oportunidades para los jóvenes neuquinos.\n\nEs un espacio de encuentro, formación e innovación, donde nacen ideas y proyectos que pueden transformar nuestra ciudad y abrir nuevas puertas para la provincia, el país y el mundo.\nQueremos que los talentos neuquinos sean los primeros en aprovechar las oportunidades que nos brinda el crecimiento de nuestra región.\n\nPrimero Neuquén, siempre. 💪🏻\n\n#NeuquénCapital #PoloCientíficoTecnológico #Innovación #PrimeroNeuquén",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1435111414711277",
+  "advertiser": "José Glinski",
+  "title": null,
+  "body": "Voy a trabajar para ganarle a Torres, desde el lugar que corresponda.",
+  "expected": [
+   {
+    "entities": [
+     "ignacio-torres"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:949994258046451",
+  "advertiser": "Claudio Domínguez",
+  "title": null,
+  "body": "Bajate a tiempo…\n.\n.\n#frase #claudiodominguez",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2095711877808477",
+  "advertiser": "Mariel Fernández",
+  "title": null,
+  "body": "Desactivamos un búnker narco en la localidad de Moreno Norte para prevenir que vuelva a utilizarse para la venta de estupefacientes, evitar la conflictividad que generaba en la zona y llevar tranquilidad a las y los vecinos de Yaraví y Jardines II. \n\nLa demolición de este inmueble es el resultado de una investigación en la que trabajamos desde el Municipio junto a la Fiscalía Nº12 y el Ministerio de Seguridad de la Provincia. En el marco de esta causa, desde 2025 se realizaron seis allanamientos, se secuestró gran cantidad de drogas y se detuvo a tres personas. Esto permitió desarticular una organización criminal que operaba en la zona y dar respuesta al reclamo de la comunidad.\n\nEl hostigamiento constante al narcomenudeo forma parte de una política integral de seguridad. También acompañamos a personas con problemas de consumo y a jóvenes en conflicto con la ley penal, además de urbanizar los barrios y ofrecer una gran cantidad de propuestas educativas, culturales, deportivas y de formación laboral, entre otras acciones.\n\nPara realizar denuncias anónimas, pueden ingresar a secretariadeseguridad.moreno.gob.ar",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1285253430381665",
+  "advertiser": "El Pomberito",
+  "title": null,
+  "body": "📰  Los números ponen en duda el discurso de Kicillof: mientras reclama fondos a Milei, la coparticipación bonaerense creció consistentemente por encima de la inflación.\n\n📌 Mientras el gobernador Axel Kicillof reclama mayores recursos al Gobierno nacional, la provincia de Buenos Aires recibió aproximadamente $1,6 billones en transferencias automáticas durante septiembre de 2026, un incremento nominal cercano al 38% respecto del mismo mes de 2025. Según el Instituto Argentino de Análisis Fiscal (IARAF), los envíos aumentaron un 3,2% en términos reales, incluso después de descontar la inflación 💰\n\n➤ El crecimiento de los fondos nacionales durante septiembre reabre el debate sobre las prioridades presupuestarias de la gestión bonaerense y el destino de los recursos que recibe la Provincia. Mientras Kicillof mantiene sus cuestionamientos al Gobierno de Milei, la diferencia entre las transferencias efectivamente recibidas y las partidas que reclama plantea la necesidad de distinguir los problemas de financiamiento de la confrontación política, y de explicar con mayor claridad a los bonaerenses cómo se administran los fondos públicos 💸\n\nLee la noticia completa en nuestra web 🔗‍️\nhttps://elpomberito.com/2026/10/15/los-numeros-ponen-en-duda-el-discurso-de-kicillof-mientras-reclama-fondos-a-milei-la-coparticipacion-bonaerense-crecio-consistentemente-por-encima-de-la-inflacion/",
+  "expected": [
+   {
+    "entities": [
+     "axel-kicillof",
+     "gobierno-pba"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:4562175190703270",
+  "advertiser": "Mirá Vos",
+  "title": null,
+  "body": "¿Lo tenías a este en el equipo que va por 2027? 🫠\n\nCondenado por darle un terreno municipal a la sociedad de su hijo, e inhabilitado de por vida. Hoy banca a Sobisch y a Quintriqueo.\n\n¿Este es el cambio que te prometen para 2027? Te leemos 👇\n\n#MiraVosNeuquen #neuquen #neuquencapital #elecciones2027",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1509147624615746",
+  "advertiser": "Estudios Digitales Arg",
+  "title": "Participá por una Play 5",
+  "body": "¿Vivís en Córdoba? Queremos conocer tu opinión sobre política y actualidad en Córdoba. Completá la encuesta y participá por una PlayStation 5.\n\nSin obligación de compra. Del 22 al 29/12/2026 en la provincia de Córdoba. Varones de 18 a 29 años, según localidad y cupo. Sorteo el 30/12/2026.\nPARA MÁS INFORMACIÓN O LIMITACIONES APLICABLES CONSULTE EN https://estudiosyopiniones.com/bases-cba27",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:950708071054151",
+  "advertiser": "Lógica",
+  "title": "¡Sumate a Lógica!",
+  "body": "Somos reconocidos por muchas cosas. Hagamos que un sistema tributario más lógico sea una de ellas.\nSumate a Lógica y construyamos una Argentina con gasto lógico e impuestos más lógicos.\nPor un país más lógico.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2049808035726601",
+  "advertiser": "Haganse Cargo",
+  "title": null,
+  "body": "Nos fajó Llaryora con el peaje una vez más. Hasta cuando?",
+  "expected": [
+   {
+    "entities": [
+     "martin-llaryora",
+     "gobierno-cordoba"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1737688511023399",
+  "advertiser": "Quilmes YA",
+  "title": null,
+  "body": "Más policía en las calles de Quilmes: los primeros 100 agentes del Comando de Prevención Municipal ya patrullan el distrito 🚓\n\n📍 Los efectivos recorrerán los barrios, las plazas, las zonas comerciales y los alrededores de las escuelas, con patrullaje las 24 horas y en conexión en tiempo real con el Centro de Emergencias Quilmes.\n\n🎖️ Los agentes fueron presentados en la explanada del Palacio Municipal por la intendenta en uso de licencia, Mayra Mendoza, y la intendenta interina, Eva Mieri. Es la primera fuerza de prevención propia del distrito y se financia en su totalidad con recursos municipales.\n\n🎓 Todos los integrantes cuentan con experiencia previa en fuerzas de seguridad, en las Fuerzas Armadas o en el Servicio Penitenciario. Además, completaron una diplomatura en la Universidad Nacional de Quilmes sobre prevención, mediación, atención a víctimas y primeros auxilios.\n\n🚔 El Comando trabajará de manera complementaria con la Policía Bonaerense y se suma al plan de seguridad del distrito, que ya cuenta con más de 2.000 cámaras, más de 300 patrulleros, drones, 1.150 alarmas vecinales, 170 paradas seguras y más de 50 tótems de seguridad.\n\n🗓️ Según informó el Municipio, continúa el proceso de selección y formación de nuevos agentes, con el objetivo de llegar a 300 efectivos en la calle.\n\n#Quilmes #SeguridadQuilmes #Policía #MayraMendoza #EvaMieri",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1820860529230486",
+  "advertiser": "Nqnnews",
+  "title": null,
+  "body": "Mariano Gaido respaldó la postura del gobernador Rolando Figueroa frente al debate por la Ley de Tierras y sostuvo que los recursos naturales y el territorio deben resguardarse. El intendente afirmó que Neuquén ha contribuido históricamente al desarrollo del país con recursos como el petróleo, el gas, la electricidad y sus lagos, y remarcó que ese patrimonio debe preservarse para los neuquinos y los argentinos.\n\nEn ese contexto, la Provincia avanza en un proyecto para que las tierras fiscales solo puedan comercializarse a personas físicas o jurídicas argentinas. La iniciativa también propone orientar la adjudicación de esas tierras a proyectos productivos, ganaderos y turísticos, mientras Figueroa impulsa que se establezca un límite cuantificable para la venta de tierras a extranjeros en todo el país.\n\n#Neuquén #MarianoGaido #LeyDeTierras #RecursosNaturales #Patagonia @marianogaidook @munideneuquen @gobiernoprovinciadelneuquen",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2335228600665250",
+  "advertiser": "Voy Acompañarte",
+  "title": null,
+  "body": "En San Martín de Los Andes, Primero Neuquén tiene equipo junto a Max Null 💙🧡💙\n\n@primeroneuquensma",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1846498379753947",
+  "advertiser": "Juan Pablo Allan",
+  "title": null,
+  "body": "Los platenses no necesitan que nadie les explique lo que viven todos los días. Robos con armas, hurtos, arrebatos en la parada del micro, entraderas. Lo saben mejor que cualquier estadística.\n\nHay Intendentes que entendieron que cuidar a los vecinos es la primera obligación de un gobierno local, aunque la ley diga que es tarea de la Provincia. En La Plata, no. Alak eligió no hacerse cargo.\n\nYo creo en otra forma de gestionar: un municipio que tenga como prioridad absoluta la Seguridad, que invierta muchísimo más en proteger a sus vecinos.\n\nLa Plata se merece vivir tranquila. Y va a ser posible.\n\nLo charlamos en @lanacionmas con @estebantrebucq.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:958445930567527",
+  "advertiser": "Foro Ciudadano para la Democracia de Neuquén",
+  "title": null,
+  "body": "¡Vecina y vecino 👨‍🦰👩‍🦰🧑‍🦰🧑‍🦱de Neuquén!\n¿Sabías qué la Municipalidad sigue extendiendo la votación para cambiarle el nombre a la Avenida Mosconi?¿no?\nSe puede votar entrando a https://weblogin.neuquencapital.gov.ar/apps/muniforms/#/forms/R30p3j\nY si te dejás ayudar por algunos empleados municipales que andan por la calle y paradas COLE, asegurate de votar por lo que vos querés, y no el nombre que quiere imponernos la intendencia. ¡Sigamos defendiendo la figura del Ingeniero Mosconi, el prócer de nuestra industria hidrocarburífera nacional 🇦🇷!\n#NeuquénCapital #Neuquén #AvenidaMosconi",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2183201112265367",
+  "advertiser": "El Frente News",
+  "title": null,
+  "body": "#Política | La Ley de Defensa de la Soberanía Nacional propone endurecer multas e inhabilitaciones para respaldar el reclamo diplomático con mayor presión económica. La iniciativa busca que la defensa de las islas trascienda las declaraciones y tenga consecuencias concretas para las empresas involucradas.\n\nhttps://elfrentenews.com/2026/09/18/malvinas-el-gobierno-busca-abrir-una-nueva-etapa-con-sanciones-a-quienes-exploten-recursos-sin-permiso-argentino/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1731443277946565",
+  "advertiser": "La Payada",
+  "title": null,
+  "body": "ARGENTINA ACELERA EN LITIO Y PODRÍA CONVERTIRSE EN EL TERCER PRODUCTOR MUNDIAL EN 2029\n\nNuevas inversiones por más de USD 12.000 millones y una expansión récord de producción podrían transformar a Argentina en uno de los grandes proveedores mundiales del mineral estratégico.\n\nhttps://lapayada.com/2026/10/08/argentina-acelera-en-litio-y-podria-convertirse-en-el-tercer-productor-mundial-en-2029/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1093762983168499",
+  "advertiser": "Lomas Noticias",
+  "title": "Federico Otermín visitó Exaltación de la Cruz: \"Amamos la Provincia y nos encanta recorrerla\" - Lomas Noticias",
+  "body": "El intendente de Lomas de Zamora, Federico Otermín, recorrió Capilla del Señor, en Exaltación de la Cruz, junto a dirigentes bonaerenses y planteó la necesidad de fortalecer la organización comunitaria frente al escenario nacional.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1401773571904596",
+  "advertiser": "Lo Criollo Noticias",
+  "title": null,
+  "body": "✍ La Dirección Nacional de Emergencias Sanitarias desarrolló una herramienta con información satelital para identificar zonas vulnerables y anticipar escenarios de inundaciones. El sistema permite vigilar permanentemente 5,4 millones de hectáreas para coordinar recursos y asistir a las provincias frente a eventuales emergencias 👇\n\nLee la noticia completa acá: https://infolocriollo.com/2026/08/18/el-gobierno-se-prepara-para-el-nino-creo-un-sistema-de-monitoreo-para-anticipar-catastrofes/ 🔍",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2633624447061630",
+  "advertiser": "Diario de Actualidad",
+  "title": "Con una inversión superior a los $ 2.000 millones, Santa Fe renovó su flota de maquinaria hídrica ante el pronóstico de El Niño",
+  "body": "El Gobierno de Santa Fe presentó este jueves las dos últimas retroexcavadoras que sumó a la flota de la Secretaría de Recursos Hídricos, como parte del plan provincial para fortalecer la infraestructura hídrica y ampliar la capacidad de respuesta ante emergencias y trabajos preventivos, en un contexto marcado por el pronóstico del fenómeno El Niño.\n\nLas máquinas marca Lonking de brazo largo de 14m y 18m, están especialmente preparadas para intervenir en canalizaciones secundarias de gran envergadura y canales troncales de difícil acceso mayormente en zonas rurales. La incorporación incrementa un 70 % la flota de la Secretaría de Recursos Hídricos, permitiendo ampliar la cobertura territorial y reducir significativamente los tiempos de respuesta ante emergencias y trabajos preventivos.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1879415623085847",
+  "advertiser": "El Público Noticias",
+  "title": null,
+  "body": "🚆🚨 MARINUCCI CUESTIONÓ LA POLÍTICA DE TRANSPORTE DE MILEI Y ADVIRTIÓ SOBRE LA FALTA DE INVERSIÓN Y LA ELIMINACIÓN DE SERVICIOS\n\n🚌 El ministro de Transporte de la provincia de Buenos Aires, Martín Marinucci, cuestionó las políticas del Gobierno nacional en materia de transporte público y sostuvo que la gestión prioriza los criterios económicos y financieros por encima de las necesidades de movilidad de la población.\n\n🗣️ “Hoy la conduce una cuestión económica y financiera y no una política de transporte”, afirmó el funcionario bonaerense, quien también cuestionó la eliminación del Ministerio de Transporte de la Nación y el traspaso de sus funciones al área de Economía.\n\n⚠️ Durante la entrevista, Marinucci advirtió sobre la reducción de las inversiones, la eliminación de servicios y el deterioro de las prestaciones, medidas que vinculó con los planes de privatización impulsados por la gestión libertaria.\n\n🚄 El ministro moronense también cuestionó que, a casi tres años del inicio del gobierno de Javier Milei, no se hayan concretado las concesiones previstas. Como ejemplo, mencionó el caso de Belgrano Cargas y Logística, cuyo desempeño durante la gestión anterior reivindicó.\n\n📢 Marinucci defendió el transporte público como un derecho que debe ser garantizado, en lugar de una actividad regida exclusivamente por criterios económicos y financieros.\n\n#MartinMarinucci #TransportePublico #JavierMilei #BuenosAires #Transporte",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1348435506859102",
+  "advertiser": "Alejandro Parnás",
+  "title": null,
+  "body": "Es hora de que la Capital de los santiagueños vuelva a gobernarse a sí misma.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1851170789434313",
+  "advertiser": "Tu voz sí importa",
+  "title": "Sumá tu voz",
+  "body": "Se habla mucho de la Provincia, pero ¿quién le pregunta a los bonaerenses? Esta vez, sí. Contanos qué pensás 👇",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:4320996194809715",
+  "advertiser": "Actualidad Cordobesa",
+  "title": null,
+  "body": "El programa busca incentivar la reinserción laboral en toda la provincia",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1192433260121407",
+  "advertiser": "Actualidad PBA",
+  "title": null,
+  "body": "APUESTAS ONLINE: TIGNANELLI SUMA EL APOYO DE CLUBES Y ASOCIACIONES DE LA MATANZA Y AVANZA EN LA REGULACIÓN DE LAS EMPRESAS DE APUESTAS\n\nMientras las empresas de apuestas online mueven cifras millonarias, miles de familias hacen rifas y se endeudan para acompañar el crecimiento deportivo de sus hijos.\n\nEl presidente del bloque de diputados bonaerenses del peronismo, Facundo Tignanelli, insistió en la necesidad de regular estas empresas y generar recursos para el sostenimiento de los clubes de barrio.\n\nLas apuestas online facturan millones, generan dependencia mientras los clubes de barrio luchan por sobrevivir y seguir con sus puertas abiertas.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1143617121423153",
+  "advertiser": "Greenpeace Argentina",
+  "title": null,
+  "body": "¿Qué pasaría si este infierno estuviera en tu ciudad? 🔥 \n\nHace más de dos años que un pozo petrolero abandonado en Lomas de Olmedo, Salta, libera gases y líquidos con hidrocarburos sin control. Mientras tanto, el bosque muere, la fauna desaparece y las comunidades locales siguen conviviendo con una contaminación que no se detiene.\n\nLo que encontramos es devastador:\n🌳 Más de 20 hectáreas de bosque nativo quedaron completamente destruidas.\n🐾 Animales silvestres y domésticos murieron por la contaminación.\n☣️ El aire se volvió irrespirable y los hidrocarburos siguen expandiéndose hacia nuevos sectores.\n\nAunque en 2025 la provincia reconoció la gravedad del desastre, hoy las promesas siguen sin convertirse en acciones concretas. No existe un plan de remediación que frene el daño ni que restaure el ecosistema.\n\nCada día que pasa aumenta el riesgo de que este ecocidio sea irreversible.\n\nDesde Greenpeace seguimos documentando este crimen ambiental, acompañando a las comunidades afectadas y exigiendo que las empresas responsables, el Gobierno de Salta y el Gobierno Nacional actúen de manera urgente.\n\n✍️ Firmá ahora la petición y exigí:\n✔️ Que los responsables se hagan cargo del daño ambiental.\n✔️ El cierre definitivo del pozo.\n✔️ La remediación y recomposición del bosque.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1609136217649296",
+  "advertiser": "Estampa Cuyana",
+  "title": null,
+  "body": "#Justicia | El Tribunal Oral Federal N.º 2 rechazó otro pedido de la expresidenta para dejar de utilizar el dispositivo electrónico y recibir visitas sin autorización judicial. El juez Rodrigo Giménez Uriburu consideró que no existen elementos nuevos que justifiquen modificar las condiciones de su prisión domiciliaria por la condena en la causa Vialidad.\n\nhttps://estampacuyana.com/2026/12/01/cristina-kirchner-la-justicia-le-nego-sacar-la-tobillera-y-flexibilizar-las-visitas/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2159278151637796",
+  "advertiser": "Extra Argentina",
+  "title": null,
+  "body": "Mientras cuestionan la inversión educativa, AMSAFE quedó en el centro de la polémica por un festival sindical. El cierre estuvo a cargo de La Delio Valdez y el gasto habría rondado los $180 millones.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1658075712662605",
+  "advertiser": "Greenpeace Argentina",
+  "title": null,
+  "body": "Gigantes, guardianas del clima y Monumento Natural. 🐋✨\n\nLas noticias sobre varamientos y la mortandad de ballenas en las costas de Península Valdés y Puerto Madryn nos duelen y nos preocupan profundamente. La cifra acumulada preocupa a especialistas e investigadores que hoy trabajan en territorio para monitorear el fenómeno y comprender qué está sucediendo en nuestros golfos.\n\nAunque la ciencia se encuentra investigando para intentar conocer las causas de cada evento y analizando posibles factores ambientales,  o patógenos naturales e interacciones con otras especies, hay algo que sí sabemos con certeza: las ballenas enfrentan presiones humanas sin precedentes que amenazan su supervivencia.\n\nDurante generaciones, las madres han enseñado a sus crías a navegar el Atlántico Sur, buscar alimento y refugiarse en las aguas calmas de la Patagonia. Tienen estrategias milenarias para sobrevivir... pero no hay forma biológica de que puedan adaptarse al impacto destructivo de las actividades humanas en su propio hogar:\n\n🔊 Exploración sísmica: Explosiones acústicas continuas en el lecho marino para buscar petróleo y gas, que afectan severamente su orientación y comunicación. \n\n🚢 Tráfico marítimo e infraestructura industrial: Aumento de colisiones con buques y alteración de sus rutas migratorias por proyectos portuarios e industriales. \n\n🛢️ Riesgo de derrames offshore: Amenaza directa e irreversible sobre la calidad del agua y toda la red trófica marina.\n\nNoticias como la mortandad de ejemplares en las costas patagónicas nos recuerdan lo frágil que es el ecosistema y qué zonas forman parte de su hábitat crítico. Si alteramos sus santuarios de cría y rutas migratorias con proyectos nocivos, ponemos en riesgo a incontables especies.\n\nEl Mar Argentino no puede ser una zona de sacrificio. 🌊\n\n✍️ Sumá tu firma para exigir la protección efectiva de las especies en peligro. Link en la bio.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2159516351652457",
+  "advertiser": "Actualidad Cordobesa",
+  "title": null,
+  "body": "El nuevo régimen busca reducir la carga tributaria sobre las pymes y favorecer nuevas inversiones en la provincia.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1207832305519685",
+  "advertiser": "La calle dice",
+  "title": null,
+  "body": "#Economía | El ministro de Economía informó que la canasta básica alimentaria costó un 0,5% menos en noviembre que en octubre, la mayor caída desde que comenzó a medirse en 2016. Además, la inflación mensual fue del 1,5% y los precios de los alimentos y bebidas no alcohólicas aumentaron apenas un 0,1%.\n\nhttps://lacalledice.com/2026/12/21/luis-caputo-destaco-la-caida-del-precio-de-la-canasta-basica-de-alimentos-y-la-baja-de-la-inflacion/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2160211338199105",
+  "advertiser": "Antonio José Carambia",
+  "title": "Paseo de la Laguna",
+  "body": "LA OBRA PÚBLICA SIGUE TRANSFORMANDO LAS HERAS  Avanzamos con importantes trabajos sobre la Av. Argentina, una de las arterias más transitadas de nuestra localidad.  A través de tareas que se desarrollan en simultáneo, como cordón cuneta, adoquinado e iluminación.  Mejoramos la conectividad, la accesibilidad y la seguridad de este sector tan importante de Las Heras. 👏🏼  Además, incorporamos un nuevo vibrocompactador a nuestra flota municipal, una herramienta que permitirá optimizar los trabajos que se realizan durante todo el año. 💪🏼  Quiero destacar el compromiso de cada trabajador que forma parte de estas obras.  Las Heras avanza con obras para todos.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1104134025669605",
+  "advertiser": "Diario de Actualidad",
+  "title": "El Niño: qué pueden hacer los vecinos antes, durante y después de las lluvias",
+  "body": "A la espera de que comience el trimestre en el que El Niño tendrá su fase más crítica, desde la Secretaría de Protección Civil de Santa Fe brindaron una serie de recomendaciones para los vecinos ante la llegada de potenciales lluvias más intensas de lo normal en la provincia.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2167661654153650",
+  "advertiser": "Roxana Reyes",
+  "title": null,
+  "body": "NO VAMOS A MIRAR PARA OTRO LADO. El gobernador Claudio Vidal firmó a espaldas de todos el decreto 915/26, dándole luz verde a una empresa para vender y usar tierras clave haciendo una excepción “por única vez” a una norma general de protección de áreas naturales. Lo peor de todo: no publicaron los fundamentos ni el estudio de impacto ambiental. En Santa Cruz queremos transparencia y no queremos negocios a la carta.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1731597278152575",
+  "advertiser": "Pluspetrol Argentina",
+  "title": "Pluspetrol Argentina (@pluspetrol.arg) • Instagram photos and videos",
+  "body": "📍 En nuestra CPF de La Calera, día a día buscamos robustecer la seguridad de nuestras operaciones y optimizar recursos.\n\nUn trabajo constante que convierte el potencial en energía, cuidando cada detalle del proceso. 💪 \n\n#SomosPluspetrol",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1442305847835963",
+  "advertiser": "El Potrero Noticias",
+  "title": null,
+  "body": "#Sociedad | Kicillof aumentó un 17,6% la VTV en la provincia de Buenos Aires: ya cuesta más de $114.000\n\nDesde el 15 de octubre, la verificación obligatoria para automóviles pasó de $97.057 a $114.105. El incremento también alcanza a motocicletas y vehículos pesados en todo el territorio bonaerense.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1151046504400336",
+  "advertiser": "Mateando al Día",
+  "title": null,
+  "body": "“YO BAJÉ CUATRO PUNTOS DEL PBI DE IMPUESTOS. NADIE HIZO ESO”: MILEI ADELANTÓ UNA REFORMA PARA REDUCIR LA CARGA TRIBUTARIA EN ARGENTINA\n\nDurante una entrevista, el presidente Javier Milei aseguró que su gestión redujo la carga de impuestos nacionales en cuatro puntos del PBI y adelantó que trabaja en una reforma tributaria para extender al resto de la economía las condiciones impositivas del Régimen de Incentivo para Grandes Inversiones (RIGI).\n\nEl mandatario también señaló que los impuestos provinciales y las tasas municipales encarecen productos como los automóviles y cuestionó los aumentos tributarios en la provincia de Buenos Aires. Además, sostuvo que la futura reforma buscará establecer condiciones más favorables para la producción y las inversiones, aunque aclaró que su implementación necesitará tiempo.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2594701794373584",
+  "advertiser": "El Molino Noticias",
+  "title": null,
+  "body": "ARGENTINA TRIPLICÓ SUS EXPORTACIONES DE CARNE VACUNA CONGELADA A EUROPA\n\nDurante octubre, los embarques argentinos alcanzaron las 1.000 toneladas, frente a las 300 registradas en el mismo mes del año pasado.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1123048723786887",
+  "advertiser": "EcoData",
+  "title": null,
+  "body": "#Exportaciones || Las ventas de productos argentinos a la Unión Europea alcanzaron los USD 2.800 millones entre mayo y septiembre de 2026, lo que representa un aumento de USD 400 millones respecto del mismo período del año anterior. El crecimiento se produjo en un contexto de nuevas condiciones comerciales que facilitan el ingreso de productos nacionales al mercado europeo.\n\nAdemás, Argentina se destacó entre los países del Mercosur por aprovechar los beneficios comerciales disponibles. En agosto, el 57,9% de sus exportaciones que podían acceder a impuestos de importación reducidos utilizó esas ventajas, frente al 32,1% registrado en mayo.\n\nhttps://noticiasecodata.com/2026/10/26/las-exportaciones-argentinas-a-la-union-europea-crecieron-usd-400-millones-en-el-marco-del-nuevo-acuerdo-comercial/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1604465847915214",
+  "advertiser": "Reporte Neuquino",
+  "title": null,
+  "body": "#NOTICIAS | La Red Federal de Concesiones comprende 16 tramos estratégicos por donde circula aproximadamente el 80% del tránsito argentino. Las compañías privadas asumen la operación, reparación y mantenimiento de las trazas, mientras Vialidad Nacional controlará el cumplimiento de los contratos y los niveles de servicio.\n\n➡️ El esquema ya empezó a mostrar obras concretas: la primera concesionaria rehabilitó 203 kilómetros de las rutas nacionales 12 y 14 y completó trabajos sobre el puente Rosario-Victoria. En agosto, además, el Gobierno adjudicó otros 3.900 kilómetros correspondientes a la tercera etapa del programa.\n\nLee la noticia completa haciendo clic acá 🔗\nhttps://reporteneuquino.com/2026/09/28/caputo-destaco-el-avance-de-9-000-kilometros-de-rutas-con-inversion-privada-concentran-cerca-del-80-del-transito-del-pais/",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "for"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:2073148356713125",
+  "advertiser": "Municipalidad de La Plata",
+  "title": "Chat with us",
+  "body": "¡Alcanzamos las 220 escuelas con obras en #LaPlata!\n\nJunto a la Provincia intervenimos el 70% de los edificios escolares de la ciudad y en 2027 prevemos completar las obras en los 95 que restan. Para hacerlo posible, decidimos destinar el 100% del Fondo Educativo a infraestructura escolar.\n\nEn San Carlos, inauguramos la ampliación y puesta en valor de la Escuela Secundaria N° 68. Renovamos aulas y baños y sumamos una cocina, una preceptoría y un espacio para el Equipo de Orientación Escolar.\n\nMe emocionó escuchar la carta que nos leyeron los chicos y las chicas del Centro de Estudiantes. Nos agradecieron por haberlos escuchado y por las obras en su escuela. Gracias a ustedes por decirnos qué necesitaban y por el compromiso con el que cuidan su escuela. Queremos que en cada barrio de La Plata se pueda enseñar y aprender en las condiciones que su comunidad merece.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:29759375110323064",
+  "advertiser": "Litaconduccion",
+  "title": null,
+  "body": "Un proyecto de ley que ya tiene media sanción en Diputados busca prohibir las franquicias inmobiliarias y licencias de marca en todo el territorio bonaerense, poniendo en jaque el sustento de más de 30.000 familias. Detrás de esta iniciativa está el diputado provincial Rubén Eslaiman (Frente Renovador), quien impulsó la reforma aprobada el 25 de noviembre y girada al Senado bonaerense el pasado 30 de noviembre. \n\nDe aprobarse esta medida, se perderían alrededor de 35.000 puestos de trabajo directos e indirectos en un momento económico crítico y de fuerte caída de la recaudación en la Provincia. Además, cámaras del sector como CAMESI y la AAMF advierten que prohibir las redes inmobiliarias frena la modernización tecnológica, reduce la libre competencia y concentra el mercado, dejando a los vecinos con opciones más costosas y limitadas a la hora de alquilar, comprar o vender una propiedad. \n\nHoy la definición está en manos del Senado de la Provincia de Buenos Aires.",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "frente-renovador"
+    ],
+    "stance": "against"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1882767569659559",
+  "advertiser": "Lanús Municipio",
+  "title": null,
+  "body": "FESTIVAL SOLIDARIO | UNID🩵S X ESCALADA\n\nEste sábado 12 de diciembre, desde las 16:00, te esperamos en la 📍Plaza Mariano Moreno (Av. Hipólito Yrigoyen 6200, Remedios de Escalada) para compartir una tarde de música y solidaridad, con GRUPO RAFAGA®, Los Autenticos Decadentes y Los Tulipanes, además de propuestas gastronómicas, sorteos y mucho más.\n\n👉 Deslizá para conocer el cronograma y los accesos.\n\n¡Te esperamos! ✨\n\n#LaCiudadQueNosMerecemos",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1620854482789202",
+  "advertiser": "CEOP",
+  "title": "HACE CLIC",
+  "body": "Que semana Argentina!\nPARTICIPÁ AHORA 🇦🇷",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2162439921025759",
+  "advertiser": "Enri Vallejos",
+  "title": null,
+  "body": "Gracias gobernador de la provincia de Buenos Aires @kicillofok por venir al interior productivo que crece y hace grande a esta Patria 🇦🇷",
+  "expected": [
+   {
+    "entities": [
+     "axel-kicillof",
+     "gobierno-pba"
+    ],
+    "stance": "for"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1130086759935753",
+  "advertiser": "Municipalidad de Berazategui",
+  "title": null,
+  "body": "¡Todo esto y más pasó esta semana en Berazategui! 💪\n\nSeguimos creciendo a través de las políticas públicas impulsadas por la gestión del intendente Carlos Balor.\n\n📲 ¡Compartí esta publicación con tus vecinos!\n\n#BerazateguiCorazónDeZonaSur #EquipoJuanJoséMussi #JuanJoséMussiSiempre Carlos Balor",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1332920458764875",
+  "advertiser": "Se viene Mariel",
+  "title": null,
+  "body": "Mariel Fernandez, la fuerza de una mujer para la provincia de Buenos Aires",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2124680014792165",
+  "advertiser": "El Resumen Global",
+  "title": null,
+  "body": "EL GOBIERNO NACIONAL IMPEDIRÁ QUE EMPRESAS QUE DESCONOZCAN LA SOBERANÍA ARGENTINA ACCEDAN A PERMISOS PETROLEROS Y AL RIGI\n\nLa medida incorporará declaraciones juradas en los trámites hidrocarburíferos y del RIGI para evitar autorizaciones a compañías que exploten recursos en la Plataforma Continental Argentina sin reconocer la soberanía nacional. Además, los organismos del Estado deberán informar los incumplimientos a Cancillería para acelerar las sanciones correspondientes. \n\nhttps://elresumenglobal.com/2026/09/04/el-gobierno-nacional-impedira-que-empresas-que-desconozcan-la-soberania-argentina-accedan-a-permisos-petroleros-y-al-rigi/",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:3690067851143573",
+  "advertiser": "San Isidro Municipio",
+  "title": null,
+  "body": "Lanzamos el Ecosistema TESI.\n\nUna solución tecnológica que desarrollamos en San Isidro para simplificar la vida de nuestros vecinos, agilizar trámites y hacer más eficiente la gestión municipal.\n\nHoy, más de 150.000 usuarios ya utilizan TESI y ponemos nuestras herramientas a disposición de otros municipios.\n\nPorque si los problemas se comparten, las soluciones también.\n\nSeguimos trabajando para que San Isidro sea la ciudad más moderna del mundo.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:3837688609728193",
+  "advertiser": "El Público Noticias",
+  "title": "elpublico.com.ar",
+  "body": "🏆💜 ¡QUILMES HIZO HISTORIA! CAMPEÓN DE LOS JUEGOS BONAERENSES 2026 CON 60 MEDALLAS\n\n🥇 Quilmes se consagró campeón provincial de los Juegos Bonaerenses 2026, alcanzando el primer puesto de la clasificación general después de 11 años. La delegación quilmeña, integrada por 511 representantes, consiguió 40 medallas de oro, 11 de plata y 9 de bronce durante las finales disputadas en Mar del Plata.\n\n💜 La diputada provincial Mayra Mendoza celebró el logro y destacó el trabajo sostenido del Municipio en materia deportiva: “Esto no es casualidad. Es el resultado de años de inversión pública, de construir nuevos polideportivos, de acompañar a nuestros clubes de barrio y de tener un Estado Municipal presente”.\n\n👏 Por su parte, la intendenta interina Eva Mieri, quien acompañó a la delegación en Mar del Plata, expresó: “Después de 11 años, Quilmes vuelve a estar en lo más alto del podio de toda la provincia de Buenos Aires”.\n\n🏅 Los representantes quilmeños se destacaron en disciplinas deportivas y culturales, con importantes resultados en atletismo, natación, taekwondo, hockey, futsal, sóftbol, handball y deporte adaptado, entre otras competencias.\n\n💪 Desde el Municipio resaltaron que esta consagración refleja el esfuerzo de los deportistas, sus familias, entrenadores y clubes de barrio, junto con las políticas de acompañamiento e inversión en infraestructura deportiva.\n\n#Quilmes #JuegosBonaerenses2026 #MayraMendoza #EvaMieri #DeporteQuilmeño",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1344360170829392",
+  "advertiser": "Gaceta Santafesina",
+  "title": "El Niño: protocolo para sostener las clases ante un temporal",
+  "body": "El Protocolo Integral de Actuación del Sistema Educativo Provincial frente a Contingencias Climáticas, Meteorológicas, Hídricas o de Otra Índole establece pautas ante situaciones que puedan afectar el normal desarrollo de las clases. La medida prioriza la continuidad pedagógica y del servicio educativo, el resguardo de los edificios escolares y el reconocimiento de las tareas del personal durante las contingencias.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1983997895916232",
+  "advertiser": "Cele Fierro",
+  "title": null,
+  "body": "Ahora es cuando! Sumate al Acto Internacionalista y organizate con nosotres para dar vuelta todo este sistema capitalista. \n\n📍Sábado 12. 17 hs. - Facultad de Ciencias Sociales UBA",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1722777688987657",
+  "advertiser": "LaVoz.com.ar",
+  "title": "La Provincia inauguró un nuevo bloque modular en el Hospital Misericordia",
+  "body": "🏥 Córdoba amplía la capacidad de atención del Hospital Misericordia.\n\nUn nuevo bloque modular suma 30 consultorios, vacunatorio y espacios de servicio para mejorar el acceso y dar respuesta a una demanda creciente. Conocé todos los detalles 👇 #EspacioInstitucional",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "martin-llaryora",
+     "gobierno-cordoba"
+    ],
+    "stance": "for"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1615164310232536",
+  "advertiser": "Gaceta Santafesina",
+  "title": "Chiaraviglio: “Los Juegos dejarán un antes y un después para el deporte santafesino”",
+  "body": "El ex garrochista y embajador del atletismo destacó el impacto que tendrá la cita continental en la provincia y aseguró que la nueva infraestructura permitirá que más chicos y chicas se acerquen al deporte.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2004631510229598",
+  "advertiser": "Manuela Castañeira",
+  "title": null,
+  "body": "Las rebeliones de la generación Z muestran que hay fuerzas para enfrentar este sistema y cambiarlo todo!",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1182887157611529",
+  "advertiser": "Jairo Henoch Guzman",
+  "title": null,
+  "body": "Hoy más que nunca vamos a ir en contra del kirchnerismo en todas sus versiones. \nLa violencia de género también es de mujeres hacia varones. \nLas operaciones políticas y el ciberbullying matan. \nExijamos que se protejan a los hombres que atraviesan este tipo de situaciones.",
+  "expected": [
+   {
+    "entities": [
+     "fuerza-patria",
+     "cristina-kirchner",
+     "partido-justicialista"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1613170163675558",
+  "advertiser": "Prisma Noticias",
+  "title": null,
+  "body": "🚧 EVA MIERI ANUNCIÓ 47 NUEVAS CUADRAS DE PAVIMENTO EN VILLA LA FLORIDA\n\nLa intendenta interina de Quilmes, Eva Mieri, anunció el inicio de la tercera etapa del plan de pavimentación en Villa La Florida, que contempla la intervención de 47 nuevas cuadras.\n\nEl anuncio se realizó junto a la secretaria de Desarrollo Urbano y Obra Pública, Ceci Soler, y el funcionario municipal Fabio Báez, durante un encuentro con vecinos y vecinas del barrio.\n\nLas nuevas obras se sumarán a las 100 cuadras que, según informó el Municipio, ya fueron pavimentadas en Villa La Florida desde el inicio de la gestión encabezada por Mayra Mendoza. Con esta etapa, el barrio alcanzará un total de 147 cuadras incorporadas al plan.\n\n“Nos emociona poder saldar una deuda histórica y contarles a los vecinos que cada vez falta menos para dejar atrás el barro, el agua cuando llueve y las dificultades para que entren y salgan los servicios”, expresó Mieri.\n\nLa intervención forma parte del programa municipal que tiene como objetivo alcanzar 1.600 nuevas cuadras pavimentadas en Quilmes para 2027, con obras destinadas a mejorar la circulación y facilitar el ingreso de ambulancias, patrulleros, colectivos y otros servicios.\n\nMieri también se refirió a la paralización de obras financiadas por Nación y aseguró: “Aunque el Gobierno nacional haya frenado la obra pública, en Quilmes seguimos haciendo las obras que nuestros barrios necesitan”.\n\n#EvaMieri #Quilmes #VillaLaFlorida #Pavimentación #ObrasPúblicas",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1093426123334535",
+  "advertiser": "Manuela Castañeira",
+  "title": null,
+  "body": "Milei no se aguanta más. El peronismo cuida la gobernabilidad y se encierra en su interna.\n\nVamos con el anticapitalismo para construir una alternativa para amplios sectores de la sociedad que ofrezca una salida a los problemas de fondo. En ese camino, es necesaria la unidad de la izquierda para juntar fuerzas para enfrentar a Milei.",
+  "expected": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": [
+   {
+    "entities": [
+     "fuerza-patria",
+     "cristina-kirchner",
+     "partido-justicialista"
+    ],
+    "stance": "against"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1151903883994423",
+  "advertiser": "LaVoz.com.ar",
+  "title": "Llaryora anunció una baja del 30% en el Inmobiliario Urbano",
+  "body": "🏡💰 ¡Córdoba anunció una importante reducción de impuestos para 2027!\n\nEl gobernador Martín Llaryora presentó una baja del 30% en el Impuesto Inmobiliario Urbano que beneficiará al 97% de las propiedades de la provincia.\n\nAdemás, el proyecto de Presupuesto 2027 contempla reducciones en Ingresos Brutos, incentivos para el comercio y beneficios para distintos sectores productivos.\n\n¡Conocé todas las medidas anunciadas y cómo podrían impactar en la economía de los cordobeses! 👇 #EspacioInstitucional",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "martin-llaryora",
+     "gobierno-cordoba"
+    ],
+    "stance": "for"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1164766632776019",
+  "advertiser": "Voy Acompañarte",
+  "title": null,
+  "body": "En Centenario tenemos un gran equipo junto a Dr. Jorge Alberti 💙🧡💙 #PrimeroNeuquen",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2072102393495804",
+  "advertiser": "La libertad alcanza",
+  "title": null,
+  "body": "📍 En un encuentro con vecinos de Tarumá, Adrián Núñez, candidato a gobernador de Misiones por La Libertad Avanza, habló sobre la falta de oportunidades laborales y las dificultades que enfrentan los jóvenes para proyectar su futuro en la provincia. También cuestionó que, según señaló, el progreso esté concentrado en quienes tienen cercanía con el poder político.\n\n🗣️ Núñez llamó a generar condiciones para que más misioneros puedan desarrollarse en su provincia, con empleo y oportunidades, sin depender de vínculos políticos. “A Misiones la salvamos entre todos”, expresó.\n\n#Misiones #Tarumá #AdriánNúñez #LaLibertadAvanza #Oportunidades #Desarrollo",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "for"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:890994387277769",
+  "advertiser": "Lisandro Enrico",
+  "title": null,
+  "body": "🔴 𝗥𝗔́𝗣𝗜𝗗𝗔 𝗥𝗘𝗔𝗖𝗖𝗜𝗢́𝗡 𝗗𝗘 𝗟𝗔 𝗣𝗥𝗢𝗩𝗜𝗡𝗖𝗜𝗔 𝗘𝗡 𝗟𝗔 𝗥𝗨𝗧𝗔 𝗔𝟬𝟭𝟮😳\n\n𝗔 𝗺𝗲𝗻𝗼𝘀 𝗱𝗲 𝟮 𝗺𝗲𝘀𝗲𝘀 𝗱𝗲 𝗵𝗮𝗰𝗲𝗿𝗻𝗼𝘀 𝗰𝗮𝗿𝗴𝗼 𝗱𝗲 𝗹𝗮 𝗔𝟬𝟭𝟮, 𝗦𝗮𝗻𝘁𝗮 𝗙𝗲 𝗲𝘀𝘁𝗮́ 𝗱𝗲𝗺𝗼𝘀𝘁𝗿𝗮𝗻𝗱𝗼 𝗰𝗼́𝗺𝗼 𝘀𝗲 𝗹𝗮 𝗿𝗲𝗰𝘂𝗽𝗲𝗿𝗮 𝗰𝗼𝗻 𝘃𝗮𝗿𝗶𝗼𝘀 𝗳𝗿𝗲𝗻𝘁𝗲𝘀 𝗱𝗲 𝗼𝗯𝗿𝗮💪\n\n📆 En julio Nación nos trasapaso esta ruta nacional. Estaba detonada, pero ya se puede ver cómo avanzan los trabajos para que los tramos reventados vuelvan a quedar transitables.\n\nDespués de tantos años de abandono, donde nadie se hacía cargo de esta 𝗿𝘂𝘁𝗮 𝗰𝗹𝗮𝘃𝗲 𝗽𝗮𝗿𝗮 𝗮𝗰𝗰𝗲𝗱𝗲𝗿 𝗮 𝗹𝗼𝘀 𝗽𝘂𝗲𝗿𝘁𝗼𝘀; el gobierno de @maxipullaro da muestras de que 𝗹𝗼𝘀 𝘀𝗮𝗻𝘁𝗮𝗳𝗲𝘀𝗶𝗻𝗼𝘀 𝗾𝘂𝗲𝗿𝗲𝗺𝗼𝘀 𝗱𝗮𝗿𝗹𝗲 𝘂𝗻𝗮 𝘀𝗼𝗹𝘂𝗰𝗶𝗼́𝗻 𝗿𝗲𝗮𝗹.",
+  "expected": [
+   {
+    "entities": [
+     "maximiliano-pullaro",
+     "gobierno-santa-fe",
+     "santa-fe-para-todos"
+    ],
+    "stance": "for"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:2450769592101349",
+  "advertiser": "Se viene Mariel",
+  "title": null,
+  "body": "“La gente está esperando que le resolvamos los problemas”, Mariel en el el destape 1070",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1001175862641416",
+  "advertiser": "Prisma Noticias",
+  "title": null,
+  "body": "SANTALLA ANUNCIÓ LA CREACIÓN DE UN FONDO PARA FORTALECER A LOS CLUBES BARRIALES DE AVELLANEDA Y LA PROVINCIA ⚽\n\nEl senador provincial Emmanuel González Santalla anunció que, tras la aprobación de la Ley de Prevención y Control de Apuestas en Línea, se creará un fondo destinado a fortalecer a los clubes de barrio y las instituciones de la provincia de Buenos Aires.\n\n📢 A través de sus redes sociales, el legislador compartió la noticia con las instituciones de Avellaneda y destacó que los recursos serán transferidos directamente a sus cuentas, sin discrecionalidad en su distribución.\n\nSantalla reivindicó el esfuerzo cotidiano de las comisiones directivas que, mediante rifas, cuotas sociales y aportes de sus integrantes, logran mantener abiertas las instituciones.\n\n🗣️ “Realmente yo creo que no hay nadie que pueda administrar mejor realmente estos recursos que las instituciones de barrio de nuestra provincia de Buenos Aires”, afirmó.\n\nEl senador también destacó el rol de los clubes como espacios de formación, encuentro y contención, donde los chicos practican deportes, construyen vínculos y hacen amigos.\n\nAsimismo, reconoció el compromiso de quienes dedican su tiempo y aportan recursos de sus propios bolsillos para sostener el funcionamiento de estas instituciones.\n\nLa iniciativa busca prevenir la ludopatía juvenil y fortalecer a los clubes que sostienen el deporte y la vida comunitaria en Avellaneda y en toda la provincia de Buenos Aires.\n\n#EmmanuelGonzálezSantalla #Avellaneda #ClubesDeBarrio #Ludopatía #ProvinciaDeBuenosAires",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1119206297836240",
+  "advertiser": "Agenda Argentina",
+  "title": "La senadora favorita de los Menem cruzó a Bullrich: \"La mayoría no te votó\"",
+  "body": "El que me votó a mí, no votó a Milei, dijo Patricia y la neuquina le pegó públicamente por primera vez.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1720233796301235",
+  "advertiser": "Joaquín Blanco",
+  "title": null,
+  "body": "🚗🔋 Cada vez hay más autos eléctricos en las calles y por eso tenemos que ordenar la demanda energética para evitar una mayor presión sobre el sistema.\n\nMantuvimos un plenario de comisiones (de Presupuesto y de Asuntos Constitucionales) en la Cámara de Diputados y Diputadas junto al presidente de Enerfe para seguir avanzando en una tarifa diferencial de la EPE para la carga de vehículos enchufables en Santa Fe.\n\n#Movilidadelectrica #autoselectricos",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1749626923412991",
+  "advertiser": "Tiempo Chubut",
+  "title": null,
+  "body": "El gobernador Ignacio \"Nacho\" Torres habló de las diferentes obras que hay en toda la provincia. \"Invertimos en lo que más dinamiza la economía\", indicó.",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "ignacio-torres",
+     "gobierno-chubut"
+    ],
+    "stance": "for"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1105038025183813",
+  "advertiser": "Avellaneda con Cristina",
+  "title": null,
+  "body": "Es nuestra tarea militante hacer todo lo que esté a nuestro alcance para que @cristinafkirchner vuelva a estar en el único balcón que corresponde: el de la Casa Rosada.",
+  "expected": [
+   {
+    "entities": [
+     "cristina-kirchner"
+    ],
+    "stance": "for"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1672465710698014",
+  "advertiser": "Somos Chubut",
+  "title": null,
+  "body": "Torres presentó el “Plan Galina”: más de $ 640.000 millones, 200 obras y la finalización del acueducto de Comodoro. \n“Estamos saldando una deuda histórica con todos los chubutenses”, sostuvo el mandatario.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1489054722603017",
+  "advertiser": "InfoBAN Agencia de Noticias",
+  "title": "InfoBAN | Juan Andreotti tiene 92% de aprobación de gestión y es el intendente más valorado",
+  "body": "📊 Juan Andreotti tiene 92% de aprobación de gestión y es el intendente más valorado.\n\nUn nuevo estudio de opinión pública realizado por la consultora Hugo Haime & Asociados en San Fernando reveló un elevado nivel de respaldo a la gestión municipal.\n\nEntre los aspectos más destacados por los vecinos se encuentran:\n\n🔹 La obra pública.\n🔹 El cuidado de los espacios verdes.\n🔹 La educación.\n🔹 La salud.\n\nEl relevamiento se realizó entre el 25 y el 28 de noviembre.\n\n📲 Más información en InfoBAN.com.ar\n\n#JuanAndreotti #SanFernando #ZonaNorte #Política #Encuesta #GestiónMunicipal #InfoBAN",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1103916569386917",
+  "advertiser": "Fuerza Policial Antinarcotráfico",
+  "title": null,
+  "body": "ACTO FINALIZACIÓN DEL CICLO LECTIVO DE 79 CADETES, ASUNCIÓN DE LOS OFICIALES Y TRASPASO DE AGRUPACIÓN BANDERA DE LA FPA\n\nEn la base de la Fuerza Policial Antinarcotráfico se llevó a cabo el acto de finalización del \"1.° Ciclo Lectivo de Cadetes, Asunción de Oficiales y Traspaso de Agrupación Bandera de la FPA\".\n\nEl acto fue presidido por el ministro de Justicia y Trabajo, Julián López; el intendente de la ciudad de Córdoba, Daniel Alejandro Passerini; el fiscal adjunto, Héctor David; la secretaria general de Gestión Penitenciaria y Lucha contra el Narcotráfico, Nadia Fernández; y el jefe de la FPA, Camilo Lassaga. Además, se contó con la presencia de autoridades del Tribunal Superior de Justicia, Ministerio Público Fiscal, fuerzas de seguridad y familiares.\n\nDurante la ceremonia se desarrolló los siguientes acontecimientos:\n* Entrega de jerarquías y certificados a los 12 primeros cadetes.\n* Asunción de los abanderados y escoltas de la bandera nacional y provincial.\n* Imposición de las insignias de rango.\n* Colocación de jerarquías.\n* Traspaso de las banderas.\n* Desfile de cadetes.\n\nRECONOCIMIENTO A OFICIALES DE LA FPA\n\nAdemás, se realizó el reconocimiento a los efectivos que recibieron la doble consagración en el \"3.° Torneo Internacional de Fuerza de Seguridad Especiales - Cóndor Negro. Desafío Urbano\", llevado a cabo en la provincia de San Luis. En el evento, los oficiales de la Fuerza obtuvieron el primer puesto en las categorías masculina, femenina y el primer lugar en artes marciales femenino.\n\nPara finalizar, en el marco del fortalecimiento y la modernización de la FPA, se informó la adquisición de 300 chalecos y cascos balísticos con nivel de protección RB3, pistolas semiautomáticas Beretta PX4, 20 camionetas y escáner portátil de rayos X marca Nuctech modelo BXM200.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1683192696696729",
+  "advertiser": "Termo Tucson",
+  "title": null,
+  "body": "YERBA BUENA TIENE QUE CRECER CON PLANIFICACIÓN Y REALIZAR OBRAS PARA QUE LOS VECINOS NO SE QUEDEN SIN AGUA Y SERVICIOS BÁSICOS.\nEL MUNICIPIO ESTÁ LLENO DE ÑOQUIS POR ESO CON AYO DELACROIX Y LA LIBERTAD AVANZA TENEMOS QUE TERMINAR CON LOS GOBIERNOS DE MACHIAROLLA Y CAMPERO",
+  "expected": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "for"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:29587160324286199",
+  "advertiser": "Ezequiel Atauche",
+  "title": null,
+  "body": "En la previa de la sesión del Presupuesto en el Senado hay algo que tenemos que recordar: el kirchnerismo es déficit, La Libertad Avanza de @javiermilei es superávit.\n\nPor eso tenemos que seguir teniendo presupuestos sin déficit, gastar menos de lo que ingresa y continuar en este arduo trabajo de hacernos cargo de las deudas y los problemas que dejaron años de irresponsabilidad fiscal kirchnerista.",
+  "expected": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "for"
+   },
+   {
+    "entities": [
+     "fuerza-patria",
+     "cristina-kirchner",
+     "partido-justicialista"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1532560815553894",
+  "advertiser": "La Invencible",
+  "title": null,
+  "body": "Mientras los que ya fracasaron siguen hablando, Pullaro hace, hace y no para de hacer para que los santafesinos vivamos en paz",
+  "expected": [
+   {
+    "entities": [
+     "maximiliano-pullaro",
+     "gobierno-santa-fe",
+     "santa-fe-para-todos"
+    ],
+    "stance": "for"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1527091312690564",
+  "advertiser": "Leonardo Grosso",
+  "title": null,
+  "body": "Así vivimos el lanzamiento de Futuro San Martín.\n\nEscuchamos a trabajadores de fábrica, empresarios, docentes, estudiantes, jubilados, una ex policía y un ex fiscal.\n\nHablamos de los problemas de nuestro distrito y de las cosas que queremos cambiar.\n\nPresentamos un partido que nace en San Martín, que toma sus decisiones en San Martín y que les va a rendir cuentas a los vecinos de San Martín.\n\n¡Gracias a todos los que nos acompañaron en este primer encuentro!",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1078006848026210",
+  "advertiser": "Alejandro Bodart",
+  "title": null,
+  "body": "Construir una alternativa frente al desastre libertario y la decepción con el PJ es posible y necesario.",
+  "expected": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": [
+   {
+    "entities": [
+     "fuerza-patria",
+     "cristina-kirchner",
+     "partido-justicialista"
+    ],
+    "stance": "against"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:3598529030299431",
+  "advertiser": "AMET Corrientes",
+  "title": "www.fb.com",
+  "body": "OTRAS PROVINCIAS DESTINARON FONDOS ESPECIALES\n\n👉AMET pidió al Gobierno provincial respuestas ante el desfinanciamiento\nde la Educación Técnica\n\n🔹️“Si continúan en estado de indiferencia respecto de los justos reclamos aquí enumerados, la educación técnica se desplomará a un nivel de crisis rayano con la desaparición, como ocurrió en los años 90”. Así se expresó el secretario general de AMET Regional Corrientes, Rufino Fernández, luego de plantear ante el gobernador Juan Pablo Valdés la delicada situación que atraviesa la Educación Técnico Profesional como consecuencia de la eliminación de recursos nacionales históricamente destinados a sostener esta modalidad.\n\nEn una nota dirigida al mandatario provincial, Rufino señaló que la Educación Técnico Profesional requiere un financiamiento específico y permanente para garantizar la formación docente, la capacitación y el funcionamiento adecuado de talleres, laboratorios y demás espacios formativos, además de permitir la adquisición y renovación de herramientas, máquinas, insumos y elementos de seguridad.\n\nEl planteo gremial incorpora también la necesidad de sostener la infraestructura y los procesos de actualización e innovación tecnológica. Según AMET, mecanismos que contribuían a garantizar esas condiciones estaban contemplados en la Ley 26.058 de Educación Técnico Profesional, cuya derogación parcial dejó a las instituciones frente a una nueva realidad presupuestaria.\n\nAnte este escenario, Rufino consideró necesario que la provincia analice respuestas propias para evitar un deterioro de la calidad educativa. \n\nComo antecedentes, la nota menciona las decisiones adoptadas por Santa Fe y Córdoba: la primera creó el Fondo Provincial de Educación Técnica (FOPET), con una asignación inicial de 3.800 millones de pesos destinada al equipamiento, la infraestructura y el desarrollo tecnológico de sus escuelas técnicas, mientras que Córdoba destinó 3.500 millones de pesos al sostenimiento y actualización de su equipamiento.\n\nPara AMET, estas experiencias demuestran que, frente al ajuste aplicado por el Estado nacional, las jurisdicciones provinciales cuentan con la posibilidad de instrumentar mecanismos propios que permitan compensar, al menos parcialmente, las necesidades generadas por la nueva realidad presupuestaria.\n\nEl reclamo de la organización gremial apunta, en definitiva, a preservar las condiciones materiales y humanas que hacen posible la formación de técnicos y profesionales. Para AMET, el futuro de la Educación Técnico Profesional exige respuestas concretas antes de que las dificultades actuales terminen comprometiendo su continuidad.",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "gobierno-corrientes",
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ]
+ },
+ {
+  "ad_id": "meta:1093217747029444",
+  "advertiser": "Mario Riorda",
+  "title": null,
+  "body": "El patrimonialismo digital es peligroso porque oficializa lo ilegal. Entre la comunicación oficial y las cuentas no oficiales, los límites ya no son difusos: simplemente se borraron, desaparecieron.\n\nMuchas de esas cuentas son bots, trolls, mecanismos automatizados, mayormente ilegales y financiados internacionalmente. Lo más opaco de lo opaco. No hablamos de figuras menores. Vemos a presidentes de los principales países compartiendo contenido ilegal y no democrático. Al compartirlo, lo oficializan y se acaba la institucionalidad. Los líderes hacen propios a los ecosistemas digitales informales.",
+  "expected": [],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1623863446096359",
+  "advertiser": "Soy Provincia",
+  "title": null,
+  "body": "En medio del descalabro de la atención, que es extrema en algunos distritos del sur del Gran Buenos Aires a partir del cierre de la clínica del PAMI en Lanús, comenzaron los cierres en el conurbano oeste. Ciudadela es el primero de varios, según informaron fuentes del organismo. A mediados de este año, el gobierno nacional ya había comenzado el vaciamiento del Hospital PAMI Hurlingham donde se atendían más de 30.000 afiliados.",
+  "expected": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ],
+  "debatable": []
+ },
+ {
+  "ad_id": "meta:1508028311504280",
+  "advertiser": "Ahora Argentina",
+  "title": null,
+  "body": "UN FUNCIONARIO DE PAMI MUERT0",
+  "expected": [],
+  "debatable": [
+   {
+    "entities": [
+     "javier-milei",
+     "gobierno-nacional",
+     "la-libertad-avanza"
+    ],
+    "stance": "against"
+   }
+  ]
+ }
+]

@@ -41,10 +41,10 @@
 - [x] Control de publicación (`findPublishProblems`): el build falla si los totales no cierran.
 - Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
 - [ ] Revisar los 100 mayores anunciantes (78% del gasto) con `pnpm export:review`; toda atribución requiere fuente.
-- [ ] Ampliar la clasificación (46% del gasto en Meta) y traer Meta 2025.
+- [ ] Postura: consigna nueva medida con `pnpm classify:eval` (Haiku 5.5: 21 de 22 correctas; anterior: 22 de 84). Falta cambiar `LLM_MODEL_FAST`, rehacer 1.996 textos de terceros y sumar pendientes; después, Meta 2025.
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Claude Code
-- Archivos tocados: `json-builder.ts`, `union-find.ts`, `cluster.ts`, `classify-ads.ts`, `export-review.ts`, `HomeDashboard.tsx`, `ClustersDashboard.tsx`.
+- Archivos tocados: `llm/client.ts`, `evidence-guard.ts`, `eval-stance.ts`, `json-builder.ts`, `union-find.ts`, `cluster.ts`, `classify-ads.ts`, `export-review.ts`, `HomeDashboard.tsx`, `ClustersDashboard.tsx`.
 - Qué quedó incompleto: los dos pendientes de arriba.
 - Tests/Build ejecutados: `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.

@@ -12,6 +12,8 @@ export const stanceSchema = z.enum(['for', 'against', 'neutral']);
 
 export const targetItemSchema = z.object({
   entity_id: z.string().describe('ID de la entidad según el catálogo cerrado de data/entities.json'),
+  evidence: z.string().optional().describe('Frase exacta del aviso que sostiene la postura'),
+  voice: z.enum(['advertiser', 'third_party', 'none']).optional().describe('Quién expresa el juicio sobre la entidad'),
   stance: stanceSchema.describe('Postura del anuncio hacia la entidad: for (a favor), against (en contra) o neutral'),
   confidence: z.number().min(0).max(1).describe('Nivel de certeza de la postura (0.0 a 1.0)'),
 });
