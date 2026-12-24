@@ -1,0 +1,37 @@
+status.md
+  s_fec8d2df73076c::t_22d2f1559ad298 16-18,28-30
+packages/build-data/src/json-builder.ts
+  s_fec8d2df73076c::t_0459e39dfb3ee7 1355-1383,1388-1391,1395
+  s_fec8d2df73076c::t_4bb319ec078cf3 988-1029
+  s_fec8d2df73076c::t_3ebfd248904392 761-762
+  s_fec8d2df73076c::t_127f902cc40e9d 1619-1623,1636-1641,1644
+  s_fec8d2df73076c::t_e3ae75932ab247 663-667,670
+  s_fec8d2df73076c::t_17ab724fe80bea 245-575
+apps/web/src/components/HomeDashboard.tsx
+  s_fec8d2df73076c::t_035ccf1dc59704 21-36
+  s_fec8d2df73076c::t_74e3cc25350e06 115-122
+  s_fec8d2df73076c::t_b6da3893462b01 636-740
+packages/build-data/src/json-builder.test.ts
+  s_fec8d2df73076c::t_fffe5effc3f4f7 145-341
+  s_fec8d2df73076c::t_8048e0c9d0f02c 7-10
+apps/web/src/components/ClustersDashboard.tsx
+  s_fec8d2df73076c::t_0ed2e18538d74a 10-27
+  s_fec8d2df73076c::t_390ee07e1a45a3 62-87
+  s_fec8d2df73076c::t_5b91eb1757e3e5 378-600
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2bb68a350682fd36d81083c89ad57c7f81454e16",
+  "prompts": {},
+  "sessions": {
+    "s_fec8d2df73076c": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "f26d366c-134e-4e5b-98fb-f99d909e87c6",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
