@@ -792,6 +792,8 @@ export const PROVINCIAL_ACTORS_MAP: Record<string, { name: string; home_jurisdic
   'gobierno-formosa': { name: 'Gobierno de Formosa', home_jurisdiction: 'Formosa' },
 };
 
+const PUBLISH_EXTRATERRITORIAL: boolean = false;
+
 export function computeExtraterritorialSpend(params: {
   entities?: Array<{ id: string; name: string }>;
   advertisers?: Array<{ id: string; entityId: string | null }>;
@@ -2128,7 +2130,8 @@ export async function buildData() {
     top_favored: dataAll.top_favored,
     monthly_series: monthlySeries,
     opacity_by_force: opacityByForceAll,
-    extraterritorial_spend: extraterritorialSpend,
+    // Sin publicar hasta ponderar por provincia: el reparto en partes iguales no es confiable
+    extraterritorial_spend: PUBLISH_EXTRATERRITORIAL ? extraterritorialSpend : [],
     emerging_unlisted_targets: emergingUnlistedTargets,
     paid_pollsters: paidPollsters,
   };
@@ -2163,7 +2166,8 @@ export async function buildData() {
       '90d': prov90d.unallocated,
       'all': provAll.unallocated,
     },
-    extraterritorial_spend: extraterritorialSpend,
+    // Sin publicar hasta ponderar por provincia: el reparto en partes iguales no es confiable
+    extraterritorial_spend: PUBLISH_EXTRATERRITORIAL ? extraterritorialSpend : [],
   };
   await fs.writeFile(
     path.join(GENERATED_DIR, 'provinces.json'),

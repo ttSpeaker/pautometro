@@ -10,6 +10,9 @@ interface Props {
   initialData: ProvincesData;
 }
 
+// Oculta hasta que el reparto por provincia se pondere con datos reales
+const SHOW_EXTRATERRITORIAL: boolean = false;
+
 export const MapDashboard: React.FC<Props> = ({ initialData }) => {
   const currency = useStore($currency, { ssr: 'initial' });
   const activeWindow = useStore($window, { ssr: 'initial' });
@@ -302,6 +305,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       </div>
 
       {/* Sección Pauta Extraterritorial */}
+      {SHOW_EXTRATERRITORIAL && (
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
         <div className="border-b border-slate-200 pb-3 sm:pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -432,6 +436,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
           </div>
         )}
       </section>
+      )}
 
       {/* Nota Metodológica Territorial */}
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 text-xs text-slate-600 space-y-2">
