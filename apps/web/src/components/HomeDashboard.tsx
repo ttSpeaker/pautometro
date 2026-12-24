@@ -18,6 +18,22 @@ interface MonthlyDataPoint {
   unverified_ars: number;
 }
 
+export interface OpacityForceItem {
+  force_id: string;
+  force_name: string;
+  official_spend_usd: number;
+  official_spend_ars?: number;
+  unverified_spend_usd: number;
+  unverified_spend_ars?: number;
+  third_party_for_usd: number;
+  third_party_for_ars?: number;
+  third_party_against_usd: number;
+  third_party_against_ars?: number;
+  total_spend_usd: number;
+  total_spend_ars?: number;
+  opacity_pct: number;
+}
+
 const ELECTORAL_MILESTONES = [
   { month: '2025-04', label: '13 Abr · Elección Santa Fe', short: 'Sta. Fe', level: 1 },
   { month: '2025-05', label: '18 May · Legislativas CABA', short: 'CABA', level: 2 },
@@ -95,6 +111,14 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
       ];
     return raw.filter((d) => d.month >= '2025-01');
   }, [initialData]);
+
+  const opacityByForce: OpacityForceItem[] = useMemo(() => {
+    return (
+      (currentDataset as any).opacity_by_force ||
+      (initialData as any).opacity_by_force ||
+      []
+    );
+  }, [currentDataset, initialData]);
 
   // Formateadores monetarios
   const formatMoney = (val: number) => {
@@ -609,7 +633,111 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         </div>
       </section>
 
-      {/* 4. Rankings tipo Datawrapper: "Quién recibió más pauta en contra" y "A favor" */}
+      {/* 4. Índice de Opacidad por Espacio Político */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+        <div className="border-b border-slate-200 pb-4 mb-4">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            Índice de Opacidad por Espacio Político
+          </h2>
+          <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+            Proporción de la inversión publicitaria emitida desde cuentas oficiales declaradas frente a páginas satélite o terceros sin afiliación verificada.
+          </p>
+        </div>
+
+        {opacityByForce.length === 0 ? (
+          <div className="py-8 text-center text-slate-500 text-sm">
+            No se registran datos suficientes para calcular el índice de opacidad en este período.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200">
+            {opacityByForce.map((force) => {
+              const officialSpend =
+                currency === 'usd'
+                  ? force.official_spend_usd
+                  : force.official_spend_ars ?? force.official_spend_usd * 1200;
+              const unverifiedSpend =
+                currency === 'usd'
+                  ? force.unverified_spend_usd
+                  : force.unverified_spend_ars ?? force.unverified_spend_usd * 1200;
+              const thirdPartyFor =
+                currency === 'usd'
+                  ? force.third_party_for_usd
+                  : force.third_party_for_ars ?? force.third_party_for_usd * 1200;
+              const thirdPartyAgainst =
+                currency === 'usd'
+                  ? force.third_party_against_usd
+                  : force.third_party_against_ars ?? force.third_party_against_usd * 1200;
+              const totalSpend = officialSpend + unverifiedSpend;
+
+              const officialPct = totalSpend > 0 ? Math.round((officialSpend / totalSpend) * 100) : 0;
+              const unverifiedPct = totalSpend > 0 ? 100 - officialPct : 0;
+
+              return (
+                <div key={force.force_id} className="py-4 space-y-2.5">
+                  {/* Cabecera: Nombre + Badge opacidad + Inversión total */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <a
+                        href={`/entidad/${force.force_id}`}
+                        className="font-bold text-base text-slate-900 hover:text-blue-700 hover:underline truncate"
+                      >
+                        {force.force_name}
+                      </a>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums flex-shrink-0">
+                        {Math.round(force.opacity_pct)}% sin verificar
+                      </span>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <span className="font-mono text-xs text-slate-400 mr-2">Inversión total:</span>
+                      <span className="font-mono font-bold text-sm text-slate-900 tabular-nums">
+                        {formatMoney(totalSpend)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Barra horizontal apilada estilo OpenSecrets */}
+                  <div className="h-3 rounded-sm overflow-hidden flex bg-slate-100">
+                    <div
+                      className="bg-[#1E293B] transition-all duration-300"
+                      style={{ width: `${officialPct}%` }}
+                      title={`Oficial directo: ${officialPct}% (${formatMoney(officialSpend)})`}
+                    />
+                    <div
+                      className="bg-[#D97706] transition-all duration-300"
+                      style={{ width: `${unverifiedPct}%` }}
+                      title={`Terceros sin verificar: ${unverifiedPct}% (${formatMoney(unverifiedSpend)})`}
+                    />
+                  </div>
+
+                  {/* Desglose de cifras con números tabulares */}
+                  <div className="flex flex-wrap items-center justify-between text-xs text-slate-600 gap-x-4 gap-y-1 font-mono">
+                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                      <span className="w-2.5 h-2.5 rounded-xs bg-[#1E293B] inline-block flex-shrink-0" />
+                      <span>Oficial directo:</span>
+                      <b className="text-slate-900 tabular-nums">{formatMoney(officialSpend)}</b>
+                      <span className="text-slate-400 font-normal">({officialPct}%)</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="w-2.5 h-2.5 rounded-xs bg-[#059669] inline-block flex-shrink-0" />
+                        <span>Terceros a favor:</span>
+                        <b className="text-emerald-700 tabular-nums">{formatMoney(thirdPartyFor)}</b>
+                      </div>
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626] inline-block flex-shrink-0" />
+                        <span>Terceros en contra:</span>
+                        <b className="text-red-700 tabular-nums">{formatMoney(thirdPartyAgainst)}</b>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* 5. Rankings tipo Datawrapper: "Quién recibió más pauta en contra" y "A favor" */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Columna A: Pauta en Contra */}
         <div className="bg-white border border-slate-200 rounded p-4 sm:p-6">

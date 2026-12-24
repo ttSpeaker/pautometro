@@ -13,6 +13,9 @@
   - Titulación precisa de Capa C ("a favor", "contra" o "vinculada a") y subtítulo de vínculo neutral.
   - Alineación superior en tarjetas de bloques coordinados (eliminado `justify-between`, agregado `mt-4`).
   - Ordenamiento de participantes de cada red por gasto descendente (ARS/USD reactivo y build-time).
+- [x] Track Módulos de Periodismo de Datos (`packages/build-data`, `apps/web`):
+  - Índice de Opacidad por Espacio Político: consolidación de entidades hijas, oficial vs. terceros a favor/en contra, % opacidad y barra OpenSecrets en Portada `/`.
+  - Dossier de Agencias e Intermediarios Comerciales: filtro por razón social (SRL, SAS, S.A., Media, Consult) excluyendo ONGs/sindicatos, Top 15 con ticket promedio, provincias y registro oficial en `/clusters`.
 - [x] Track Ingesta Incremental y Descubrimiento de Entidades (`packages/db`, `packages/ingest`, `.github`):
   - CLI `pnpm db:suggest-entities` con query SQL liviana de anunciantes sin verificar (>= USD 3.000).
   - Coincidencias de alias pendientes contra `entities.json` y Top 25 no mapeadas clasificadas por razón social.
@@ -22,6 +25,6 @@
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Gemini CLI
-- Archivos tocados: `data/entities.json`, `packages/ingest/src/scripts/ingest-meta.ts`, `packages/ingest/src/scripts/ingest-meta.test.ts`, `.github/workflows/daily-pipeline.yml`, `status.md`.
-- Qué quedó incompleto: Ninguno. Catálogo validado sin duplicados, cuota testeada y pipeline diario reactivado.
-- Tests/Build ejecutados: `pnpm --filter @gastos/ingest test && pnpm --filter @gastos/db test && pnpm typecheck`.
+- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `apps/web/src/components/HomeDashboard.tsx`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
+- Qué quedó incompleto: Ninguno. Módulos integrados con tests unitarios pasando, datos precalculados y build verificado.
+- Tests/Build ejecutados: `pnpm --filter @gastos/build-data test && pnpm --filter web build && pnpm typecheck`.

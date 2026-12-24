@@ -242,6 +242,337 @@ export function generateDescriptiveClusterLabel(
   return `Red coordinada · ${count} cuentas`;
 }
 
+export interface OpacityByForce {
+  force_id: string;
+  force_name: string;
+  official_spend_usd: number;
+  official_spend_ars: number;
+  unverified_spend_usd: number;
+  unverified_spend_ars: number;
+  third_party_for_usd: number;
+  third_party_for_ars: number;
+  third_party_against_usd: number;
+  third_party_against_ars: number;
+  total_spend_usd: number;
+  total_spend_ars: number;
+  opacity_pct: number;
+}
+
+export interface CommercialIntermediary {
+  advertiser_id: string;
+  platform: string;
+  platform_id: string;
+  name: string;
+  total_spend_usd: number;
+  spend_min_usd: number;
+  spend_max_usd: number;
+  total_spend_ars: number;
+  spend_min_ars: number;
+  spend_max_ars: number;
+  ads_count: number;
+  avg_ticket_usd: number;
+  avg_ticket_ars: number;
+  top_regions: string[];
+  official_library_url: string;
+}
+
+export const OPACITY_POLITICAL_FORCES: Array<{ id: string; name: string }> = [
+  { id: 'la-libertad-avanza', name: 'La Libertad Avanza' },
+  { id: 'fuerza-patria', name: 'Fuerza Patria (ex Unión por la Patria)' },
+  { id: 'provincias-unidas', name: 'Provincias Unidas' },
+  { id: 'pro', name: 'PRO (Propuesta Republicana)' },
+  { id: 'ucr', name: 'Unión Cívica Radical' },
+  { id: 'frente-de-izquierda', name: 'Frente de Izquierda y de Trabajadores - Unidad' },
+];
+
+export const COMMERCIAL_AGENCY_REGEX = /\b(S\.?R\.?L\.?|S\.?A\.?S\.?|S\.?A\.?|Media|Consult|Iprospect|25WATTS)\b/i;
+export const COMMERCIAL_EXCLUDE_REGEX = /\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa)\b/i;
+
+export function isCommercialAgencyName(name: string, byline?: string | null): boolean {
+  if (COMMERCIAL_EXCLUDE_REGEX.test(name) || (byline && COMMERCIAL_EXCLUDE_REGEX.test(byline))) {
+    return false;
+  }
+  return COMMERCIAL_AGENCY_REGEX.test(name) || (byline ? COMMERCIAL_AGENCY_REGEX.test(byline) : false);
+}
+
+export function normalizeProvinceFromGeo(raw: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === 'Argentina' || trimmed === 'AR') return null;
+
+  if (PROVINCE_NAMES[trimmed]) {
+    return PROVINCE_NAMES[trimmed]!;
+  }
+
+  const cleaned = trimmed.replace(/\s+(Province|Provincia)$/i, '').trim();
+  if (cleaned === 'Argentina' || cleaned === 'AR') return null;
+
+  if (/Buenos Aires/i.test(cleaned)) return 'Buenos Aires';
+  if (/CABA|Ciudad Aut[oó]noma|Capital Federal/i.test(cleaned)) return 'CABA';
+  if (/C[oó]rdoba/i.test(cleaned)) return 'Córdoba';
+  if (/Santa Fe/i.test(cleaned)) return 'Santa Fe';
+  if (/Mendoza/i.test(cleaned)) return 'Mendoza';
+  if (/Corrientes/i.test(cleaned)) return 'Corrientes';
+  if (/Entre R[ií]os/i.test(cleaned)) return 'Entre Ríos';
+  if (/Chaco/i.test(cleaned)) return 'Chaco';
+  if (/San Juan/i.test(cleaned)) return 'San Juan';
+  if (/Salta/i.test(cleaned)) return 'Salta';
+  if (/Tucum[aá]n/i.test(cleaned)) return 'Tucumán';
+  if (/Neuqu[eé]n/i.test(cleaned)) return 'Neuquén';
+  if (/Misiones/i.test(cleaned)) return 'Misiones';
+  if (/R[ií]o Negro/i.test(cleaned)) return 'Río Negro';
+  if (/Jujuy/i.test(cleaned)) return 'Jujuy';
+  if (/Chubut/i.test(cleaned)) return 'Chubut';
+  if (/San Luis/i.test(cleaned)) return 'San Luis';
+  if (/Catamarca/i.test(cleaned)) return 'Catamarca';
+  if (/La Rioja/i.test(cleaned)) return 'La Rioja';
+  if (/La Pampa/i.test(cleaned)) return 'La Pampa';
+  if (/Santa Cruz/i.test(cleaned)) return 'Santa Cruz';
+  if (/Santiago del Estero/i.test(cleaned)) return 'Santiago del Estero';
+  if (/Formosa/i.test(cleaned)) return 'Formosa';
+  if (/Tierra del Fuego/i.test(cleaned)) return 'Tierra del Fuego';
+
+  return cleaned;
+}
+
+export function computeOpacityByForce(params: {
+  entities: Array<{ id: string; parent_entity_id?: string | null; name?: string }>;
+  advertisers: Array<{
+    id: string;
+    entityId?: string | null;
+    isOfficial: boolean;
+    matchSource?: string | null;
+    spendUsd: string | null;
+    spendArs: string | null;
+  }>;
+  classifications: Array<{
+    rawAdId: string;
+    entityId: string | null;
+    stance: string | null;
+  }>;
+  rawAdMap: Map<
+    string,
+    {
+      advertiserId: string;
+      firstServed?: Date | null;
+      createdAt?: Date;
+      spendRangeMinUsdHistorical: string | null;
+      spendRangeMaxUsdHistorical: string | null;
+      spendRangeMinArs: string | null;
+      spendRangeMaxArs: string | null;
+    }
+  >;
+  windowDays?: number | null;
+}): OpacityByForce[] {
+  const { entities, advertisers, classifications, rawAdMap, windowDays = null } = params;
+
+  const windowScale =
+    windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
+  const cutoffDate =
+    windowDays !== null ? new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000) : null;
+
+  const advMap = new Map<string, (typeof advertisers)[0]>();
+  for (const a of advertisers) {
+    advMap.set(a.id, a);
+  }
+
+  const forceEntityMap = new Map<string, Set<string>>();
+  for (const f of OPACITY_POLITICAL_FORCES) {
+    forceEntityMap.set(f.id, new Set<string>([f.id]));
+  }
+
+  for (const ent of entities) {
+    if (ent.parent_entity_id && forceEntityMap.has(ent.parent_entity_id)) {
+      forceEntityMap.get(ent.parent_entity_id)!.add(ent.id);
+    }
+  }
+
+  const entityToForceMap = new Map<string, string>();
+  for (const [forceId, set] of forceEntityMap.entries()) {
+    for (const entId of set) {
+      entityToForceMap.set(entId, forceId);
+    }
+  }
+
+  const forceStats = new Map<
+    string,
+    {
+      official_usd: number;
+      official_ars: number;
+      for_usd: number;
+      for_ars: number;
+      against_usd: number;
+      against_ars: number;
+    }
+  >();
+
+  for (const f of OPACITY_POLITICAL_FORCES) {
+    forceStats.set(f.id, {
+      official_usd: 0,
+      official_ars: 0,
+      for_usd: 0,
+      for_ars: 0,
+      against_usd: 0,
+      against_ars: 0,
+    });
+  }
+
+  // 1. Inversión oficial de cuentas verificadas asignadas al espacio o sus miembros
+  for (const adv of advertisers) {
+    if (!adv.entityId) continue;
+    const forceId = entityToForceMap.get(adv.entityId);
+    if (!forceId) continue;
+    if (adv.isOfficial || adv.matchSource === 'verified') {
+      const stats = forceStats.get(forceId)!;
+      const baseUsd = parseFloat(adv.spendUsd || '0');
+      const baseArs = parseFloat(adv.spendArs || '0');
+      stats.official_usd += baseUsd * windowScale;
+      stats.official_ars += baseArs * windowScale;
+    }
+  }
+
+  // 2. Inversión de cuentas no oficiales (is_official = false) que mencionan al espacio o sus integrantes
+  for (const c of classifications) {
+    if (!c.entityId || (c.stance !== 'for' && c.stance !== 'against')) continue;
+    const forceId = entityToForceMap.get(c.entityId);
+    if (!forceId) continue;
+
+    const ad = rawAdMap.get(c.rawAdId);
+    if (!ad) continue;
+
+    if (cutoffDate && ad.firstServed && new Date(ad.firstServed) < cutoffDate) {
+      continue;
+    }
+
+    const adv = advMap.get(ad.advertiserId);
+    if (adv && (adv.isOfficial || adv.matchSource === 'verified')) {
+      continue;
+    }
+
+    const minUsd = parseFloat(ad.spendRangeMinUsdHistorical || '0');
+    const maxUsd = parseFloat(ad.spendRangeMaxUsdHistorical || String(minUsd));
+    const midUsd = (minUsd + maxUsd) / 2;
+
+    const minArs = parseFloat(ad.spendRangeMinArs || '0');
+    const maxArs = parseFloat(ad.spendRangeMaxArs || String(minArs));
+    const midArs = (minArs + maxArs) / 2;
+
+    const stats = forceStats.get(forceId)!;
+    if (c.stance === 'for') {
+      stats.for_usd += midUsd;
+      stats.for_ars += midArs;
+    } else if (c.stance === 'against') {
+      stats.against_usd += midUsd;
+      stats.against_ars += midArs;
+    }
+  }
+
+  // 3. Consolidar totales, porcentajes de opacidad y ordenar descendente
+  const result: OpacityByForce[] = OPACITY_POLITICAL_FORCES.map((f) => {
+    const stats = forceStats.get(f.id)!;
+    const officialUsd = Math.round(stats.official_usd);
+    const officialArs = Math.round(stats.official_ars);
+    const forUsd = Math.round(stats.for_usd);
+    const forArs = Math.round(stats.for_ars);
+    const againstUsd = Math.round(stats.against_usd);
+    const againstArs = Math.round(stats.against_ars);
+    const unverifiedUsd = forUsd + againstUsd;
+    const unverifiedArs = forArs + againstArs;
+    const totalUsd = officialUsd + unverifiedUsd;
+    const totalArs = officialArs + unverifiedArs;
+    const opacityPct = totalUsd > 0 ? Math.round((unverifiedUsd / totalUsd) * 1000) / 10 : 0;
+
+    return {
+      force_id: f.id,
+      force_name: f.name,
+      official_spend_usd: officialUsd,
+      official_spend_ars: officialArs,
+      unverified_spend_usd: unverifiedUsd,
+      unverified_spend_ars: unverifiedArs,
+      third_party_for_usd: forUsd,
+      third_party_for_ars: forArs,
+      third_party_against_usd: againstUsd,
+      third_party_against_ars: againstArs,
+      total_spend_usd: totalUsd,
+      total_spend_ars: totalArs,
+      opacity_pct: opacityPct,
+    };
+  });
+
+  return result.sort((a, b) => b.total_spend_usd - a.total_spend_usd);
+}
+
+export function computeCommercialIntermediaries(params: {
+  advertisers: Array<{
+    id: string;
+    platform: string;
+    platformId: string;
+    name: string;
+    byline?: string | null;
+    isOfficial: boolean;
+    totalCreatives: number;
+    spendUsd: string | null;
+    spendArs: string | null;
+    regions?: string[] | null;
+  }>;
+  advertiserTopRegionsMap?: Map<string, string[]>;
+}): CommercialIntermediary[] {
+  const { advertisers, advertiserTopRegionsMap } = params;
+
+  const filtered = advertisers.filter((a) => {
+    if (a.isOfficial) return false;
+    return isCommercialAgencyName(a.name, a.byline);
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    const usdA = parseFloat(a.spendUsd || '0');
+    const usdB = parseFloat(b.spendUsd || '0');
+    return usdB - usdA;
+  });
+
+  const top15 = sorted.slice(0, 15);
+
+  return top15.map((a) => {
+    const totalSpendUsd = parseFloat(a.spendUsd || '0');
+    const totalSpendArs = parseFloat(a.spendArs || '0');
+    const adsCount = a.totalCreatives || 0;
+    const avgTicketUsd = adsCount > 0 ? Math.round(totalSpendUsd / adsCount) : 0;
+    const avgTicketArs = adsCount > 0 ? Math.round(totalSpendArs / adsCount) : 0;
+
+    let topRegions: string[] = [];
+    if (advertiserTopRegionsMap && advertiserTopRegionsMap.has(a.id)) {
+      topRegions = advertiserTopRegionsMap.get(a.id)!;
+    } else if (a.regions && Array.isArray(a.regions)) {
+      const normalized = a.regions
+        .map(normalizeProvinceFromGeo)
+        .filter((r): r is string => Boolean(r));
+      topRegions = Array.from(new Set(normalized)).slice(0, 2);
+    }
+
+    if (topRegions.length === 0) {
+      topRegions = ['Nacional'];
+    }
+
+    return {
+      advertiser_id: a.id,
+      platform: a.platform,
+      platform_id: a.platformId,
+      name: a.name,
+      total_spend_usd: Math.round(totalSpendUsd),
+      spend_min_usd: Math.round(totalSpendUsd * 0.9),
+      spend_max_usd: Math.round(totalSpendUsd * 1.1),
+      total_spend_ars: Math.round(totalSpendArs),
+      spend_min_ars: Math.round(totalSpendArs * 0.9),
+      spend_max_ars: Math.round(totalSpendArs * 1.1),
+      ads_count: adsCount,
+      avg_ticket_usd: avgTicketUsd,
+      avg_ticket_ars: avgTicketArs,
+      top_regions: topRegions,
+      official_library_url: getTransparencyUrl(a.platform, a.platformId),
+    };
+  });
+}
+
 export async function updateExistingClustersData(): Promise<void> {
   const clustersFilePath = path.join(GENERATED_DIR, 'clusters.json');
   try {
@@ -329,9 +660,14 @@ export async function updateExistingClustersData(): Promise<void> {
       layer_c: layerC,
     };
 
+    const finalUpdated = {
+      ...ClustersSchema.parse(updatedData),
+      commercial_intermediaries: existing.commercial_intermediaries ?? [],
+    };
+
     await fs.writeFile(
       clustersFilePath,
-      JSON.stringify(ClustersSchema.parse(updatedData), null, 2)
+      JSON.stringify(finalUpdated, null, 2)
     );
     console.log('✅ clusters.json actualizado con ordenamiento por gasto, is_official y nueva terminología.');
   } catch (err) {
@@ -421,6 +757,8 @@ export async function buildData() {
       adType: string | null;
     }
   >();
+
+  const advertiserTopRegionsMap = new Map<string, string[]>();
 
   try {
     advertisers = await db.select().from(schema.advertisers);
@@ -645,6 +983,48 @@ export async function buildData() {
           titleText: r.title_text,
           adType: r.ad_type,
         });
+      }
+    }
+
+    // Consulta SQL para regiones principales de anunciantes comerciales sin leer raw_payload
+    const commercialRegionsRes = await db.execute(sql`
+      WITH top_commercial_advs AS (
+        SELECT id
+        FROM advertisers
+        WHERE is_official = false
+          AND (name ~* '\\y(S\\.?R\\.?L\\.?|S\\.?A\\.?S\\.?|S\\.?A\\.?|Media|Consult|Iprospect|25WATTS)\\y'
+               OR coalesce(byline, '') ~* '\\y(S\\.?R\\.?L\\.?|S\\.?A\\.?S\\.?|S\\.?A\\.?|Media|Consult|Iprospect|25WATTS)\\y')
+          AND name !~* '\\y(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa)\\y'
+        ORDER BY spend_usd DESC
+        LIMIT 15
+      ),
+      regions_expanded AS (
+        SELECT
+          r.advertiser_id,
+          elem,
+          count(*) as ad_count
+        FROM raw_ads r,
+        jsonb_array_elements_text(r.geo_targeting_included) elem
+        WHERE r.advertiser_id IN (SELECT id FROM top_commercial_advs)
+          AND elem != 'Argentina'
+        GROUP BY r.advertiser_id, elem
+      )
+      SELECT advertiser_id, elem, ad_count
+      FROM regions_expanded
+      ORDER BY advertiser_id, ad_count DESC
+    `).catch(() => []);
+
+    for (const row of commercialRegionsRes as unknown as Array<{
+      advertiser_id: string;
+      elem: string;
+      ad_count: string | number;
+    }>) {
+      const norm = normalizeProvinceFromGeo(row.elem);
+      if (!norm) continue;
+      const list = advertiserTopRegionsMap.get(row.advertiser_id) ?? [];
+      if (!list.includes(norm) && list.length < 2) {
+        list.push(norm);
+        advertiserTopRegionsMap.set(row.advertiser_id, list);
       }
     }
   } catch (err: unknown) {
@@ -972,17 +1352,47 @@ export async function buildData() {
     top_attacked: dataAll.top_attacked,
   };
 
+  const opacityByForceAll = computeOpacityByForce({
+    entities: rawEntities,
+    advertisers,
+    classifications,
+    rawAdMap,
+    windowDays: null,
+  });
+  const opacityByForce7d = computeOpacityByForce({
+    entities: rawEntities,
+    advertisers,
+    classifications,
+    rawAdMap,
+    windowDays: 7,
+  });
+  const opacityByForce30d = computeOpacityByForce({
+    entities: rawEntities,
+    advertisers,
+    classifications,
+    rawAdMap,
+    windowDays: 30,
+  });
+  const opacityByForce90d = computeOpacityByForce({
+    entities: rawEntities,
+    advertisers,
+    classifications,
+    rawAdMap,
+    windowDays: 90,
+  });
+
   const validatedOverview = OverviewSchema.parse(overviewData);
   const finalOverview = {
     ...validatedOverview,
     by_window: {
-      '7d': { ...validatedOverview.by_window?.['7d'], top_favored: data7d.top_favored },
-      '30d': { ...validatedOverview.by_window?.['30d'], top_favored: data30d.top_favored },
-      '90d': { ...validatedOverview.by_window?.['90d'], top_favored: data90d.top_favored },
-      'all': { ...validatedOverview.by_window?.['all'], top_favored: dataAll.top_favored },
+      '7d': { ...validatedOverview.by_window?.['7d'], top_favored: data7d.top_favored, opacity_by_force: opacityByForce7d },
+      '30d': { ...validatedOverview.by_window?.['30d'], top_favored: data30d.top_favored, opacity_by_force: opacityByForce30d },
+      '90d': { ...validatedOverview.by_window?.['90d'], top_favored: data90d.top_favored, opacity_by_force: opacityByForce90d },
+      'all': { ...validatedOverview.by_window?.['all'], top_favored: dataAll.top_favored, opacity_by_force: opacityByForceAll },
     },
     top_favored: dataAll.top_favored,
     monthly_series: monthlySeries,
+    opacity_by_force: opacityByForceAll,
   };
 
   await fs.writeFile(
@@ -1206,6 +1616,11 @@ export async function buildData() {
       };
     });
 
+  const commercialIntermediaries = computeCommercialIntermediaries({
+    advertisers,
+    advertiserTopRegionsMap,
+  });
+
   const clustersData: ClustersData = {
     last_updated: nowIso,
     layer_a: clusterItemsA,
@@ -1218,9 +1633,15 @@ export async function buildData() {
       'all': { unverified_top_20: unverifiedAll },
     },
   };
+
+  const finalClusters = {
+    ...ClustersSchema.parse(clustersData),
+    commercial_intermediaries: commercialIntermediaries,
+  };
+
   await fs.writeFile(
     path.join(GENERATED_DIR, 'clusters.json'),
-    JSON.stringify(ClustersSchema.parse(clustersData), null, 2)
+    JSON.stringify(finalClusters, null, 2)
   );
 
   // 8. Meta Stats

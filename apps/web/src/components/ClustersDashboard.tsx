@@ -7,6 +7,24 @@ interface Props {
   initialData: ClustersData;
 }
 
+export interface CommercialIntermediaryItem {
+  advertiser_id: string;
+  platform: string;
+  platform_id: string;
+  name: string;
+  total_spend_usd: number;
+  spend_min_usd: number;
+  spend_max_usd: number;
+  total_spend_ars?: number;
+  spend_min_ars?: number;
+  spend_max_ars?: number;
+  ads_count: number;
+  avg_ticket_usd: number;
+  avg_ticket_ars?: number;
+  top_regions: string[];
+  official_library_url: string;
+}
+
 export function classifyUnverifiedSubtype(name: string): string {
   if (/\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa|Greenpeace|AMET)\b/i.test(name)) {
     return 'ONG / Sindicato / Coop';
@@ -40,6 +58,32 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
     }
     return initialData.unverified_top_20;
   }, [initialData, activeWindow]);
+
+  const commercialIntermediaries: CommercialIntermediaryItem[] = useMemo(() => {
+    return (
+      (initialData as any).commercial_intermediaries ||
+      (initialData.by_window && (initialData.by_window[activeWindow] as any)?.commercial_intermediaries) ||
+      []
+    );
+  }, [initialData, activeWindow]);
+
+  const totalGroupSpend = useMemo(() => {
+    return commercialIntermediaries.reduce((acc, item) => {
+      const val =
+        currency === 'usd'
+          ? item.total_spend_usd
+          : item.total_spend_ars ?? item.total_spend_usd * 1200;
+      return acc + val;
+    }, 0);
+  }, [commercialIntermediaries, currency]);
+
+  const totalGroupAds = useMemo(() => {
+    return commercialIntermediaries.reduce((acc, item) => acc + item.ads_count, 0);
+  }, [commercialIntermediaries]);
+
+  const avgTicketGroup = useMemo(() => {
+    return totalGroupAds > 0 ? Math.round(totalGroupSpend / totalGroupAds) : 0;
+  }, [totalGroupSpend, totalGroupAds]);
 
   const hasClusters = initialData.layer_a.length > 0 || initialData.layer_c.length > 0;
 
@@ -331,7 +375,229 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
         )}
       </section>
 
-      {/* 2. SECCIÓN INFERIOR: Cuentas Sin Afiliación Verificada (Mobile Stacked + Desktop Table) */}
+      {/* 2. SECCIÓN INTERMEDIA: Dossier de Agencias e Intermediarios Comerciales */}
+      <section className="bg-white border border-slate-200 rounded overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-slate-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                Agencias e Intermediarios Comerciales
+              </h2>
+              <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+                Consultoras, productoras y agencias de medios (SRL, SAS, S.A.) que compran publicidad política a nombre propio en plataformas digitales.
+              </p>
+            </div>
+            <div className="text-xs text-slate-400 font-mono flex-shrink-0">
+              Top {commercialIntermediaries.length} firmas comerciales
+            </div>
+          </div>
+        </div>
+
+        {/* Franja de KPIs resumida del grupo */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-b border-slate-200 py-4 bg-slate-50/50">
+          <div className="px-4 sm:px-6 py-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              Inversión Acumulada
+            </h3>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              {formatMoney(totalGroupSpend)}
+            </p>
+            <p className="text-xs text-slate-500 mt-1 font-mono">
+              Invertido por intermediarios comerciales
+            </p>
+          </div>
+          <div className="px-4 sm:px-6 py-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              Firmas Detectadas
+            </h3>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              {commercialIntermediaries.length}
+            </p>
+            <p className="text-xs text-slate-500 mt-1 font-mono">
+              Empresas registradas como compradores
+            </p>
+          </div>
+          <div className="px-4 sm:px-6 py-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              Ticket Promedio
+            </h3>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              {formatMoney(avgTicketGroup)} <span className="text-xs font-normal text-slate-500">/ aviso</span>
+            </p>
+            <p className="text-xs text-slate-500 mt-1 font-mono">
+              Sobre {new Intl.NumberFormat('es-AR').format(totalGroupAds)} anuncios totales
+            </p>
+          </div>
+        </div>
+
+        {/* Vista Móvil (< 768px): Filas apiladas sin scroll horizontal */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {commercialIntermediaries.map((item, idx) => {
+            const mid =
+              currency === 'usd'
+                ? item.total_spend_usd
+                : item.total_spend_ars ?? item.total_spend_usd * 1200;
+            const min =
+              currency === 'usd'
+                ? item.spend_min_usd
+                : item.spend_min_ars ?? item.spend_min_usd * 1200;
+            const max =
+              currency === 'usd'
+                ? item.spend_max_usd
+                : item.spend_max_ars ?? item.spend_max_usd * 1200;
+            const ticket =
+              currency === 'usd'
+                ? item.avg_ticket_usd
+                : item.avg_ticket_ars ?? item.avg_ticket_usd * 1200;
+
+            return (
+              <div key={item.advertiser_id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span className="font-mono text-xs font-bold text-slate-400 mt-0.5 w-5 flex-shrink-0">
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 text-sm leading-tight break-words">
+                        {item.name}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-mono text-slate-500">
+                        <span className="uppercase font-semibold text-slate-700">
+                          {item.platform}
+                        </span>
+                        <span>· {new Intl.NumberFormat('es-AR').format(item.ads_count)} avisos</span>
+                        <span>· {formatMoney(ticket)}/aviso</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-right flex-shrink-0">
+                    <div className="font-bold text-slate-900 font-mono text-sm tabular-nums">
+                      {formatMoney(mid)}
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-mono whitespace-nowrap">
+                      Rango: {formatMoney(min)} – {formatMoney(max)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="text-[11px] text-slate-400 font-mono mr-0.5">Jurisdicciones:</span>
+                    {item.top_regions.map((r) => (
+                      <span
+                        key={r}
+                        className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+                      >
+                        {r}
+                      </span>
+                    ))}
+                  </div>
+                  {item.official_library_url && (
+                    <a
+                      href={item.official_library_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-700 hover:underline font-medium whitespace-nowrap"
+                    >
+                      Ver registro &rarr;
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Vista Desktop (>= 768px): Tabla editorial completa */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
+              <tr>
+                <th className="py-3 px-4 w-12 text-center">#</th>
+                <th className="py-3 px-4">Firma / Razón Social</th>
+                <th className="py-3 px-4 text-center">Plataforma</th>
+                <th className="py-3 px-4 text-center">Anuncios</th>
+                <th className="py-3 px-4 text-right">Inversión Total</th>
+                <th className="py-3 px-4 text-right">Ticket Promedio</th>
+                <th className="py-3 px-4">Jurisdicciones Principales</th>
+                <th className="py-3 px-4 text-center">Registro Oficial</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {commercialIntermediaries.map((item, idx) => {
+                const mid =
+                  currency === 'usd'
+                    ? item.total_spend_usd
+                    : item.total_spend_ars ?? item.total_spend_usd * 1200;
+                const min =
+                  currency === 'usd'
+                    ? item.spend_min_usd
+                    : item.spend_min_ars ?? item.spend_min_usd * 1200;
+                const max =
+                  currency === 'usd'
+                    ? item.spend_max_usd
+                    : item.spend_max_ars ?? item.spend_max_usd * 1200;
+                const ticket =
+                  currency === 'usd'
+                    ? item.avg_ticket_usd
+                    : item.avg_ticket_ars ?? item.avg_ticket_usd * 1200;
+
+                return (
+                  <tr key={item.advertiser_id} className="hover:bg-slate-50 transition-colors">
+                    <td className="py-3.5 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
+                    <td className="py-3.5 px-4">
+                      <div className="font-semibold text-slate-900">{item.name}</div>
+                    </td>
+                    <td className="py-3.5 px-4 text-center font-mono text-xs uppercase text-slate-600">
+                      {item.platform}
+                    </td>
+                    <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600 tabular-nums">
+                      {new Intl.NumberFormat('es-AR').format(item.ads_count)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="font-bold text-slate-900 font-mono text-base tabular-nums">{formatMoney(mid)}</div>
+                      <div className="text-xs text-slate-500 font-mono whitespace-nowrap">
+                        Rango: {formatMoney(min)} – {formatMoney(max)}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-mono text-slate-700">
+                      <span className="font-semibold tabular-nums">{formatMoney(ticket)}</span>
+                      <span className="text-xs text-slate-400 ml-1 font-normal">/aviso</span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-wrap gap-1">
+                        {item.top_regions.map((r) => (
+                          <span
+                            key={r}
+                            className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"
+                          >
+                            {r}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 text-center font-mono">
+                      {item.official_library_url && (
+                        <a
+                          href={item.official_library_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-blue-700 hover:underline font-semibold whitespace-nowrap"
+                        >
+                          Ver registro &rarr;
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 3. SECCIÓN INFERIOR: Cuentas Sin Afiliación Verificada (Mobile Stacked + Desktop Table) */}
       <section className="bg-white border border-slate-200 rounded overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
