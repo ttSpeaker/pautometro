@@ -1,5 +1,12 @@
 ---
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { ClustersData, EntityData, OverviewData, TopAdvertiser } from '@gastos/shared';
 import { HeaderControls } from '../components/HeaderControls';
+import { SearchModal, type SearchAccount, type SearchEntity } from '../components/SearchModal';
+import catalog from '../../../../data/entities.json';
+import overviewJson from '../../../../data/generated/overview.json';
+import clustersJson from '../../../../data/generated/clusters.json';
 
 interface Props {
 	title: string;
@@ -17,6 +24,71 @@ const isStaticTimeWindow =
 	pathname === '/metodologia' ||
 	pathname.startsWith('/metodologia/');
 const showWindowControls = !isStaticTimeWindow;
+
+// Índice del buscador global: se arma en build con los mismos JSON estáticos del sitio
+const TYPE_LABELS: Record<EntityData['type'], string> = {
+	party: 'Partido político',
+	coalition: 'Coalición electoral',
+	person: 'Figura política',
+	state_org: 'Organismo estatal',
+	government: 'Gobierno / Organismo estatal',
+	media: 'Medio de comunicación',
+	agency: 'Agencia / Tercero',
+};
+const SPECIAL_JURISDICTIONS: Record<string, string> = {
+	'gobierno-nacional': 'Nacional',
+	'gobierno-caba': 'CABA',
+	'gobierno-pba': 'PBA',
+};
+const getJurisdiction = ({ id, name, type }: EntityData): string | null => {
+	if (type !== 'state_org' && type !== 'government') return null;
+	return SPECIAL_JURISDICTIONS[id] ?? name.replace(/^Gobierno (de la Provincia )?(del? )?/i, '');
+};
+
+const catalogEntities = catalog.entities as unknown as EntityData[];
+const overview = overviewJson as unknown as OverviewData;
+const clusters = clustersJson as unknown as ClustersData & {
+	commercial_intermediaries?: Array<{ advertiser_id: string; name: string }>;
+};
+
+// Solo se enlazan entidades con ficha generada (mismo origen que /entidad/[slug])
+const entityFiles = new Set(
+	await fs.readdir(path.resolve(process.cwd(), '../../data/generated/entities'))
+);
+const searchEntities: SearchEntity[] = catalogEntities
+	.filter((entity) => entityFiles.has(`${entity.id}.json`))
+	.map((entity) => ({
+		id: entity.id,
+		name: entity.name,
+		typeLabel: TYPE_LABELS[entity.type],
+		jurisdiction: getJurisdiction(entity),
+		aliases: (entity.aliases ?? []).filter((alias) => alias !== entity.name),
+	}));
+
+const officialIds = new Set(
+	catalogEntities.flatMap(({ official_accounts: accounts }) =>
+		Array.isArray(accounts) ? accounts : [...(accounts?.google ?? []), ...(accounts?.meta ?? [])]
+	)
+);
+const accountsByKey = new Map<string, SearchAccount>();
+const addAccount = (key: string, name: string) => {
+	const [platform, platformId] = key.split(':');
+	if ((platform !== 'google' && platform !== 'meta') || !platformId || !name) return;
+	if (officialIds.has(platformId) || accountsByKey.has(key)) return;
+	accountsByKey.set(key, { platform, platformId, name });
+};
+const addAdvertisers = (list: TopAdvertiser[] = []) => list.forEach(({ id, name }) => addAccount(id, name));
+
+addAdvertisers(clusters.unverified_top_20);
+addAdvertisers(overview.top_advertisers.unverified);
+Object.values(clusters.by_window ?? {}).forEach((data) => addAdvertisers(data?.unverified_top_20));
+Object.values(overview.by_window ?? {}).forEach((data) => addAdvertisers(data?.top_advertisers.unverified));
+clusters.commercial_intermediaries?.forEach(({ advertiser_id, name }) => addAccount(advertiser_id, name));
+[...clusters.layer_a, ...clusters.layer_c]
+	.flatMap((cluster) => cluster.members)
+	.filter((member) => !member.is_official)
+	.forEach(({ advertiser_id, name }) => addAccount(advertiser_id, name));
+const searchAccounts = [...accountsByKey.values()];
 ---
 
 <!doctype html>
@@ -37,8 +109,8 @@ const showWindowControls = !isStaticTimeWindow;
 		<meta name="twitter:image" content={new URL(STATIC_OG_IMAGE, Astro.site || Astro.url.origin)} />
 	</head>
 	<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col selection:bg-[#111827] selection:text-white tabular-nums overflow-x-hidden">
-		<!-- Desktop Header (md+) -->
-		<header class="hidden md:block sticky top-0 z-50 bg-white border-b border-slate-200">
+		<!-- Desktop Header (lg+) -->
+		<header class="hidden lg:block sticky top-0 z-50 bg-white border-b border-slate-200">
 			<div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
 				<div class="flex items-center gap-6">
 					<a href="/" class="font-extrabold text-lg tracking-tight hover:opacity-80 transition-opacity whitespace-nowrap text-slate-900">
@@ -51,25 +123,44 @@ const showWindowControls = !isStaticTimeWindow;
 						<a href="/metodologia" class="hover:text-slate-900 transition-colors">Metodología</a>
 					</nav>
 				</div>
-				<div class="flex items-center gap-4">
+				<div class="flex items-center gap-3">
+					<button
+						type="button"
+						data-search-open
+						aria-haspopup="dialog"
+						aria-keyshortcuts="Meta+K Control+K /"
+						title="Buscar (⌘K, Ctrl+K o /)"
+						class="inline-flex items-center gap-3 h-9 px-2.5 rounded border border-slate-200 bg-white text-xs text-slate-600 whitespace-nowrap hover:border-slate-400 hover:text-slate-900 transition-colors"
+					>
+						Buscar...
+						<kbd class="font-mono text-[11px] text-slate-500">⌘K</kbd>
+					</button>
 					<HeaderControls client:load showWindowControls={showWindowControls} />
 				</div>
 			</div>
 		</header>
 
-		<!-- Mobile Header (< md): 2 clean rows -->
-		<header class="md:hidden bg-white border-b border-slate-200">
+		<!-- Mobile Header (< lg): 2 clean rows -->
+		<header class="lg:hidden bg-white border-b border-slate-200">
 			<!-- Row 1: Brand + horizontal scrollable nav links -->
 			<div class="px-4 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100">
 				<a href="/" class="font-extrabold text-base tracking-tight text-slate-900 whitespace-nowrap flex-shrink-0">
 					Pautómetro
 				</a>
-				<nav class="flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-semibold text-slate-600 py-1">
+				<nav class="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-semibold text-slate-600 py-1">
 					<a href="/" class="hover:text-slate-900 transition-colors">Portada</a>
 					<a href="/mapa" class="hover:text-slate-900 transition-colors">Mapa</a>
 					<a href="/clusters" class="hover:text-slate-900 transition-colors">Pauta Coordinada</a>
 					<a href="/metodologia" class="hover:text-slate-900 transition-colors">Metodología</a>
 				</nav>
+				<button
+					type="button"
+					data-search-open
+					aria-haspopup="dialog"
+					class="flex-shrink-0 min-h-[40px] px-2.5 rounded border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+				>
+					Buscar
+				</button>
 			</div>
 			<!-- Row 2: Sticky full-width filter bar -->
 			<div class="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-1.5 flex items-center justify-between">
@@ -94,5 +185,7 @@ const showWindowControls = !isStaticTimeWindow;
 				</div>
 			</div>
 		</footer>
+
+		<SearchModal client:load entities={searchEntities} accounts={searchAccounts} />
 	</body>
 </html>

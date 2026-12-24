@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import * as echarts from 'echarts';
 import { $currency, $window } from '../stores/filterStore';
-import type { EntityDetailData } from '@gastos/shared';
+import type { AdSnapshot, EntityDetailData } from '@gastos/shared';
+import { ExportButton, type ExportRow } from './ExportButton';
 
 interface Props {
   entity: EntityDetailData;
@@ -64,6 +65,17 @@ function cleanQuote(text: string | null | undefined): string {
   return `"${cleaned}"`;
 }
 
+/**
+ * Enlace público al anuncio. Los snapshot_url de Meta pueden incluir el access_token de la API,
+ * que no debe quedar en los archivos descargados.
+ */
+function getPublicAdUrl(ad: AdSnapshot): string {
+  if (ad.platform === 'meta') {
+    return `https://www.facebook.com/ads/library/?id=${ad.id.replace(/^meta:/, '')}`;
+  }
+  return ad.snapshot_url;
+}
+
 export const EntityDashboard: React.FC<Props> = ({ entity }) => {
   const currency = useStore($currency);
   const activeWindow = useStore($window);
@@ -113,6 +125,29 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
 
   const kpis = currentWindowData.kpis;
   const currentTopAds = currentWindowData.top_ads;
+
+  const getExportRows = (): ExportRow[] =>
+    currentTopAds.map((ad: AdSnapshot & { advertiser_name?: string; is_official?: boolean }) => ({
+      anuncio_id: ad.id,
+      entidad_id: entity.id,
+      entidad: entity.name,
+      ventana: activeWindow,
+      plataforma: ad.platform,
+      anunciante: ad.advertiser_name,
+      cuenta_oficial: ad.is_official,
+      postura: ad.stance,
+      categoria: ad.category,
+      formato: ad.format,
+      gasto_usd_min: ad.spend_usd_min,
+      gasto_usd_max: ad.spend_usd_max,
+      gasto_usd_punto_medio: ad.spend_usd_midpoint,
+      gasto_ars_min: ad.spend_ars_min,
+      gasto_ars_max: ad.spend_ars_max,
+      gasto_ars_punto_medio: ad.spend_ars_midpoint,
+      cita_evidencia: ad.evidence_quote,
+      modelo: ad.model_version,
+      url_biblioteca_oficial: getPublicAdUrl(ad),
+    }));
 
   // 1. Weekly Evolution Chart with Electoral Milestones
   useEffect(() => {
@@ -453,11 +488,18 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
 
       {/* Archivo Documental de Anuncios estilo ProPublica */}
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 mb-16">
-        <div className="border-b border-slate-200 pb-4 mb-6">
-          <h2 className="text-xl font-bold text-slate-900">Archivo Documental de Anuncios Monitoreados</h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Registro auditable de anuncios analizados con cita textual de evidencia y acceso directo a la biblioteca oficial.
-          </p>
+        <div className="border-b border-slate-200 pb-4 mb-6 flex flex-col sm:flex-row items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">Archivo Documental de Anuncios Monitoreados</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Registro auditable de anuncios analizados con cita textual de evidencia y acceso directo a la biblioteca oficial.
+            </p>
+          </div>
+          <ExportButton
+            dataset={`anuncios-${entity.id}`}
+            getRows={getExportRows}
+            disabled={currentTopAds.length === 0}
+          />
         </div>
 
         {currentTopAds.length === 0 ? (

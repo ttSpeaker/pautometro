@@ -4,6 +4,7 @@ import * as echarts from 'echarts';
 import { $currency, $window } from '../stores/filterStore';
 import provincesGeoJson from '../data/argentina-provinces.json';
 import type { ProvincesData, ProvinceData } from '@gastos/shared';
+import { ExportButton, type ExportRow } from './ExportButton';
 
 interface Props {
   initialData: ProvincesData;
@@ -35,6 +36,21 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       return acc + (currency === 'usd' ? p.spend_usd_midpoint : p.spend_ars_midpoint);
     }, 0);
   }, [provinces, currency]);
+
+  const getExportRows = (): ExportRow[] =>
+    provinces.map((p, idx) => ({
+      posicion: idx + 1,
+      jurisdiccion_id: p.province_id,
+      jurisdiccion: p.name,
+      ventana: activeWindow,
+      gasto_usd_min: p.spend_usd_min,
+      gasto_usd_max: p.spend_usd_max,
+      gasto_usd_punto_medio: p.spend_usd_midpoint,
+      gasto_ars_min: p.spend_ars_min,
+      gasto_ars_max: p.spend_ars_max,
+      gasto_ars_punto_medio: p.spend_ars_midpoint,
+      actualizado: initialData.last_updated,
+    }));
 
   const formatMoney = (val: number) => {
     if (currency === 'usd') {
@@ -196,11 +212,14 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
         {/* Panel Lateral: Ranking por Distrito con Acordeón Inline (5 cols) */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <div className="bg-white border border-slate-200 rounded overflow-hidden flex-grow flex flex-col">
-            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider font-mono">
                 Ranking de Jurisdicciones
               </h3>
-              <span className="text-xs text-slate-500 font-mono">24 distritos</span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-500 font-mono">24 distritos</span>
+                <ExportButton dataset="jurisdicciones" getRows={getExportRows} disabled={provinces.length === 0} />
+              </div>
             </div>
 
             <div className="divide-y divide-slate-100 overflow-y-auto max-h-[580px]">
