@@ -1,0 +1,25 @@
+packages/build-data/src/json-builder.ts
+  s_0e7614050654d6::t_62aedfbbcd4232 279-284
+  s_0e7614050654d6::t_60861190e6fa50 1171-1172
+  s_0e7614050654d6::t_6fc061f31f2817 1119-1120
+status.md
+  s_0e7614050654d6::t_44438f4a8f6505 15
+apps/web/src/components/ClustersDashboard.tsx
+  s_0e7614050654d6::t_364f41746e60a4 226-231,253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5103ae9fbbe78fc167470f40442790a0e2b14f08",
+  "prompts": {},
+  "sessions": {
+    "s_0e7614050654d6": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "ec09673e-45c8-4557-b1a6-92ce0012258b",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
