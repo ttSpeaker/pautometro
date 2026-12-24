@@ -3,29 +3,26 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Metodología y Transparencia | Pauta Política Argentina">
-	<div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-		<header class="mb-10">
-			<div class="inline-block px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-mono font-medium rounded mb-3">
-				Transparencia, Criterios y Pipeline Técnico
-			</div>
-			<h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 mb-3">
+	<div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+		<header class="mb-8 sm:mb-10">
+			<h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-3">
 				Metodología y Fuentes
 			</h1>
-			<p class="text-base sm:text-lg text-gray-600">
+			<p class="text-base sm:text-lg text-slate-600 leading-relaxed">
 				Principios irrenunciables del monitor cívico: datos oficiales verificables, cero sesgo editorial, trazabilidad exhaustiva y código 100% abierto.
 			</p>
 		</header>
 
 		<article class="space-y-8">
 			{/* 1. Fuentes oficiales */}
-			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">1. Fuentes Oficiales de Datos</h2>
-				<p className="text-sm text-gray-700 leading-relaxed mb-4">
+			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
+				<h2 className="text-xl font-bold text-slate-900 mb-3">1. Fuentes Oficiales de Datos</h2>
+				<p className="text-sm text-slate-700 leading-relaxed mb-4">
 					La plataforma procesa exclusivamente datos provistos por las dos principales plataformas de publicidad digital en Argentina:
 				</p>
-				<ul className="text-sm text-gray-700 space-y-2 list-disc pl-5">
+				<ul className="list-disc pl-5 space-y-2 text-sm text-slate-700 leading-relaxed">
 					<li>
-						<b>Google Political Ads:</b> Registros oficiales del <i>Google Ads Transparency Center</i> (disponibles en Google BigQuery <code>bigquery-public-data.google_political_ads</code> y en el archivo oficial descargable). Contiene anunciantes verificados y segmentación geográfica por provincia.
+						<b>Google Ads Transparency Center:</b> Datos de anuncios políticos y electorales archivados en BigQuery público (<code>bigquery-public-data.google_political_ads</code>) y el dataset oficial consolidado para Argentina.
 					</li>
 					<li>
 						<b>Meta Ad Library API:</b> Registros de avisos clasificados sobre temas sociales, elecciones o política en Facebook e Instagram, extraídos a través de la API oficial de Graph (<code>/ads_archive</code>) con país <code>AR</code>.
@@ -34,9 +31,9 @@ import Layout from '../layouts/Layout.astro';
 			</section>
 
 			{/* 2. Rangos Oficiales y Deflación MEP */}
-			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">2. Rangos Oficiales y Conversión a USD MEP</h2>
-				<div className="space-y-3 text-sm text-gray-700 leading-relaxed">
+			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
+				<h2 className="text-xl font-bold text-slate-900 mb-3">2. Rangos Oficiales y Conversión a USD MEP</h2>
+				<div className="space-y-3 text-sm text-slate-700 leading-relaxed">
 					<p>
 						<b>Rangos, nunca cifras falsamente exactas:</b> Ni Meta ni Google proveen el importe exacto al centavo gastado en cada aviso publicitario individual. En su lugar, publican bandas (ej. $1.000 a $4.999 ARS). Esta plataforma respeta esa restricción: exhibe siempre el <b>rango oficial (mínimo – máximo)</b> junto al <b>punto medio matemático</b> como valor de referencia.
 					</p>
@@ -47,9 +44,9 @@ import Layout from '../layouts/Layout.astro';
 			</section>
 
 			{/* 3. Clasificación con IA y Trazabilidad */}
-			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">3. Clasificación Automática de Anuncios</h2>
-				<div className="space-y-3 text-sm text-gray-700 leading-relaxed">
+			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
+				<h2 className="text-xl font-bold text-slate-900 mb-3">3. Clasificación Automática de Anuncios</h2>
+				<div className="space-y-3 text-sm text-slate-700 leading-relaxed">
 					<p>
 						Para categorizar la postura (a favor, en contra o neutral) y los temas de cada anuncio, se utiliza un pipeline automatizado con modelos de lenguaje a través de OpenRouter:
 					</p>
@@ -62,9 +59,9 @@ import Layout from '../layouts/Layout.astro';
 			</section>
 
 			{/* 4. Cero Atribución sin Prueba */}
-			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">4. Cero Atribución Sin Prueba Documentada</h2>
-				<div className="space-y-3 text-sm text-gray-700 leading-relaxed">
+			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
+				<h2 className="text-xl font-bold text-slate-900 mb-3">4. Cero Atribución Sin Prueba Documentada</h2>
+				<div className="space-y-3 text-sm text-slate-700 leading-relaxed">
 					<p>
 						Ninguna página o anunciante se atribuye a un candidato, partido o funcionario sin prueba documental pública (descargo legal en centros de transparencia, sitio web oficial del partido o resolución de la Cámara Nacional Electoral).
 					</p>
@@ -75,9 +72,9 @@ import Layout from '../layouts/Layout.astro';
 			</section>
 
 			{/* 5. Motor de Bloques Coordinados */}
-			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">5. Detección de Bloques Coordinados (Clustering)</h2>
-				<div className="space-y-3 text-sm text-gray-700 leading-relaxed">
+			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
+				<h2 className="text-xl font-bold text-slate-900 mb-3">5. Detección de Bloques Coordinados de Pauta</h2>
+				<div className="space-y-3 text-sm text-slate-700 leading-relaxed">
 					<p>
 						El motor de detección opera en dos capas complementarias en TypeScript puro, sin heurísticas subjetivas:
 					</p>
@@ -89,9 +86,9 @@ import Layout from '../layouts/Layout.astro';
 			</section>
 
 			{/* 6. Repositorio y Auditoría Cívica */}
-			<section className="bg-white p-6 sm:p-8 border border-gray-200 rounded shadow-sm">
-				<h2 className="text-xl font-bold text-gray-900 mb-3">6. Auditoría y Código Abierto</h2>
-				<p className="text-sm text-gray-700 leading-relaxed mb-4">
+			<section className="bg-white p-6 sm:p-8 border border-slate-200 rounded">
+				<h2 className="text-xl font-bold text-slate-900 mb-3">6. Auditoría y Código Abierto</h2>
+				<p className="text-sm text-slate-700 leading-relaxed mb-4">
 					El código de este monitor, las definiciones de entidades y los pipelines de procesamiento son completamente públicos y reproducibles bajo licencia open-source.
 				</p>
 				<div className="flex flex-wrap gap-4 pt-2">
@@ -99,7 +96,7 @@ import Layout from '../layouts/Layout.astro';
 						href="https://github.com/ttSpeaker/pautometro"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-xs font-semibold rounded text-gray-900 bg-white hover:bg-gray-50"
+						className="inline-flex items-center px-4 py-2 border border-slate-300 text-xs font-semibold rounded text-slate-900 bg-white hover:bg-slate-50"
 					>
 						Ver código en GitHub &rarr;
 					</a>
@@ -107,7 +104,7 @@ import Layout from '../layouts/Layout.astro';
 						href="https://github.com/ttSpeaker/pautometro/issues/new"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-xs font-semibold rounded text-gray-900 bg-white hover:bg-gray-50"
+						className="inline-flex items-center px-4 py-2 border border-slate-300 text-xs font-semibold rounded text-slate-900 bg-white hover:bg-slate-50"
 					>
 						Aportar evidencia o reportar un error &rarr;
 					</a>

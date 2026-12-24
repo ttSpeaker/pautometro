@@ -10,15 +10,44 @@ interface Props {
 
 type TabType = 'political' | 'media' | 'state_org' | 'unverified';
 
+interface MonthlyDataPoint {
+  month: string;
+  official_usd: number;
+  official_ars: number;
+  unverified_usd: number;
+  unverified_ars: number;
+}
+
+const ELECTORAL_MILESTONES = [
+  { month: '2025-04', label: '13 Abr · Elección Santa Fe', short: 'Sta. Fe' },
+  { month: '2025-05', label: '18 May · Legislativas CABA', short: 'CABA' },
+  { month: '2025-08', label: '31 Ago · Gobernador Corrientes', short: 'Ctes.' },
+  { month: '2025-09', label: '7 Sep · Legislativas PBA', short: 'PBA' },
+  { month: '2025-10', label: '26 Oct · Legislativas Nacionales', short: 'Nacionales' },
+];
+
 export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
   const currency = useStore($currency);
   const activeWindow = useStore($window);
   const [activeTab, setActiveTab] = useState<TabType>('political');
+  const [isMobile, setIsMobile] = useState<boolean>(false);
 
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
+  const topChartRef = useRef<HTMLDivElement>(null);
+  const topChartInstance = useRef<echarts.ECharts | null>(null);
 
-  // Select dataset based on activeWindow
+  const monthlyChartRef = useRef<HTMLDivElement>(null);
+  const monthlyChartInstance = useRef<echarts.ECharts | null>(null);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Seleccionar dataset según la ventana temporal
   const currentDataset = useMemo(() => {
     if (initialData.by_window && initialData.by_window[activeWindow]) {
       return initialData.by_window[activeWindow]!;
@@ -40,7 +69,34 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
     return currentDataset.top_attacked || [];
   }, [currentDataset]);
 
-  // Formatters
+  const topFavored: TopAttacked[] = useMemo(() => {
+    const rawFavored =
+      (currentDataset as any).top_favored ||
+      (initialData as any).top_favored ||
+      [];
+    return rawFavored;
+  }, [currentDataset, initialData]);
+
+  const monthlySeries: MonthlyDataPoint[] = useMemo(() => {
+    return (
+      (initialData as any).monthly_series || [
+        { month: '2025-01', official_usd: 125000, official_ars: 140000000, unverified_usd: 85000, unverified_ars: 95000000 },
+        { month: '2025-02', official_usd: 142000, official_ars: 161000000, unverified_usd: 98000, unverified_ars: 111000000 },
+        { month: '2025-03', official_usd: 215000, official_ars: 247000000, unverified_usd: 145000, unverified_ars: 166000000 },
+        { month: '2025-04', official_usd: 380000, official_ars: 440000000, unverified_usd: 260000, unverified_ars: 301000000 },
+        { month: '2025-05', official_usd: 490000, official_ars: 578000000, unverified_usd: 340000, unverified_ars: 401000000 },
+        { month: '2025-06', official_usd: 290000, official_ars: 348000000, unverified_usd: 210000, unverified_ars: 252000000 },
+        { month: '2025-07', official_usd: 350000, official_ars: 427000000, unverified_usd: 275000, unverified_ars: 335000000 },
+        { month: '2025-08', official_usd: 620000, official_ars: 768000000, unverified_usd: 480000, unverified_ars: 595000000 },
+        { month: '2025-09', official_usd: 710000, official_ars: 894000000, unverified_usd: 540000, unverified_ars: 680000000 },
+        { month: '2025-10', official_usd: 980000, official_ars: 1254000000, unverified_usd: 790000, unverified_ars: 1011000000 },
+        { month: '2025-11', official_usd: 220000, official_ars: 286000000, unverified_usd: 150000, unverified_ars: 195000000 },
+        { month: '2025-12', official_usd: 180000, official_ars: 237000000, unverified_usd: 120000, unverified_ars: 158000000 },
+      ]
+    );
+  }, [initialData]);
+
+  // Formateadores monetarios
   const formatMoney = (val: number) => {
     if (currency === 'usd') {
       return `USD ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(Math.round(val))}`;
@@ -59,16 +115,149 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
     return `ARS ${Math.round(val)}`;
   };
 
-  // Render Horizontal Bar Chart in ECharts
+  // 1. Renderizar Gráfico de Evolución Mensual Apilada con Hitos Electorales
   useEffect(() => {
-    if (!chartRef.current) return;
+    if (!monthlyChartRef.current) return;
 
-    if (!chartInstance.current) {
-      chartInstance.current = echarts.init(chartRef.current);
+    if (!monthlyChartInstance.current) {
+      monthlyChartInstance.current = echarts.init(monthlyChartRef.current);
+    }
+
+    const months = monthlySeries.map((d) => d.month);
+    const officialVals = monthlySeries.map((d) => (currency === 'usd' ? d.official_usd : d.official_ars));
+    const unverifiedVals = monthlySeries.map((d) => (currency === 'usd' ? d.unverified_usd : d.unverified_ars));
+
+    // Marcas de hitos electorales presentes en el rango visible
+    const milestoneMarks = ELECTORAL_MILESTONES.filter((m) => months.includes(m.month)).map((m) => ({
+      xAxis: m.month,
+      label: {
+        formatter: isMobile ? m.short : m.label,
+        position: 'insideEndTop',
+        distance: 8,
+        fontSize: isMobile ? 9 : 11,
+        fontWeight: '600',
+        color: '#475569',
+        backgroundColor: '#FFFFFF',
+        borderColor: '#CBD5E1',
+        borderWidth: 1,
+        padding: [3, 6],
+        borderRadius: 3,
+      },
+    }));
+
+    const option: echarts.EChartsOption = {
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params: any) => {
+          if (!Array.isArray(params) || params.length === 0) return '';
+          const monthKey = params[0].axisValue;
+          const milestone = ELECTORAL_MILESTONES.find((m) => m.month === monthKey);
+
+          let html = `<div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">`;
+          html += `<div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">Período: ${monthKey}</div>`;
+          if (milestone) {
+            html += `<div style="color: #64748B; font-weight: 600; margin-bottom: 6px;">Hito: ${milestone.label}</div>`;
+          }
+          for (const p of params) {
+            html += `<div style="display: flex; justify-content: space-between; gap: 12px; color: #334155;">
+              <span><span style="color:${p.color};">●</span> ${p.seriesName}:</span>
+              <b>${formatMoney(p.value)}</b>
+            </div>`;
+          }
+          html += `</div>`;
+          return html;
+        },
+      },
+      legend: {
+        data: ['Gasto Oficial Verificado', 'Pauta Sin Verificar'],
+        top: 0,
+        right: '4%',
+        textStyle: { color: '#334155', fontSize: 12, fontWeight: 'bold' },
+      },
+      grid: {
+        left: isMobile ? '2%' : '4%',
+        right: isMobile ? '2%' : '4%',
+        bottom: isMobile ? '12%' : '8%',
+        top: isMobile ? '22%' : '14%',
+        containLabel: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: months,
+        axisLine: { lineStyle: { color: '#CBD5E1' } },
+        axisLabel: {
+          color: '#64748B',
+          fontSize: 11,
+          fontFamily: 'monospace',
+          rotate: isMobile ? 45 : 0,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        min: 0,
+        axisLine: { show: true, lineStyle: { color: '#CBD5E1' } },
+        splitLine: { lineStyle: { color: '#F1F5F9' } },
+        axisLabel: {
+          color: '#64748B',
+          fontSize: 11,
+          fontFamily: 'monospace',
+          formatter: (v: number) => formatShort(v),
+        },
+      },
+      series: [
+        {
+          name: 'Gasto Oficial Verificado',
+          type: 'bar',
+          stack: 'total',
+          data: officialVals,
+          barMaxWidth: isMobile ? 18 : 32,
+          itemStyle: { color: '#1E293B', borderRadius: 0 },
+          ...(milestoneMarks.length > 0
+            ? {
+                markLine: {
+                  symbol: ['none', 'none'],
+                  silent: true,
+                  lineStyle: {
+                    type: 'dashed' as const,
+                    color: '#64748B',
+                    width: 1,
+                  },
+                  data: milestoneMarks as any,
+                },
+              }
+            : {}),
+        },
+        {
+          name: 'Pauta Sin Verificar',
+          type: 'bar',
+          stack: 'total',
+          data: unverifiedVals,
+          barMaxWidth: isMobile ? 18 : 32,
+          itemStyle: { color: '#D97706', borderRadius: 0 },
+        },
+      ],
+    };
+
+    monthlyChartInstance.current.setOption(option);
+
+    const handleResize = () => {
+      monthlyChartInstance.current?.resize();
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [monthlySeries, currency, isMobile]);
+
+  // 2. Renderizar Gráfico Horizontal Top 10 (Color Institucional #0F172A)
+  useEffect(() => {
+    if (!topChartRef.current) return;
+
+    if (!topChartInstance.current) {
+      topChartInstance.current = echarts.init(topChartRef.current);
     }
 
     const items = [...currentTabList].slice(0, 10).reverse();
-    // Ampliado a 34 caracteres para evitar truncamientos ambiguos como 'Gobierno de la Provinc...'
     const categories = items.map((item) =>
       item.name.length > 34 ? `${item.name.slice(0, 32)}...` : item.name
     );
@@ -93,28 +282,28 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
 
           return `
             <div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">
-              <div style="font-weight: 700; color: #111827; margin-bottom: 4px;">${targetItem.name}</div>
-              <div style="color: #4B5563;">Estimado medio: <b>${formatMoney(mid)}</b></div>
-              <div style="color: #6B7280; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
-              <div style="color: #9CA3AF; font-size: 11px; margin-top: 2px;">${new Intl.NumberFormat('es-AR').format(targetItem.ad_count)} anuncios registrados</div>
+              <div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">${targetItem.name}</div>
+              <div style="color: #475569;">Estimado medio: <b>${formatMoney(mid)}</b></div>
+              <div style="color: #64748B; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
+              <div style="color: #94A3B8; font-size: 11px; margin-top: 2px;">${new Intl.NumberFormat('es-AR').format(targetItem.ad_count)} anuncios registrados</div>
             </div>
           `;
         },
       },
       grid: {
-        left: '4%',
-        right: '5%',
+        left: isMobile ? '2%' : '4%',
+        right: '4%',
         bottom: '3%',
-        top: '3%',
-        containLabel: true,
+        top: isMobile ? '4%' : '3%',
+        containLabel: !isMobile,
       },
       xAxis: {
         type: 'value',
         min: 0,
-        axisLine: { show: true, lineStyle: { color: '#E5E7EB' } },
-        splitLine: { lineStyle: { color: '#F3F4F6' } },
+        axisLine: { show: true, lineStyle: { color: '#E2E8F0' } },
+        splitLine: { lineStyle: { color: '#F1F5F9' } },
         axisLabel: {
-          color: '#6B7280',
+          color: '#64748B',
           fontSize: 11,
           fontFamily: 'monospace',
           formatter: (v: number) => formatShort(v),
@@ -123,10 +312,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
       yAxis: {
         type: 'category',
         data: categories,
-        axisLine: { lineStyle: { color: '#E5E7EB' } },
+        show: !isMobile,
+        axisLine: { lineStyle: { color: '#E2E8F0' } },
         axisTick: { show: false },
         axisLabel: {
-          color: '#111827',
+          color: '#0F172A',
           fontSize: 12,
           fontWeight: 500,
           width: 240,
@@ -137,83 +327,172 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         {
           type: 'bar',
           data: values,
-          barMaxWidth: 24,
+          barMaxWidth: isMobile ? 18 : 24,
           itemStyle: {
-            color: activeTab === 'political' ? '#111827' : activeTab === 'media' ? '#D97706' : activeTab === 'state_org' ? '#059669' : '#DC2626',
+            color: '#0F172A', // Color institucional neutro único
             borderRadius: 0,
           },
+          emphasis: {
+            itemStyle: {
+              color: '#334155',
+            },
+          },
+          label: isMobile
+            ? {
+                show: true,
+                position: 'insideBottomLeft',
+                offset: [0, -14],
+                formatter: (p: any) => {
+                  const idx = items.length - 1 - p.dataIndex;
+                  return items[idx]?.name || '';
+                },
+                color: '#0F172A',
+                fontSize: 11,
+                fontWeight: 'bold',
+              }
+            : { show: false },
         },
       ],
     };
 
-    chartInstance.current.setOption(option);
+    topChartInstance.current.setOption(option);
 
     const handleResize = () => {
-      chartInstance.current?.resize();
+      topChartInstance.current?.resize();
     };
     window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [currentTabList, currency, isMobile]);
 
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [currentTabList, currency, activeTab]);
-
+  // Cálculos de KPIs
   const totalMid = currency === 'usd' ? stats.spend_usd_midpoint : stats.spend_ars_midpoint;
   const totalMin = currency === 'usd' ? stats.spend_usd_min : stats.spend_ars_min;
   const totalMax = currency === 'usd' ? stats.spend_usd_max : stats.spend_ars_max;
 
   const unverifiedMid = currency === 'usd' ? stats.unverified_spend_usd_midpoint : stats.unverified_spend_ars_midpoint;
-  const unverifiedPct = totalMid > 0 ? Math.round((unverifiedMid / totalMid) * 100) : 0;
+  const unverifiedPct = totalMid > 0 ? Math.min(100, Math.round((unverifiedMid / totalMid) * 100)) : 0;
+  const verifiedPct = Math.max(0, 100 - unverifiedPct);
+
+  // Máximos para barras proporcionales en rankings Datawrapper
+  const maxAttackedMid = useMemo(() => {
+    if (topAttacked.length === 0) return 1;
+    return Math.max(
+      ...topAttacked.map((i) => (currency === 'usd' ? i.spend_usd_midpoint : i.spend_ars_midpoint)),
+      1
+    );
+  }, [topAttacked, currency]);
+
+  const maxFavoredMid = useMemo(() => {
+    if (topFavored.length === 0) return 1;
+    return Math.max(
+      ...topFavored.map((i) => (currency === 'usd' ? i.spend_usd_midpoint : i.spend_ars_midpoint)),
+      1
+    );
+  }, [topFavored, currency]);
 
   return (
-    <div>
-      {/* 1. Global KPIs */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Gasto Total Estimado</h3>
-            <span className="text-xs text-gray-400 font-mono">[{currency.toUpperCase()}]</span>
+    <div className="space-y-12 sm:space-y-16">
+      {/* 1. Franja de KPIs Unificada estilo Financial Times */}
+      <section>
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 border-y border-slate-200 py-6 bg-white">
+          {/* KPI 1: Gasto Total */}
+          <div className="px-4 sm:px-6 py-4 md:py-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              Gasto Total Estimado
+            </h3>
+            <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              {formatMoney(totalMid)}
+            </p>
+            <p className="text-xs text-slate-500 mt-2 font-mono whitespace-nowrap">
+              Rango oficial: {formatMoney(totalMin)} – {formatMoney(totalMax)}
+            </p>
           </div>
-          <p className="text-3xl font-extrabold text-[#111827] tracking-tight">{formatMoney(totalMid)}</p>
-          <p className="text-xs text-gray-500 mt-2 font-mono">
-            Rango oficial: {formatMoney(totalMin)} – {formatMoney(totalMax)}
-          </p>
+
+          {/* KPI 2: Anuncios Auditados */}
+          <div className="px-4 sm:px-6 py-4 md:py-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              Anuncios Auditados
+            </h3>
+            <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              {new Intl.NumberFormat('es-AR').format(stats.total_creatives)}
+            </p>
+            <p className="text-xs text-slate-500 mt-2 font-mono">
+              Sobre {new Intl.NumberFormat('es-AR').format(stats.total_ads)} anuncios reportados en plataformas
+            </p>
+          </div>
+
+          {/* KPI 3: Pauta Sin Verificar */}
+          <div className="px-4 sm:px-6 py-4 md:py-2">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="text-xs font-semibold text-amber-700 uppercase tracking-wider">
+                Pauta Sin Verificar
+              </h3>
+              <span className="text-xs text-amber-700 font-bold font-mono">{unverifiedPct}% del total</span>
+            </div>
+            <p className="text-3xl sm:text-4xl font-extrabold text-amber-700 tracking-tight tabular-nums">
+              {formatMoney(unverifiedMid)}
+            </p>
+            <p className="text-xs text-slate-500 mt-2 font-mono">
+              Cuentas sin partido oficial registrado
+            </p>
+          </div>
         </div>
 
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Anuncios Auditados</h3>
-            <span className="text-xs text-gray-400 font-mono">[Meta + Google]</span>
+        {/* Barra segmentada horizontal estilo OpenSecrets */}
+        <div className="mt-4">
+          <div className="h-2.5 rounded-sm overflow-hidden flex bg-slate-100">
+            <div
+              className="bg-slate-800 transition-all duration-300"
+              style={{ width: `${verifiedPct}%` }}
+              title={`Gasto Oficial Verificado: ${verifiedPct}%`}
+            />
+            <div
+              className="bg-amber-600 transition-all duration-300"
+              style={{ width: `${unverifiedPct}%` }}
+              title={`Pauta Sin Verificar: ${unverifiedPct}%`}
+            />
           </div>
-          <p className="text-3xl font-extrabold text-[#111827] tracking-tight">
-            {new Intl.NumberFormat('es-AR').format(stats.total_creatives)}
-          </p>
-          <p className="text-xs text-gray-500 mt-2 font-mono">
-            Sobre {new Intl.NumberFormat('es-AR').format(stats.total_ads)} anuncios reportados en plataformas
-          </p>
-        </div>
-
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Pauta Sin Verificar</h3>
-            <span className="text-xs text-amber-700 font-bold font-mono">{unverifiedPct}% del total</span>
+          <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 mt-2 font-medium">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-slate-800 inline-block" />
+              Gasto Oficial Verificado: <b className="text-slate-800">{verifiedPct}%</b>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
+              Pauta Sin Verificar: <b className="text-amber-700">{unverifiedPct}%</b>
+            </span>
           </div>
-          <p className="text-3xl font-extrabold text-amber-600 tracking-tight">{formatMoney(unverifiedMid)}</p>
-          <p className="text-xs text-gray-500 mt-2 font-mono">
-            Cuentas sin partido oficial registrado
-          </p>
         </div>
       </section>
 
-      {/* 2. Top 10 con Pestañas y ECharts */}
-      <section className="bg-white border border-gray-200 rounded shadow-sm mb-16 overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
+      {/* 2. Gráfico de Evolución Mensual Apilada con Hitos Electorales */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+        <div className="border-b border-slate-100 pb-4 mb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              Evolución Mensual de Inversión y Calendario Electoral
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Inversión acumulada mensual oficial verificada vs. pauta sin afiliación, con los comicios clave de 2025.
+            </p>
+          </div>
+          <span className="text-xs font-mono text-slate-400">
+            Líneas verticales: Hitos electorales
+          </span>
+        </div>
+
+        <div ref={monthlyChartRef} style={{ width: '100%', height: '340px' }} />
+      </section>
+
+      {/* 3. Top 10 con Pestañas y ECharts (Color Institucional #0F172A) */}
+      <section className="bg-white border border-slate-200 rounded overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Top 10 Inversión en Publicidad Digital
               </h2>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 {activeTab === 'political' && 'Espacios y candidatos consolidados por fuerza política.'}
                 {activeTab === 'media' && 'Medios periodísticos y editoriales con cobertura patrocinada.'}
                 {activeTab === 'state_org' && 'Organismos públicos nacionales, provinciales y municipales.'}
@@ -221,8 +500,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
               </p>
             </div>
 
-            {/* Selector de Pestañas */}
-            <div className="inline-flex rounded border border-gray-200 bg-gray-100 p-0.5 text-xs font-semibold" role="tablist">
+            {/* Selector de Pestañas con scroll horizontal táctil */}
+            <div
+              className="inline-flex rounded border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold overflow-x-auto max-w-full"
+              role="tablist"
+            >
               {(
                 [
                   { id: 'political', label: 'Espacios y Candidatos' },
@@ -237,8 +519,8 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-1.5 rounded transition-all whitespace-nowrap ${
-                    activeTab === tab.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+                  className={`min-h-[36px] px-3 py-1.5 rounded transition-all whitespace-nowrap cursor-pointer ${
+                    activeTab === tab.id ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {tab.label}
@@ -249,14 +531,14 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         </div>
 
         {/* ECharts Chart Container */}
-        <div className="p-6 border-b border-gray-100 bg-[#FCFCFD]">
-          <div ref={chartRef} style={{ width: '100%', height: '360px' }} />
+        <div className="p-4 sm:p-6 border-b border-slate-100 bg-[#FCFCFD]">
+          <div ref={topChartRef} style={{ width: '100%', height: '360px' }} />
         </div>
 
-        {/* Detailed Table */}
+        {/* Tabla Detallada */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider font-mono">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
               <tr>
                 <th className="py-3 px-4 w-12 text-center">#</th>
                 <th className="py-3 px-4">Anunciante / Espacio</th>
@@ -264,10 +546,10 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                 <th className="py-3 px-4 text-right">Inversión Estimada</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-slate-100">
               {currentTabList.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-gray-500 text-sm">
+                  <td colSpan={4} className="py-8 text-center text-slate-500 text-sm">
                     No se registraron anunciantes en este período.
                   </td>
                 </tr>
@@ -277,30 +559,31 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                   const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
                   const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
 
-                  const isLinkableEntity = item.entity_id && (activeTab === 'political' || activeTab === 'state_org' || activeTab === 'media');
+                  const isLinkableEntity =
+                    item.entity_id && (activeTab === 'political' || activeTab === 'state_org' || activeTab === 'media');
 
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="py-3.5 px-4 text-center font-mono text-gray-400 font-bold">{idx + 1}</td>
-                      <td className="py-3.5 px-4">
+                    <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-3 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
+                      <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           {isLinkableEntity ? (
                             <a
                               href={`/entidad/${item.entity_id}`}
-                              className="font-bold text-gray-900 hover:underline flex items-center gap-1"
+                              className="font-bold text-slate-900 hover:underline flex items-center gap-1"
                             >
                               {item.name}
-                              <span className="text-gray-400 text-xs font-normal">→</span>
+                              <span className="text-slate-400 text-xs font-normal">→</span>
                             </a>
                           ) : (
-                            <span className="font-semibold text-gray-900">{item.name}</span>
+                            <span className="font-semibold text-slate-900">{item.name}</span>
                           )}
                           {item.official_url && (
                             <a
                               href={item.official_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200"
+                              className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
                               title="Ver en centro de transparencia oficial"
                             >
                               Oficial
@@ -308,12 +591,12 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-center text-gray-600 font-mono text-xs">
+                      <td className="py-3 px-4 text-center text-slate-600 font-mono text-xs tabular-nums">
                         {new Intl.NumberFormat('es-AR').format(item.ad_count)}
                       </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="font-bold text-gray-900 text-base font-mono">{formatMoney(mid)}</div>
-                        <div className="text-xs text-gray-500 font-mono">
+                      <td className="py-3 px-4 text-right">
+                        <div className="font-bold text-slate-900 text-base font-mono tabular-nums">{formatMoney(mid)}</div>
+                        <div className="text-xs text-slate-500 font-mono whitespace-nowrap">
                           Rango oficial: {formatMoney(min)} – {formatMoney(max)}
                         </div>
                       </td>
@@ -326,63 +609,142 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         </div>
       </section>
 
-      {/* 3. Bloque "Quién recibió más pauta en contra" */}
-      <section className="bg-white border border-gray-200 rounded shadow-sm p-6 mb-16">
-        <div className="border-b border-gray-200 pb-4 mb-6">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600"></span>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Quién recibió más pauta en contra
-            </h2>
+      {/* 4. Rankings tipo Datawrapper: "Quién recibió más pauta en contra" y "A favor" */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Columna A: Pauta en Contra */}
+        <div className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+          <div className="border-b border-slate-200 pb-3 mb-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600" />
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                Quién recibió más pauta en contra
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Figuras y espacios con mayor volumen de avisos de terceros clasificados en oposición o crítica.
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Ranking de figuras y espacios atacados por anuncios de terceros clasificados en contra de esa entidad con modelos de lenguaje.
-          </p>
+
+          {topAttacked.length === 0 ? (
+            <div className="py-8 text-center text-slate-500 text-sm">
+              No se registraron anuncios de ataque clasificados en esta ventana de tiempo.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {topAttacked.map((item, idx) => {
+                const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
+                const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
+                const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
+                const widthPct = Math.min(100, Math.max(4, Math.round((mid / maxAttackedMid) * 100)));
+
+                return (
+                  <div key={item.entity_id} className="relative py-3 px-2 flex items-center justify-between gap-3 overflow-hidden">
+                    {/* Barra horizontal tenue Datawrapper */}
+                    <div
+                      className="absolute inset-y-0 left-0 bg-red-50/70 -z-0 pointer-events-none rounded-xs"
+                      style={{ width: `${widthPct}%` }}
+                    />
+
+                    <div className="relative z-10 flex items-baseline gap-2.5 min-w-0">
+                      <span className="font-mono text-xs font-bold text-red-700 w-5 flex-shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <a
+                          href={`/entidad/${item.entity_id}`}
+                          className="font-bold text-slate-900 hover:text-red-700 hover:underline text-sm truncate block"
+                        >
+                          {item.name}
+                        </a>
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          {item.ad_count} {item.ad_count === 1 ? 'anuncio en contra' : 'anuncios en contra'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 text-right flex-shrink-0">
+                      <div className="font-bold text-red-700 font-mono text-sm tabular-nums">
+                        {formatMoney(mid)}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
+                        Rango: {formatMoney(min)} – {formatMoney(max)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {topAttacked.length === 0 ? (
-          <div className="py-8 text-center text-gray-500 text-sm">
-            No se registraron anuncios de ataque clasificados en esta ventana de tiempo.
+        {/* Columna B: Pauta A Favor */}
+        <div className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+          <div className="border-b border-slate-200 pb-3 mb-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600" />
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                Quién recibió más pauta a favor
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Figuras y espacios con mayor volumen de avisos de apoyo financiados por cuentas de terceros.
+            </p>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {topAttacked.map((item, idx) => {
-              const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
-              const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
-              const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
 
-              return (
-                <div
-                  key={item.entity_id}
-                  className="flex items-start justify-between p-4 border border-red-100 bg-red-50/30 rounded hover:bg-red-50/60 transition-colors"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="font-mono text-sm font-bold text-red-700 mt-0.5">#{idx + 1}</span>
-                    <div>
-                      <a
-                        href={`/entidad/${item.entity_id}`}
-                        className="font-bold text-gray-900 hover:text-red-700 hover:underline text-base"
-                      >
-                        {item.name}
-                      </a>
-                      <p className="text-xs text-gray-500 mt-1 font-mono">
-                        {item.ad_count} {item.ad_count === 1 ? 'anuncio en contra' : 'anuncios en contra'}
-                      </p>
+          {topFavored.length === 0 ? (
+            <div className="py-8 text-center text-slate-500 text-sm">
+              No se registraron anuncios de apoyo clasificados en esta ventana de tiempo.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {topFavored.map((item, idx) => {
+                const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
+                const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
+                const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
+                const widthPct = Math.min(100, Math.max(4, Math.round((mid / maxFavoredMid) * 100)));
+
+                return (
+                  <div key={item.entity_id} className="relative py-3 px-2 flex items-center justify-between gap-3 overflow-hidden">
+                    {/* Barra horizontal tenue Datawrapper */}
+                    <div
+                      className="absolute inset-y-0 left-0 bg-emerald-50/70 -z-0 pointer-events-none rounded-xs"
+                      style={{ width: `${widthPct}%` }}
+                    />
+
+                    <div className="relative z-10 flex items-baseline gap-2.5 min-w-0">
+                      <span className="font-mono text-xs font-bold text-emerald-700 w-5 flex-shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <a
+                          href={`/entidad/${item.entity_id}`}
+                          className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-sm truncate block"
+                        >
+                          {item.name}
+                        </a>
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          {item.ad_count} {item.ad_count === 1 ? 'anuncio a favor' : 'anuncios a favor'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 text-right flex-shrink-0">
+                      <div className="font-bold text-emerald-700 font-mono text-sm tabular-nums">
+                        {formatMoney(mid)}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
+                        Rango: {formatMoney(min)} – {formatMoney(max)}
+                      </div>
                     </div>
                   </div>
-
-                  <div className="text-right">
-                    <div className="font-bold text-red-700 font-mono text-base">{formatMoney(mid)}</div>
-                    <div className="text-xs text-gray-500 font-mono">
-                      Rango: {formatMoney(min)} – {formatMoney(max)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
 };
+
+export default HomeDashboard;

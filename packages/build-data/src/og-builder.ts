@@ -122,7 +122,7 @@ export async function buildOgImages() {
                           padding: '4px 10px',
                           borderRadius: '4px',
                         },
-                        children: 'PAUTÓMETRO ARGENTINA · AUDITORÍA CÍVICA ABIERTA',
+                        children: 'TERMÓMETRO ELECTORAL · AUDITORÍA CÍVICA ABIERTA',
                       },
                     },
                   ],

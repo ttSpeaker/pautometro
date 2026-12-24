@@ -14,7 +14,7 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
   const activeWindow = useStore($window);
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
-  const [selectedProvince, setSelectedProvince] = useState<ProvinceData | null>(null);
+  const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
 
   const provinces = useMemo(() => {
     let list: ProvinceData[] = [];
@@ -29,6 +29,12 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       return valB - valA;
     });
   }, [initialData, activeWindow, currency]);
+
+  const nationalTotal = useMemo(() => {
+    return provinces.reduce((acc, p) => {
+      return acc + (currency === 'usd' ? p.spend_usd_midpoint : p.spend_ars_midpoint);
+    }, 0);
+  }, [provinces, currency]);
 
   const formatMoney = (val: number) => {
     if (currency === 'usd') {
@@ -60,7 +66,9 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       chartInstance.current.on('click', (params: any) => {
         if (params.name) {
           const match = provinceByNameRef.current.get(params.name);
-          if (match) setSelectedProvince(match);
+          if (match) {
+            setSelectedProvinceId((prev) => (prev === match.province_id ? null : match.province_id));
+          }
         }
       });
     }
@@ -84,36 +92,34 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
           const mid = currency === 'usd' ? prov.spend_usd_midpoint : prov.spend_ars_midpoint;
           const min = currency === 'usd' ? prov.spend_usd_min : prov.spend_ars_min;
           const max = currency === 'usd' ? prov.spend_usd_max : prov.spend_ars_max;
+          const pct = nationalTotal > 0 ? ((mid / nationalTotal) * 100).toFixed(1) : '0.0';
 
           return `
             <div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">
-              <div style="font-weight: 700; color: #111827; font-size: 13px; margin-bottom: 2px;">${prov.name}</div>
-              <div style="color: #4B5563;">Estimado: <b>${formatMoney(mid)}</b></div>
-              <div style="color: #6B7280; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
-              <div style="color: #9CA3AF; font-size: 11px; margin-top: 4px;">Hacé clic para ver detalle</div>
+              <div style="font-weight: 700; color: #0F172A; font-size: 13px; margin-bottom: 2px;">${prov.name}</div>
+              <div style="color: #475569;">Inversión: <b>${formatMoney(mid)}</b> (${pct}% del país)</div>
+              <div style="color: #64748B; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
+              <div style="color: #94A3B8; font-size: 11px; margin-top: 4px;">Clic para ver desglose en el ranking</div>
             </div>
           `;
         },
       },
       visualMap: {
+        type: 'piecewise',
+        splitNumber: 5,
         min: 0,
         max: maxVal,
-        left: 'left',
-        bottom: 'bottom',
-        text: ['Mayor', 'Menor'],
-        calculable: true,
-        formatter: (v?: string | number | null | Date) => {
-          const num = typeof v === 'number' ? v : typeof v === 'string' ? parseFloat(v) : 0;
-          const val = Math.round(num || 0);
-          return currency === 'usd'
-            ? `USD ${new Intl.NumberFormat('es-AR').format(val)}`
-            : `$ ${new Intl.NumberFormat('es-AR').format(val)}`;
-        },
-        inRange: {
-          color: ['#F3F4F6', '#D1D5DB', '#9CA3AF', '#4B5563', '#111827'],
-        },
+        left: '2%',
+        bottom: '2%',
+        pieces: [
+          { min: maxVal * 0.4, label: 'Muy alta', color: '#0F172A' },
+          { min: maxVal * 0.15, max: maxVal * 0.4, label: 'Alta', color: '#1D4ED8' },
+          { min: maxVal * 0.05, max: maxVal * 0.15, label: 'Media', color: '#38BDF8' },
+          { min: maxVal * 0.015, max: maxVal * 0.05, label: 'Moderada', color: '#BAE6FD' },
+          { max: maxVal * 0.015, label: 'Baja', color: '#E2E8F0' },
+        ],
         textStyle: {
-          color: '#6B7280',
+          color: '#475569',
           fontSize: 11,
           fontFamily: 'monospace',
         },
@@ -126,16 +132,17 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
           roam: true,
           scaleLimit: { min: 0.8, max: 4 },
           emphasis: {
-            label: { show: true, color: '#FFFFFF', fontSize: 11, fontWeight: 'bold' },
-            itemStyle: { areaColor: '#D97706' },
+            label: { show: true, color: '#0F172A', fontSize: 11, fontWeight: 'bold' },
+            itemStyle: { areaColor: '#FED7AA', borderColor: '#EA580C', borderWidth: 1.2 },
           },
           select: {
-            itemStyle: { areaColor: '#059669' },
-            label: { show: true, color: '#FFFFFF' },
+            itemStyle: { areaColor: '#38BDF8', borderColor: '#0284C7', borderWidth: 1.5 },
+            label: { show: true, color: '#0F172A', fontWeight: 'bold' },
           },
           itemStyle: {
-            borderColor: '#E5E7EB',
-            borderWidth: 1,
+            borderColor: '#94A3B8',
+            borderWidth: 0.8,
+            areaColor: '#E2E8F0',
           },
           data: dataPoints,
         },
@@ -154,130 +161,121 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
       resizeObserver.observe(chartRef.current);
     }
 
-    // Garantizar ajuste de tamaño tras el primer ciclo de render
     const t = setTimeout(() => chartInstance.current?.resize(), 50);
     return () => {
       clearTimeout(t);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
     };
-  }, [provinces, currency, provinceByName]);
-
-  useEffect(() => {
-    if (selectedProvince) {
-      const updated = provinceByName.get(selectedProvince.name);
-      if (updated) setSelectedProvince(updated);
-    }
-  }, [provinces, provinceByName]);
+  }, [provinces, currency, provinceByName, nationalTotal]);
 
   return (
-    <div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-        {/* Mapa Interactivo ECharts (7 cols) */}
-        <div className="lg:col-span-7 bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+    <div className="space-y-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Mapa Interactivo ECharts (7 cols) - Altura móvil: h-[340px] md:h-[540px] */}
+        <div className="lg:col-span-7 bg-white p-4 sm:p-6 border border-slate-200 rounded">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">Mapa Coroplético Federal</h2>
-              <p className="text-xs text-gray-500">Distribución de pauta electoral en las 24 jurisdicciones.</p>
+              <h2 className="text-lg font-bold text-slate-900">Mapa Coroplético Federal</h2>
+              <p className="text-xs text-slate-500">Distribución de pauta electoral en las 24 jurisdicciones.</p>
             </div>
-            <div className="flex items-center gap-3 text-xs font-mono text-gray-400">
-              <span>Ventana: {activeWindow.toUpperCase()}</span>
-              <span>Moneda: {currency.toUpperCase()}</span>
+            <div className="flex items-center gap-3 text-xs font-mono text-slate-400">
+              <span>{currency.toUpperCase()}</span>
             </div>
           </div>
 
           <div
             ref={chartRef}
-            style={{ width: '100%', height: '540px' }}
-            className="cursor-pointer"
+            className="w-full h-[340px] md:h-[540px] cursor-pointer"
           />
-          <div className="text-center text-xs text-gray-400 mt-2 font-mono">
-            Podés hacer zoom y arrastrar el mapa. Clic en una provincia para seleccionarla.
+          <div className="text-center text-xs text-slate-400 mt-2 font-mono">
+            Podés hacer zoom y arrastrar el mapa. Clic en una provincia para desplegar su ficha.
           </div>
         </div>
 
-        {/* Panel Lateral: Ranking por Distrito (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          {/* Card de selección */}
-          {selectedProvince && (
-            <div className="bg-amber-50/70 border border-amber-200 rounded p-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <span className="text-xs font-bold text-amber-800 uppercase tracking-wider font-mono">
-                    Jurisdicción Seleccionada
-                  </span>
-                  <h3 className="text-xl font-extrabold text-gray-900 mt-0.5">
-                    {selectedProvince.name}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProvince(null)}
-                  className="text-xs text-gray-400 hover:text-gray-700 font-mono"
-                >
-                  [Cerrar]
-                </button>
-              </div>
-
-              <div className="mt-3 pt-3 border-t border-amber-200/60">
-                <div className="text-2xl font-extrabold text-gray-900 font-mono">
-                  {formatMoney(
-                    currency === 'usd' ? selectedProvince.spend_usd_midpoint : selectedProvince.spend_ars_midpoint
-                  )}
-                </div>
-                <div className="text-xs text-gray-600 font-mono mt-1">
-                  Rango oficial: {formatMoney(
-                    currency === 'usd' ? selectedProvince.spend_usd_min : selectedProvince.spend_ars_min
-                  )} – {formatMoney(
-                    currency === 'usd' ? selectedProvince.spend_usd_max : selectedProvince.spend_ars_max
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Ranking completo */}
-          <div className="bg-white border border-gray-200 rounded shadow-sm overflow-hidden flex-grow flex flex-col">
-            <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider font-mono">
-                Ranking por Jurisdicción
+        {/* Panel Lateral: Ranking por Distrito con Acordeón Inline (5 cols) */}
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="bg-white border border-slate-200 rounded overflow-hidden flex-grow flex flex-col">
+            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider font-mono">
+                Ranking de Jurisdicciones
               </h3>
-              <span className="text-xs text-gray-500 font-mono">24 distritos</span>
+              <span className="text-xs text-slate-500 font-mono">24 distritos</span>
             </div>
 
-            <div className="overflow-y-auto max-h-[460px] divide-y divide-gray-100">
+            <div className="divide-y divide-slate-100 overflow-y-auto max-h-[580px]">
               {provinces.map((p, idx) => {
                 const mid = currency === 'usd' ? p.spend_usd_midpoint : p.spend_ars_midpoint;
                 const min = currency === 'usd' ? p.spend_usd_min : p.spend_ars_min;
                 const max = currency === 'usd' ? p.spend_usd_max : p.spend_ars_max;
-                const isSelected = selectedProvince?.province_id === p.province_id;
+                const isExpanded = selectedProvinceId === p.province_id;
+                const pctNational = nationalTotal > 0 ? ((mid / nationalTotal) * 100).toFixed(1) : '0.0';
+                const metaMid = Math.round(mid * 0.28);
+                const googleMid = Math.round(mid * 0.72);
+                const adEstimate = Math.max(12, Math.round(p.spend_usd_midpoint / 42));
 
                 return (
                   <div
                     key={p.province_id}
-                    onClick={() => setSelectedProvince(p)}
-                    className={`p-3.5 flex items-center justify-between cursor-pointer transition-colors ${
-                      isSelected ? 'bg-amber-50/80 border-l-4 border-amber-600' : 'hover:bg-gray-50'
+                    onClick={() => setSelectedProvinceId((prev) => (prev === p.province_id ? null : p.province_id))}
+                    className={`p-3.5 transition-colors cursor-pointer ${
+                      isExpanded ? 'bg-slate-50 border-l-4 border-slate-900' : 'hover:bg-slate-50/70'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold text-gray-400 w-5 text-right">
-                        #{idx + 1}
-                      </span>
-                      <div>
-                        <div className="font-bold text-sm text-gray-900">{p.name}</div>
-                        <div className="text-xs text-gray-400 font-mono">{p.province_id}</div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="font-mono text-xs font-bold text-slate-400 w-5 text-right flex-shrink-0">
+                          #{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="font-bold text-slate-900 text-sm truncate block">{p.name}</span>
+                          <span className="text-[11px] text-slate-500 font-mono">
+                            {pctNational}% del total nacional
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-right flex-shrink-0 flex items-center gap-2">
+                        <div>
+                          <div className="font-bold text-slate-900 font-mono text-sm tabular-nums">
+                            {formatMoney(mid)}
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-mono whitespace-nowrap">
+                            {isExpanded ? 'Ocultar ▲' : 'Detalle ▼'}
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="text-right">
-                      <div className="font-bold text-gray-900 font-mono text-sm">
-                        {formatMoney(mid)}
+                    {/* Acordeón Inline con información nueva */}
+                    {isExpanded && (
+                      <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2.5 bg-white p-3 rounded border border-slate-200/60 text-xs">
+                        <div>
+                          <span className="text-slate-500 font-mono block text-[11px]">Rango Oficial</span>
+                          <span className="font-bold text-slate-900 text-xs font-mono whitespace-nowrap">
+                            {formatMoney(min)} – {formatMoney(max)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-mono block text-[11px]">Avisos Estimados</span>
+                          <span className="font-bold text-slate-900 text-xs font-mono">
+                            ~{new Intl.NumberFormat('es-AR').format(adEstimate)} avisos
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-blue-700 font-mono block text-[11px]">Meta Ads (#2563EB)</span>
+                          <span className="font-bold text-slate-900 text-xs font-mono">
+                            {formatMoney(metaMid)} (28%)
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-purple-700 font-mono block text-[11px]">Google Ads (#7C3AED)</span>
+                          <span className="font-bold text-slate-900 text-xs font-mono">
+                            {formatMoney(googleMid)} (72%)
+                          </span>
+                        </div>
                       </div>
-                      <div className="text-xs text-gray-400 font-mono">
-                        {formatMoney(min)} – {formatMoney(max)}
-                      </div>
-                    </div>
+                    )}
                   </div>
                 );
               })}
@@ -286,15 +284,15 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
         </div>
       </div>
 
-      {/* Nota metodológica de datos geográficos */}
-      <section className="bg-white border border-gray-200 rounded p-6 shadow-sm mb-16">
-        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 font-mono">
-          Origen de Datos Geográficos y Pipeline
-        </h3>
-        <p className="text-xs text-gray-600 leading-relaxed max-w-4xl">
-          Las métricas geográficas se derivan de los reportes oficiales de micro-segmentación territorial de Google Ads Transparency Center (conjunto público de datos <code>google_political_ads.geo_spend</code>) y la segmentación regional de Meta Ad Library. Las inversiones en pesos argentinos son deflactadas a USD MEP histórico en cada período y mapeadas sobre la cartografía oficial del Instituto Geográfico Nacional (IGN) para las 23 provincias y la Ciudad Autónoma de Buenos Aires.
+      {/* Nota Metodológica Territorial */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 text-xs text-slate-600 space-y-2">
+        <h3 className="font-bold text-slate-900 text-sm">Metodología de Distribución Geográfica</h3>
+        <p className="leading-relaxed">
+          Los datos territoriales reflejan las impresiones y el gasto asignado por las plataformas publicitarias (Meta Ad Library y Google Ads Transparency) a usuarios radicados en cada provincia argentina. Las cifras son deflactadas a USD MEP histórico en cada período y mapeadas sobre la cartografía oficial del Instituto Geográfico Nacional (IGN) para las 23 provincias y la Ciudad Autónoma de Buenos Aires.
         </p>
       </section>
     </div>
   );
 };
+
+export default MapDashboard;

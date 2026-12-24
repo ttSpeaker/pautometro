@@ -50,15 +50,21 @@ export const HeaderControls: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+    <div className="flex items-center justify-between w-full md:w-auto gap-2 sm:gap-3 text-xs">
       {/* Selector de Moneda */}
-      <div className="inline-flex rounded border border-gray-200 bg-gray-100 p-0.5 text-xs font-semibold tabular-nums" role="group" aria-label="Selector de Moneda">
+      <div
+        className="inline-flex rounded border border-slate-200 bg-slate-100 p-0.5 font-semibold tabular-nums"
+        role="group"
+        aria-label="Selector de Moneda"
+      >
         <button
           type="button"
           onClick={() => handleCurrencySelect('usd')}
           aria-pressed={activeCurrency === 'usd'}
-          className={`px-2 py-1 rounded transition-colors ${
-            activeCurrency === 'usd' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+          className={`min-h-[40px] px-2.5 py-1.5 rounded transition-all cursor-pointer ${
+            activeCurrency === 'usd'
+              ? 'bg-white text-slate-900 shadow-xs font-bold'
+              : 'text-slate-600 hover:text-slate-900 font-medium'
           }`}
           title="Dólar MEP histórico en fecha del aviso"
         >
@@ -68,8 +74,10 @@ export const HeaderControls: React.FC = () => {
           type="button"
           onClick={() => handleCurrencySelect('ars')}
           aria-pressed={activeCurrency === 'ars'}
-          className={`px-2 py-1 rounded transition-colors ${
-            activeCurrency === 'ars' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+          className={`min-h-[40px] px-2.5 py-1.5 rounded transition-all cursor-pointer ${
+            activeCurrency === 'ars'
+              ? 'bg-white text-slate-900 shadow-xs font-bold'
+              : 'text-slate-600 hover:text-slate-900 font-medium'
           }`}
           title="Pesos argentinos nominales"
         >
@@ -78,7 +86,11 @@ export const HeaderControls: React.FC = () => {
       </div>
 
       {/* Selector de Ventana Temporal */}
-      <div className="inline-flex rounded border border-gray-200 bg-gray-100 p-0.5 text-xs font-semibold tabular-nums" role="group" aria-label="Ventana de tiempo">
+      <div
+        className="inline-flex rounded border border-slate-200 bg-slate-100 p-0.5 font-semibold tabular-nums"
+        role="group"
+        aria-label="Ventana de tiempo"
+      >
         {(
           [
             { id: '7d', label: '7d' },
@@ -94,8 +106,10 @@ export const HeaderControls: React.FC = () => {
               type="button"
               onClick={() => handleWindowSelect(item.id)}
               aria-pressed={isActive}
-              className={`px-2 py-1 rounded transition-colors ${
-                isActive ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+              className={`min-h-[40px] px-2.5 py-1.5 rounded transition-all cursor-pointer whitespace-nowrap ${
+                isActive
+                  ? 'bg-white text-slate-900 shadow-xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
               {item.label}
@@ -106,3 +120,5 @@ export const HeaderControls: React.FC = () => {
     </div>
   );
 };
+
+export default HeaderControls;
