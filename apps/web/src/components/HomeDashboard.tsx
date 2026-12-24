@@ -23,6 +23,8 @@ export interface OpacityForceItem {
   force_name: string;
   official_spend_usd: number;
   official_spend_ars?: number;
+  classified_official_spend_usd?: number;
+  classified_official_spend_ars?: number;
   unverified_spend_usd: number;
   unverified_spend_ars?: number;
   third_party_for_usd: number;
@@ -32,6 +34,7 @@ export interface OpacityForceItem {
   total_spend_usd: number;
   total_spend_ars?: number;
   opacity_pct: number;
+  support_opacity_pct?: number;
 }
 
 const ELECTORAL_MILESTONES = [
@@ -640,7 +643,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
             Índice de Opacidad por Espacio Político
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Proporción de la inversión publicitaria emitida desde cuentas oficiales declaradas frente a páginas satélite o terceros sin afiliación verificada.
+            Calculado sobre la base de anuncios clasificados y auditados: proporción del gasto de apoyo proveniente de terceros sin verificar sobre el total de apoyo auditado (oficial directo clasificado + terceros a favor). La pauta en contra de terceros se reporta por separado sin sumarse a la opacidad de apoyo.
           </p>
         </div>
 
@@ -655,10 +658,6 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                 currency === 'usd'
                   ? force.official_spend_usd
                   : force.official_spend_ars ?? force.official_spend_usd * 1200;
-              const unverifiedSpend =
-                currency === 'usd'
-                  ? force.unverified_spend_usd
-                  : force.unverified_spend_ars ?? force.unverified_spend_usd * 1200;
               const thirdPartyFor =
                 currency === 'usd'
                   ? force.third_party_for_usd
@@ -667,10 +666,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                 currency === 'usd'
                   ? force.third_party_against_usd
                   : force.third_party_against_ars ?? force.third_party_against_usd * 1200;
-              const totalSpend = officialSpend + unverifiedSpend;
+              const totalSpend = officialSpend + thirdPartyFor + thirdPartyAgainst;
 
-              const officialPct = totalSpend > 0 ? Math.round((officialSpend / totalSpend) * 100) : 0;
-              const unverifiedPct = totalSpend > 0 ? 100 - officialPct : 0;
+              const officialPct = totalSpend > 0 ? (officialSpend / totalSpend) * 100 : 0;
+              const forPct = totalSpend > 0 ? (thirdPartyFor / totalSpend) * 100 : 0;
+              const againstPct = totalSpend > 0 ? (thirdPartyAgainst / totalSpend) * 100 : 0;
 
               return (
                 <div key={force.force_id} className="py-4 space-y-2.5">
@@ -684,7 +684,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                         {force.force_name}
                       </a>
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums flex-shrink-0">
-                        {Math.round(force.opacity_pct)}% sin verificar
+                        {Math.round(force.opacity_pct)}% opacidad de apoyo
                       </span>
                     </div>
                     <div className="text-right flex-shrink-0">
@@ -695,17 +695,22 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                     </div>
                   </div>
 
-                  {/* Barra horizontal apilada estilo OpenSecrets */}
+                  {/* Barra horizontal apilada estilo OpenSecrets con segmento rojo de terceros en contra */}
                   <div className="h-3 rounded-sm overflow-hidden flex bg-slate-100">
                     <div
                       className="bg-[#1E293B] transition-all duration-300"
                       style={{ width: `${officialPct}%` }}
-                      title={`Oficial directo: ${officialPct}% (${formatMoney(officialSpend)})`}
+                      title={`Oficial directo: ${Math.round(officialPct)}% (${formatMoney(officialSpend)})`}
                     />
                     <div
-                      className="bg-[#D97706] transition-all duration-300"
-                      style={{ width: `${unverifiedPct}%` }}
-                      title={`Terceros sin verificar: ${unverifiedPct}% (${formatMoney(unverifiedSpend)})`}
+                      className="bg-[#059669] transition-all duration-300"
+                      style={{ width: `${forPct}%` }}
+                      title={`Terceros a favor: ${Math.round(forPct)}% (${formatMoney(thirdPartyFor)})`}
+                    />
+                    <div
+                      className="bg-[#DC2626] transition-all duration-300"
+                      style={{ width: `${againstPct}%` }}
+                      title={`Terceros en contra: ${Math.round(againstPct)}% (${formatMoney(thirdPartyAgainst)})`}
                     />
                   </div>
 
@@ -715,18 +720,20 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                       <span className="w-2.5 h-2.5 rounded-xs bg-[#1E293B] inline-block flex-shrink-0" />
                       <span>Oficial directo:</span>
                       <b className="text-slate-900 tabular-nums">{formatMoney(officialSpend)}</b>
-                      <span className="text-slate-400 font-normal">({officialPct}%)</span>
+                      <span className="text-slate-400 font-normal">({Math.round(officialPct)}%)</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <span className="w-2.5 h-2.5 rounded-xs bg-[#059669] inline-block flex-shrink-0" />
                         <span>Terceros a favor:</span>
                         <b className="text-emerald-700 tabular-nums">{formatMoney(thirdPartyFor)}</b>
+                        <span className="text-slate-400 font-normal">({Math.round(forPct)}%)</span>
                       </div>
                       <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626] inline-block flex-shrink-0" />
                         <span>Terceros en contra:</span>
                         <b className="text-red-700 tabular-nums">{formatMoney(thirdPartyAgainst)}</b>
+                        <span className="text-slate-400 font-normal">({Math.round(againstPct)}%)</span>
                       </div>
                     </div>
                   </div>

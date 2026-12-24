@@ -247,6 +247,8 @@ export interface OpacityByForce {
   force_name: string;
   official_spend_usd: number;
   official_spend_ars: number;
+  classified_official_spend_usd: number;
+  classified_official_spend_ars: number;
   unverified_spend_usd: number;
   unverified_spend_ars: number;
   third_party_for_usd: number;
@@ -256,6 +258,7 @@ export interface OpacityByForce {
   total_spend_usd: number;
   total_spend_ars: number;
   opacity_pct: number;
+  support_opacity_pct: number;
 }
 
 export interface CommercialIntermediary {
@@ -285,7 +288,7 @@ export const OPACITY_POLITICAL_FORCES: Array<{ id: string; name: string }> = [
   { id: 'frente-de-izquierda', name: 'Frente de Izquierda y de Trabajadores - Unidad' },
 ];
 
-export const COMMERCIAL_AGENCY_REGEX = /\b(S\.?R\.?L\.?|S\.?A\.?S\.?|S\.?A\.?|Media|Consult|Iprospect|25WATTS)\b/i;
+export const COMMERCIAL_AGENCY_REGEX = /\b(S\.?R\.?L\.?|S\.?A\.?S\.?|S\.?A\.?|Media|Consult|Iprospect|25WATTS|Performance Online)\b/i;
 export const COMMERCIAL_EXCLUDE_REGEX = /\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa)\b/i;
 
 export function isCommercialAgencyName(name: string, byline?: string | null): boolean {
@@ -301,38 +304,47 @@ export function normalizeProvinceFromGeo(raw: string): string | null {
   if (!trimmed || trimmed === 'Argentina' || trimmed === 'AR') return null;
 
   if (PROVINCE_NAMES[trimmed]) {
-    return PROVINCE_NAMES[trimmed]!;
+    const prov = PROVINCE_NAMES[trimmed]!;
+    if (prov === 'Ciudad Autónoma de Buenos Aires') return 'CABA';
+    if (prov === 'Tierra del Fuego, Antártida e Islas del Atlántico Sur') return 'Tierra del Fuego';
+    return prov;
   }
 
   const cleaned = trimmed.replace(/\s+(Province|Provincia)$/i, '').trim();
-  if (cleaned === 'Argentina' || cleaned === 'AR') return null;
+  if (!cleaned || cleaned === 'Argentina' || cleaned === 'AR') return null;
 
-  if (/Buenos Aires/i.test(cleaned)) return 'Buenos Aires';
+  // Normalización estricta a las 24 jurisdicciones provinciales argentinas
   if (/CABA|Ciudad Aut[oó]noma|Capital Federal/i.test(cleaned)) return 'CABA';
-  if (/C[oó]rdoba/i.test(cleaned)) return 'Córdoba';
-  if (/Santa Fe/i.test(cleaned)) return 'Santa Fe';
-  if (/Mendoza/i.test(cleaned)) return 'Mendoza';
-  if (/Corrientes/i.test(cleaned)) return 'Corrientes';
-  if (/Entre R[ií]os/i.test(cleaned)) return 'Entre Ríos';
-  if (/Chaco/i.test(cleaned)) return 'Chaco';
-  if (/San Juan/i.test(cleaned)) return 'San Juan';
-  if (/Salta/i.test(cleaned)) return 'Salta';
-  if (/Tucum[aá]n/i.test(cleaned)) return 'Tucumán';
-  if (/Neuqu[eé]n/i.test(cleaned)) return 'Neuquén';
-  if (/Misiones/i.test(cleaned)) return 'Misiones';
-  if (/R[ií]o Negro/i.test(cleaned)) return 'Río Negro';
-  if (/Jujuy/i.test(cleaned)) return 'Jujuy';
-  if (/Chubut/i.test(cleaned)) return 'Chubut';
-  if (/San Luis/i.test(cleaned)) return 'San Luis';
+  if (
+    /Buenos Aires/i.test(cleaned) ||
+    /\b(Luj[aá]n|La Plata|Mar del Plata|Bah[ií]a Blanca|Vicente L[oó]pez|Lan[uú]s|Campana|Quilmes|San Isidro|Avellaneda|Mor[oó]n|San Mart[ií]n|Tigre|Pilar|Tandil|Z[aá]rate|Olavarr[ií]a|Pergamino|San Nicol[aá]s|Jun[ií]n|Necochea|Partido)\b/i.test(cleaned)
+  ) {
+    return 'Buenos Aires';
+  }
+  if (/C[oó]rdoba|R[ií]o Cuarto|Rio Cuarto|Villa Mar[ií]a|Carlos Paz|San Francisco/i.test(cleaned)) return 'Córdoba';
+  if (/Santa Fe|Rosario|Rafaela|Venado Tuerto/i.test(cleaned)) return 'Santa Fe';
+  if (/Mendoza|San Rafael|Godoy Cruz|Guaymall[eé]n/i.test(cleaned)) return 'Mendoza';
+  if (/Corrientes|Goya|Paso de los Libres/i.test(cleaned)) return 'Corrientes';
+  if (/Entre R[ií]os|Paran[aá]|Concordia|Gualeguaych[uú]/i.test(cleaned)) return 'Entre Ríos';
+  if (/Chaco|Resistencia|S[aá]enz Pe[nñ]a/i.test(cleaned)) return 'Chaco';
+  if (/San Juan|Chimbas/i.test(cleaned)) return 'San Juan';
+  if (/Salta|San Ram[oó]n de la Nueva Or[aá]n|Tartagal/i.test(cleaned)) return 'Salta';
+  if (/Tucum[aá]n|Yerba Buena|Concepci[oó]n/i.test(cleaned)) return 'Tucumán';
+  if (/Neuqu[eé]n|San Mart[ií]n de los Andes/i.test(cleaned)) return 'Neuquén';
+  if (/Misiones|Posadas|Ober[aá]|Eldorado|Puerto Iguaz[uú]/i.test(cleaned)) return 'Misiones';
+  if (/R[ií]o Negro|Bariloche|San Carlos de Bariloche|General Roca|Viedma|Cipolletti/i.test(cleaned)) return 'Río Negro';
+  if (/Jujuy|Palpal[aá]/i.test(cleaned)) return 'Jujuy';
+  if (/Chubut|Comodoro Rivadavia|Trelew|Puerto Madryn|Rawson|Esquel/i.test(cleaned)) return 'Chubut';
+  if (/San Luis|Villa Mercedes/i.test(cleaned)) return 'San Luis';
   if (/Catamarca/i.test(cleaned)) return 'Catamarca';
-  if (/La Rioja/i.test(cleaned)) return 'La Rioja';
-  if (/La Pampa/i.test(cleaned)) return 'La Pampa';
-  if (/Santa Cruz/i.test(cleaned)) return 'Santa Cruz';
-  if (/Santiago del Estero/i.test(cleaned)) return 'Santiago del Estero';
-  if (/Formosa/i.test(cleaned)) return 'Formosa';
-  if (/Tierra del Fuego/i.test(cleaned)) return 'Tierra del Fuego';
+  if (/La Rioja|Chilecito/i.test(cleaned)) return 'La Rioja';
+  if (/La Pampa|Santa Rosa|General Pico/i.test(cleaned)) return 'La Pampa';
+  if (/Santa Cruz|R[ií]o Gallegos|Caleta Olivia/i.test(cleaned)) return 'Santa Cruz';
+  if (/Santiago del Estero|La Banda/i.test(cleaned)) return 'Santiago del Estero';
+  if (/Formosa|Clorinda/i.test(cleaned)) return 'Formosa';
+  if (/Tierra del Fuego|Ushuaia|R[ií]o Grande/i.test(cleaned)) return 'Tierra del Fuego';
 
-  return cleaned;
+  return null;
 }
 
 export function computeOpacityByForce(params: {
@@ -366,8 +378,6 @@ export function computeOpacityByForce(params: {
 }): OpacityByForce[] {
   const { entities, advertisers, classifications, rawAdMap, windowDays = null } = params;
 
-  const windowScale =
-    windowDays === 7 ? 0.05 : windowDays === 30 ? 0.18 : windowDays === 90 ? 0.45 : 1.0;
   const cutoffDate =
     windowDays !== null ? new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000) : null;
 
@@ -397,8 +407,8 @@ export function computeOpacityByForce(params: {
   const forceStats = new Map<
     string,
     {
-      official_usd: number;
-      official_ars: number;
+      classified_official_usd: number;
+      classified_official_ars: number;
       for_usd: number;
       for_ars: number;
       against_usd: number;
@@ -408,8 +418,8 @@ export function computeOpacityByForce(params: {
 
   for (const f of OPACITY_POLITICAL_FORCES) {
     forceStats.set(f.id, {
-      official_usd: 0,
-      official_ars: 0,
+      classified_official_usd: 0,
+      classified_official_ars: 0,
       for_usd: 0,
       for_ars: 0,
       against_usd: 0,
@@ -417,26 +427,11 @@ export function computeOpacityByForce(params: {
     });
   }
 
-  // 1. Inversión oficial de cuentas verificadas asignadas al espacio o sus miembros
-  for (const adv of advertisers) {
-    if (!adv.entityId) continue;
-    const forceId = entityToForceMap.get(adv.entityId);
-    if (!forceId) continue;
-    if (adv.isOfficial || adv.matchSource === 'verified') {
-      const stats = forceStats.get(forceId)!;
-      const baseUsd = parseFloat(adv.spendUsd || '0');
-      const baseArs = parseFloat(adv.spendArs || '0');
-      stats.official_usd += baseUsd * windowScale;
-      stats.official_ars += baseArs * windowScale;
-    }
-  }
+  // Base homogénea de anuncios auditados/clasificados
+  const processedOfficialAds = new Set<string>();
+  const processedThirdPartyTargets = new Set<string>();
 
-  // 2. Inversión de cuentas no oficiales (is_official = false) que mencionan al espacio o sus integrantes
   for (const c of classifications) {
-    if (!c.entityId || (c.stance !== 'for' && c.stance !== 'against')) continue;
-    const forceId = entityToForceMap.get(c.entityId);
-    if (!forceId) continue;
-
     const ad = rawAdMap.get(c.rawAdId);
     if (!ad) continue;
 
@@ -445,9 +440,7 @@ export function computeOpacityByForce(params: {
     }
 
     const adv = advMap.get(ad.advertiserId);
-    if (adv && (adv.isOfficial || adv.matchSource === 'verified')) {
-      continue;
-    }
+    const isOfficial = adv ? (adv.isOfficial || adv.matchSource === 'verified') : false;
 
     const minUsd = parseFloat(ad.spendRangeMinUsdHistorical || '0');
     const maxUsd = parseFloat(ad.spendRangeMaxUsdHistorical || String(minUsd));
@@ -457,36 +450,69 @@ export function computeOpacityByForce(params: {
     const maxArs = parseFloat(ad.spendRangeMaxArs || String(minArs));
     const midArs = (minArs + maxArs) / 2;
 
-    const stats = forceStats.get(forceId)!;
-    if (c.stance === 'for') {
-      stats.for_usd += midUsd;
-      stats.for_ars += midArs;
-    } else if (c.stance === 'against') {
-      stats.against_usd += midUsd;
-      stats.against_ars += midArs;
+    if (isOfficial) {
+      // Gasto de anuncio oficial clasificado
+      const forceId =
+        (adv?.entityId ? entityToForceMap.get(adv.entityId) : null) ??
+        (c.entityId ? entityToForceMap.get(c.entityId) : null);
+      if (!forceId) continue;
+
+      const dedupeKey = `${forceId}:${c.rawAdId}`;
+      if (processedOfficialAds.has(dedupeKey)) continue;
+      processedOfficialAds.add(dedupeKey);
+
+      const stats = forceStats.get(forceId)!;
+      stats.classified_official_usd += midUsd;
+      stats.classified_official_ars += midArs;
+    } else {
+      // Anuncio de terceros no oficiales con postura determinada
+      if (!c.entityId || (c.stance !== 'for' && c.stance !== 'against')) continue;
+      const forceId = entityToForceMap.get(c.entityId);
+      if (!forceId) continue;
+
+      const dedupeKey = `${forceId}:${c.rawAdId}:${c.stance}`;
+      if (processedThirdPartyTargets.has(dedupeKey)) continue;
+      processedThirdPartyTargets.add(dedupeKey);
+
+      const stats = forceStats.get(forceId)!;
+      if (c.stance === 'for') {
+        stats.for_usd += midUsd;
+        stats.for_ars += midArs;
+      } else if (c.stance === 'against') {
+        stats.against_usd += midUsd;
+        stats.against_ars += midArs;
+      }
     }
   }
 
-  // 3. Consolidar totales, porcentajes de opacidad y ordenar descendente
+  // Consolidar totales y calcular porcentaje de opacidad sobre base homogénea de apoyo auditado
   const result: OpacityByForce[] = OPACITY_POLITICAL_FORCES.map((f) => {
     const stats = forceStats.get(f.id)!;
-    const officialUsd = Math.round(stats.official_usd);
-    const officialArs = Math.round(stats.official_ars);
+    const classifiedOfficialUsd = Math.round(stats.classified_official_usd);
+    const classifiedOfficialArs = Math.round(stats.classified_official_ars);
     const forUsd = Math.round(stats.for_usd);
     const forArs = Math.round(stats.for_ars);
     const againstUsd = Math.round(stats.against_usd);
     const againstArs = Math.round(stats.against_ars);
+
+    const supportDenomUsd = classifiedOfficialUsd + forUsd;
+    const supportOpacityPct =
+      supportDenomUsd > 0
+        ? Math.round((forUsd / supportDenomUsd) * 1000) / 10
+        : 0;
+
     const unverifiedUsd = forUsd + againstUsd;
     const unverifiedArs = forArs + againstArs;
-    const totalUsd = officialUsd + unverifiedUsd;
-    const totalArs = officialArs + unverifiedArs;
-    const opacityPct = totalUsd > 0 ? Math.round((unverifiedUsd / totalUsd) * 1000) / 10 : 0;
+    const totalUsd = classifiedOfficialUsd + forUsd + againstUsd;
+    const totalArs = classifiedOfficialArs + forArs + againstArs;
 
     return {
       force_id: f.id,
       force_name: f.name,
-      official_spend_usd: officialUsd,
-      official_spend_ars: officialArs,
+      official_spend_usd: classifiedOfficialUsd,
+      official_spend_ars: classifiedOfficialArs,
+      classified_official_spend_usd: classifiedOfficialUsd,
+      classified_official_spend_ars: classifiedOfficialArs,
       unverified_spend_usd: unverifiedUsd,
       unverified_spend_ars: unverifiedArs,
       third_party_for_usd: forUsd,
@@ -495,7 +521,8 @@ export function computeOpacityByForce(params: {
       third_party_against_ars: againstArs,
       total_spend_usd: totalUsd,
       total_spend_ars: totalArs,
-      opacity_pct: opacityPct,
+      opacity_pct: supportOpacityPct,
+      support_opacity_pct: supportOpacityPct,
     };
   });
 
@@ -541,7 +568,11 @@ export function computeCommercialIntermediaries(params: {
 
     let topRegions: string[] = [];
     if (advertiserTopRegionsMap && advertiserTopRegionsMap.has(a.id)) {
-      topRegions = advertiserTopRegionsMap.get(a.id)!;
+      const rawRegions = advertiserTopRegionsMap.get(a.id)!;
+      const normalized = rawRegions
+        .map(normalizeProvinceFromGeo)
+        .filter((r): r is string => Boolean(r));
+      topRegions = Array.from(new Set(normalized)).slice(0, 2);
     } else if (a.regions && Array.isArray(a.regions)) {
       const normalized = a.regions
         .map(normalizeProvinceFromGeo)
@@ -660,9 +691,20 @@ export async function updateExistingClustersData(): Promise<void> {
       layer_c: layerC,
     };
 
+    const updatedIntermediaries = (existing.commercial_intermediaries || []).map((item: any) => {
+      const normRegions = (item.top_regions || [])
+        .map(normalizeProvinceFromGeo)
+        .filter((r: any): r is string => Boolean(r));
+      const deduped = Array.from(new Set(normRegions)).slice(0, 2);
+      return {
+        ...item,
+        top_regions: deduped.length > 0 ? deduped : ['Nacional'],
+      };
+    });
+
     const finalUpdated = {
       ...ClustersSchema.parse(updatedData),
-      commercial_intermediaries: existing.commercial_intermediaries ?? [],
+      commercial_intermediaries: updatedIntermediaries,
     };
 
     await fs.writeFile(

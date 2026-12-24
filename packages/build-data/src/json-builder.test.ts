@@ -167,6 +167,10 @@ describe('Build Data Network & Aggregation Optimization', () => {
     ];
 
     const mockClassifications = [
+      // Anuncios oficiales clasificados
+      { rawAdId: 'ad_lla_off', entityId: 'la-libertad-avanza', stance: 'for' },
+      { rawAdId: 'ad_milei_off', entityId: 'javier-milei', stance: 'for' },
+      { rawAdId: 'ad_fp_off', entityId: 'fuerza-patria', stance: 'for' },
       // Tercero pautando a favor de Javier Milei (hijo de LLA)
       { rawAdId: 'ad_1', entityId: 'javier-milei', stance: 'for' },
       // Tercero pautando en contra de La Libertad Avanza
@@ -185,6 +189,36 @@ describe('Build Data Network & Aggregation Optimization', () => {
         spendRangeMaxArs: string | null;
       }
     >([
+      [
+        'ad_lla_off',
+        {
+          advertiserId: 'adv_lla_official',
+          spendRangeMinUsdHistorical: '100000',
+          spendRangeMaxUsdHistorical: '100000',
+          spendRangeMinArs: '120000000',
+          spendRangeMaxArs: '120000000',
+        },
+      ],
+      [
+        'ad_milei_off',
+        {
+          advertiserId: 'adv_milei_official',
+          spendRangeMinUsdHistorical: '50000',
+          spendRangeMaxUsdHistorical: '50000',
+          spendRangeMinArs: '60000000',
+          spendRangeMaxArs: '60000000',
+        },
+      ],
+      [
+        'ad_fp_off',
+        {
+          advertiserId: 'adv_fp_official',
+          spendRangeMinUsdHistorical: '200000',
+          spendRangeMaxUsdHistorical: '200000',
+          spendRangeMinArs: '240000000',
+          spendRangeMaxArs: '240000000',
+        },
+      ],
       [
         'ad_1',
         {
@@ -227,36 +261,56 @@ describe('Build Data Network & Aggregation Optimization', () => {
 
       expect(result).toHaveLength(6);
 
-      // LLA: 100k + 50k (Milei) oficial = 150.000 USD
+      // LLA: 100k + 50k (Milei) oficial clasificado = 150.000 USD
       // Terceros a favor: ad_1 (10.000 USD)
       // Terceros en contra: ad_2 (15.000 USD)
       // Unverified = 25.000 USD
       // Total = 175.000 USD
-      // Opacity: (25000 / 175000) * 100 = 14.3%
+      // Opacidad de apoyo: 10.000 / (150.000 + 10.000) = 6.25% -> 6.3%
       const lla = result.find((f) => f.force_id === 'la-libertad-avanza')!;
       expect(lla).toBeDefined();
       expect(lla.official_spend_usd).toBe(150000);
+      expect(lla.classified_official_spend_usd).toBe(150000);
       expect(lla.third_party_for_usd).toBe(10000);
       expect(lla.third_party_against_usd).toBe(15000);
       expect(lla.unverified_spend_usd).toBe(25000);
       expect(lla.total_spend_usd).toBe(175000);
-      expect(lla.opacity_pct).toBe(14.3);
+      expect(lla.opacity_pct).toBe(6.3);
+      expect(lla.support_opacity_pct).toBe(6.3);
 
-      // Fuerza Patria: 200k oficial
+      // Fuerza Patria: 200k oficial clasificado
+      // Terceros a favor: 0 USD
       // Terceros en contra: ad_3 (8.000 USD sobre Kicillof)
       // Total = 208.000 USD
-      // Opacity: (8000 / 208000) * 100 = 3.8%
+      // Opacidad de apoyo: 0 / (200.000 + 0) = 0%
       const fp = result.find((f) => f.force_id === 'fuerza-patria')!;
       expect(fp).toBeDefined();
       expect(fp.official_spend_usd).toBe(200000);
+      expect(fp.classified_official_spend_usd).toBe(200000);
+      expect(fp.third_party_for_usd).toBe(0);
       expect(fp.third_party_against_usd).toBe(8000);
       expect(fp.unverified_spend_usd).toBe(8000);
       expect(fp.total_spend_usd).toBe(208000);
-      expect(fp.opacity_pct).toBe(3.8);
+      expect(fp.opacity_pct).toBe(0);
+      expect(fp.support_opacity_pct).toBe(0);
 
       // Orden descendente por inversión total del ecosistema
       expect(result[0]!.force_id).toBe('fuerza-patria'); // 208k
       expect(result[1]!.force_id).toBe('la-libertad-avanza'); // 175k
+    });
+
+    it('reporta pauta en contra por separado sin sumarla como opacidad de apoyo', () => {
+      const result = computeOpacityByForce({
+        entities: mockEntities,
+        advertisers: mockAdvertisers,
+        classifications: mockClassifications,
+        rawAdMap: mockRawAdMap,
+      });
+
+      const lla = result.find((f) => f.force_id === 'la-libertad-avanza')!;
+      expect(lla.third_party_against_usd).toBe(15000);
+      // Denominador homogéneo de apoyo: 150k oficial + 10k a favor. La pauta en contra no infla la opacidad de apoyo.
+      expect(lla.support_opacity_pct).toBe(6.3);
     });
   });
 
@@ -267,6 +321,8 @@ describe('Build Data Network & Aggregation Optimization', () => {
       expect(isCommercialAgencyName('Hacemos Media')).toBe(true);
       expect(isCommercialAgencyName('25WATTS S.A.')).toBe(true);
       expect(isCommercialAgencyName('Iprospect Media S.A')).toBe(true);
+      expect(isCommercialAgencyName('Performance Online')).toBe(true);
+      expect(isCommercialAgencyName('Performance Online S.A.')).toBe(true);
 
       // Exclusiones explícitas
       expect(isCommercialAgencyName('Fundación La Libertad S.A.')).toBe(false);
@@ -280,8 +336,37 @@ describe('Build Data Network & Aggregation Optimization', () => {
       expect(normalizeProvinceFromGeo('Cordoba Province')).toBe('Córdoba');
       expect(normalizeProvinceFromGeo('San Juan Province')).toBe('San Juan');
       expect(normalizeProvinceFromGeo('AR-B')).toBe('Buenos Aires');
+      expect(normalizeProvinceFromGeo('La Plata')).toBe('Buenos Aires');
+      expect(normalizeProvinceFromGeo('Rosario')).toBe('Santa Fe');
+      expect(normalizeProvinceFromGeo('Río Cuarto')).toBe('Córdoba');
+      expect(normalizeProvinceFromGeo('Ciudad Autónoma de Buenos Aires')).toBe('CABA');
+      expect(normalizeProvinceFromGeo('Tierra del Fuego, Antártida e Islas del Atlántico Sur')).toBe('Tierra del Fuego');
       expect(normalizeProvinceFromGeo('Argentina')).toBeNull();
       expect(normalizeProvinceFromGeo('AR')).toBeNull();
+    });
+
+    it('deduplica localidades dentro de una misma provincia e incorpora Performance Online', () => {
+      const mockAdvs = [
+        {
+          id: 'meta:perf_online',
+          platform: 'meta',
+          platformId: 'PO123',
+          name: 'Performance Online',
+          isOfficial: false,
+          totalCreatives: 40,
+          spendUsd: '20000',
+          spendArs: '24000000',
+          regions: ['La Plata', 'Mar del Plata', 'Bahía Blanca', 'Buenos Aires Province'],
+        },
+      ];
+
+      const intermediaries = computeCommercialIntermediaries({
+        advertisers: mockAdvs,
+      });
+
+      expect(intermediaries).toHaveLength(1);
+      expect(intermediaries[0]!.name).toBe('Performance Online');
+      expect(intermediaries[0]!.top_regions).toEqual(['Buenos Aires']);
     });
 
     it('calcula métricas de intermediarios: ticket promedio, rangos y top regiones', () => {

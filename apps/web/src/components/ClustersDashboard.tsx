@@ -466,7 +466,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
             </p>
           </div>
           <div className="px-4 sm:px-6 py-2">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 whitespace-nowrap">
               Ticket Promedio
             </h3>
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
@@ -514,7 +514,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                           {item.platform}
                         </span>
                         <span>· {new Intl.NumberFormat('es-AR').format(item.ads_count)} avisos</span>
-                        <span>· {formatMoney(ticket)}/aviso</span>
+                        <span className="whitespace-nowrap">· {formatMoney(ticket)}/aviso</span>
                       </div>
                     </div>
                   </div>
@@ -567,7 +567,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                 <th className="py-3 px-4 text-center">Plataforma</th>
                 <th className="py-3 px-4 text-center">Anuncios</th>
                 <th className="py-3 px-4 text-right">Inversión Total</th>
-                <th className="py-3 px-4 text-right">Ticket Promedio</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">Ticket Promedio</th>
                 <th className="py-3 px-4">Jurisdicciones Principales</th>
                 <th className="py-3 px-4 text-center">Registro Oficial</th>
               </tr>
@@ -609,7 +609,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                         Rango: {formatMoney(min)} – {formatMoney(max)}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-slate-700">
+                    <td className="py-3.5 px-4 text-right font-mono text-slate-700 whitespace-nowrap">
                       <span className="font-semibold tabular-nums">{formatMoney(ticket)}</span>
                       <span className="text-xs text-slate-400 ml-1 font-normal">/aviso</span>
                     </td>
