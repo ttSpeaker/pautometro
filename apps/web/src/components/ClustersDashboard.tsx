@@ -26,6 +26,26 @@ export interface CommercialIntermediaryItem {
   official_library_url: string;
 }
 
+export interface EmergingUnlistedTargetItem {
+  name: string;
+  ads_count: number;
+  estimated_spend_usd: number;
+  estimated_spend_ars?: number;
+  dominant_stance: 'for' | 'against' | 'neutral';
+  top_advertisers: string[];
+}
+
+export interface PaidPollsterItem {
+  advertiser_id: string;
+  name: string;
+  platform: string;
+  ads_count: number;
+  total_spend_usd: number;
+  total_spend_ars?: number;
+  sample_quote: string;
+  official_library_url: string;
+}
+
 export function classifyUnverifiedSubtype(name: string): string {
   if (/\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa|Greenpeace|AMET)\b/i.test(name)) {
     return 'ONG / Sindicato / Coop';
@@ -64,6 +84,22 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
     return (
       (initialData as any).commercial_intermediaries ||
       (initialData.by_window && (initialData.by_window[activeWindow] as any)?.commercial_intermediaries) ||
+      []
+    );
+  }, [initialData, activeWindow]);
+
+  const emergingTargets: EmergingUnlistedTargetItem[] = useMemo(() => {
+    return (
+      (initialData as any).emerging_unlisted_targets ||
+      (initialData.by_window && (initialData.by_window[activeWindow] as any)?.emerging_unlisted_targets) ||
+      []
+    );
+  }, [initialData, activeWindow]);
+
+  const paidPollsters: PaidPollsterItem[] = useMemo(() => {
+    return (
+      (initialData as any).paid_pollsters ||
+      (initialData.by_window && (initialData.by_window[activeWindow] as any)?.paid_pollsters) ||
       []
     );
   }, [initialData, activeWindow]);
@@ -809,6 +845,174 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Radar de Actores Emergentes (No Catalogados) */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
+        <div className="border-b border-slate-200 pb-3 sm:pb-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+              Radar de Actores Emergentes (No Catalogados)
+            </h2>
+            <span className="text-xs text-slate-500 font-mono">
+              Top 15 figuras y organismos detectados
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+            Candidatos locales, funcionarios y organismos públicos no incluidos en el catálogo oficial pero detectados por modelos de lenguaje natural al clasificar creatividades. El borde lateral indica la postura predominante de las campañas asociadas.
+          </p>
+        </div>
+
+        {emergingTargets.length === 0 ? (
+          <div className="py-8 text-center text-slate-500 text-xs font-mono">
+            No se registran menciones a actores emergentes en este corte.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {emergingTargets.map((target, idx) => {
+              const spend =
+                currency === 'usd'
+                  ? target.estimated_spend_usd
+                  : target.estimated_spend_ars ?? target.estimated_spend_usd * 1200;
+
+              const stanceBorderColor =
+                target.dominant_stance === 'for'
+                  ? 'border-l-[#059669]'
+                  : target.dominant_stance === 'against'
+                    ? 'border-l-[#DC2626]'
+                    : 'border-l-[#64748B]';
+
+              const stanceBadge =
+                target.dominant_stance === 'for' ? (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-[#059669] border border-emerald-200 whitespace-nowrap">
+                    A favor
+                  </span>
+                ) : target.dominant_stance === 'against' ? (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-[#DC2626] border border-red-200 whitespace-nowrap">
+                    En contra
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-[#64748B] border border-slate-200 whitespace-nowrap">
+                    Neutral
+                  </span>
+                );
+
+              return (
+                <div
+                  key={target.name}
+                  className={`bg-slate-50/60 border border-slate-200/80 border-l-4 ${stanceBorderColor} p-3 sm:p-3.5 rounded-sm flex flex-col justify-between space-y-2`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-mono text-xs text-slate-400 font-bold">#{idx + 1}</span>
+                      <span className="font-bold text-sm text-slate-900 truncate flex-1" title={target.name}>
+                        {target.name}
+                      </span>
+                      {stanceBadge}
+                    </div>
+                    <div className="flex items-baseline justify-between text-xs font-mono pt-1">
+                      <span className="text-slate-500">Inversión estimada:</span>
+                      <b className="text-slate-900 tabular-nums">{formatMoney(spend)}</b>
+                    </div>
+                    <div className="flex items-baseline justify-between text-xs font-mono">
+                      <span className="text-slate-500">Avisos detectados:</span>
+                      <span className="text-slate-700 tabular-nums">
+                        {new Intl.NumberFormat('es-AR').format(target.ads_count)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {target.top_advertisers && target.top_advertisers.length > 0 && (
+                    <div className="pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 truncate">
+                      <span className="font-mono text-slate-400 block text-[10px] uppercase">Financiado por:</span>
+                      <span className="text-slate-700 font-medium truncate block" title={target.top_advertisers.join(', ')}>
+                        {target.top_advertisers.join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Encuestas y Sondeos Pagos en Redes */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
+        <div className="border-b border-slate-200 pb-3 sm:pb-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+              Encuestas y Sondeos Pagos en Redes
+            </h2>
+            <span className="text-xs text-slate-500 font-mono">
+              Top 10 firmas de opinión pública
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+            Páginas y consultoras que pagan pauta publicitaria para captación de respuestas electorales, estudios de clima social y sondeos de imagen. Relevamiento de volumen, gasto y mensajes principales.
+          </p>
+        </div>
+
+        {paidPollsters.length === 0 ? (
+          <div className="py-8 text-center text-slate-500 text-xs font-mono">
+            No se registran anunciantes de sondeos en este corte.
+          </div>
+        ) : (
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <table className="w-full text-left text-sm border-collapse min-w-[640px]">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-mono text-slate-500 uppercase tracking-wider bg-slate-50">
+                  <th className="py-3 px-3 w-10 text-center">#</th>
+                  <th className="py-3 px-3">Consultora / Página</th>
+                  <th className="py-3 px-3 text-center">Plataforma</th>
+                  <th className="py-3 px-3 text-center">Avisos</th>
+                  <th className="py-3 px-3 text-right">Inversión</th>
+                  <th className="py-3 px-3">Muestra Textual</th>
+                  <th className="py-3 px-3 text-center">Transparencia</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {paidPollsters.map((pollster, idx) => {
+                  const spend =
+                    currency === 'usd'
+                      ? pollster.total_spend_usd
+                      : pollster.total_spend_ars ?? pollster.total_spend_usd * 1200;
+
+                  return (
+                    <tr key={pollster.advertiser_id} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-3 px-3 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-slate-900">{pollster.name}</div>
+                      </td>
+                      <td className="py-3 px-3 text-center font-mono text-xs uppercase text-slate-600">
+                        {pollster.platform}
+                      </td>
+                      <td className="py-3 px-3 text-center font-mono text-xs text-slate-600 tabular-nums">
+                        {new Intl.NumberFormat('es-AR').format(pollster.ads_count)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                        {formatMoney(spend)}
+                      </td>
+                      <td className="py-3 px-3 max-w-xs text-xs text-slate-600 italic leading-snug">
+                        &ldquo;{pollster.sample_quote}&rdquo;
+                      </td>
+                      <td className="py-3 px-3 text-center whitespace-nowrap">
+                        <a
+                          href={pollster.official_library_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-blue-700 hover:underline font-mono inline-flex items-center gap-1"
+                        >
+                          Ver registro &rarr;
+                        </a>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

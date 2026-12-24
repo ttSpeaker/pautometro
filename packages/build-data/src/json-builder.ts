@@ -279,6 +279,46 @@ export interface CommercialIntermediary {
   official_library_url: string;
 }
 
+export interface ExtraterritorialOutsideJurisdiction {
+  province: string;
+  spend_usd: number;
+  spend_ars: number;
+}
+
+export interface ExtraterritorialSpend {
+  entity_id: string;
+  entity_name: string;
+  home_jurisdiction: string;
+  total_targeted_usd: number;
+  total_targeted_ars: number;
+  local_spend_usd: number;
+  local_spend_ars: number;
+  outside_spend_usd: number;
+  outside_spend_ars: number;
+  outside_pct: number;
+  top_outside_jurisdictions: ExtraterritorialOutsideJurisdiction[];
+}
+
+export interface EmergingUnlistedTarget {
+  name: string;
+  ads_count: number;
+  estimated_spend_usd: number;
+  estimated_spend_ars: number;
+  dominant_stance: 'for' | 'against' | 'neutral';
+  top_advertisers: string[];
+}
+
+export interface PaidPollster {
+  advertiser_id: string;
+  name: string;
+  platform: string;
+  ads_count: number;
+  total_spend_usd: number;
+  total_spend_ars: number;
+  sample_quote: string;
+  official_library_url: string;
+}
+
 export const OPACITY_POLITICAL_FORCES: Array<{ id: string; name: string }> = [
   { id: 'la-libertad-avanza', name: 'La Libertad Avanza' },
   { id: 'fuerza-patria', name: 'Fuerza Patria (ex Unión por la Patria)' },
@@ -604,6 +644,439 @@ export function computeCommercialIntermediaries(params: {
   });
 }
 
+export const PROVINCIAL_ACTORS_MAP: Record<string, { name: string; home_jurisdiction: string }> = {
+  'gobierno-cordoba': { name: 'Gobierno de Córdoba', home_jurisdiction: 'Córdoba' },
+  'martin-llaryora': { name: 'Martín Llaryora', home_jurisdiction: 'Córdoba' },
+  'gobierno-santa-fe': { name: 'Gobierno de Santa Fe', home_jurisdiction: 'Santa Fe' },
+  'maximiliano-pullaro': { name: 'Maximiliano Pullaro', home_jurisdiction: 'Santa Fe' },
+  'gobierno-caba': { name: 'Gobierno de la Ciudad de Buenos Aires', home_jurisdiction: 'CABA' },
+  'gobierno-pba': { name: 'Gobierno de la Provincia de Buenos Aires', home_jurisdiction: 'Buenos Aires' },
+  'axel-kicillof': { name: 'Axel Kicillof', home_jurisdiction: 'Buenos Aires' },
+  'gobierno-mendoza': { name: 'Gobierno de Mendoza', home_jurisdiction: 'Mendoza' },
+  'alfredo-cornejo': { name: 'Alfredo Cornejo', home_jurisdiction: 'Mendoza' },
+  'gobierno-neuquen': { name: 'Gobierno del Neuquén', home_jurisdiction: 'Neuquén' },
+  'gobierno-chubut': { name: 'Gobierno del Chubut', home_jurisdiction: 'Chubut' },
+  'ignacio-torres': { name: 'Ignacio Torres', home_jurisdiction: 'Chubut' },
+  'gobierno-tucuman': { name: 'Gobierno de Tucumán', home_jurisdiction: 'Tucumán' },
+  'gobierno-jujuy': { name: 'Gobierno de Jujuy', home_jurisdiction: 'Jujuy' },
+  'gobierno-san-luis': { name: 'Gobierno de San Luis', home_jurisdiction: 'San Luis' },
+  'claudio-poggi': { name: 'Claudio Poggi', home_jurisdiction: 'San Luis' },
+  'gobierno-rio-negro': { name: 'Gobierno de Río Negro', home_jurisdiction: 'Río Negro' },
+  'alberto-weretilneck': { name: 'Alberto Weretilneck', home_jurisdiction: 'Río Negro' },
+  'gobierno-corrientes': { name: 'Gobierno de Corrientes', home_jurisdiction: 'Corrientes' },
+  'gobierno-santiago-del-estero': { name: 'Gobierno de Santiago del Estero', home_jurisdiction: 'Santiago del Estero' },
+  'gobierno-chaco': { name: 'Gobierno del Chaco', home_jurisdiction: 'Chaco' },
+  'gobierno-entre-rios': { name: 'Gobierno de Entre Ríos', home_jurisdiction: 'Entre Ríos' },
+  'gobierno-salta': { name: 'Gobierno de Salta', home_jurisdiction: 'Salta' },
+  'gustavo-saenz': { name: 'Gustavo Sáenz', home_jurisdiction: 'Salta' },
+  'gobierno-la-pampa': { name: 'Gobierno de La Pampa', home_jurisdiction: 'La Pampa' },
+  'gobierno-formosa': { name: 'Gobierno de Formosa', home_jurisdiction: 'Formosa' },
+};
+
+export function computeExtraterritorialSpend(params: {
+  entities?: Array<{ id: string; name: string }>;
+  advertisers?: Array<{ id: string; entityId: string | null }>;
+  rawAds?: Array<{
+    id: string;
+    advertiserId: string;
+    geoTargetingIncluded: string[] | null;
+    spendRangeMinUsdHistorical: string | null;
+    spendRangeMaxUsdHistorical: string | null;
+    spendRangeMinArs: string | null;
+    spendRangeMaxArs: string | null;
+  }>;
+  targetSpendRows?: Array<{
+    entity_id: string;
+    raw_region: string;
+    spend_usd: number | string;
+    spend_ars: number | string;
+  }>;
+}): ExtraterritorialSpend[] {
+  const entityNameMap = new Map<string, string>();
+  if (params.entities) {
+    for (const e of params.entities) {
+      entityNameMap.set(e.id, e.name);
+    }
+  }
+
+  const actorStats = new Map<
+    string,
+    {
+      local_usd: number;
+      local_ars: number;
+      outside_usd: number;
+      outside_ars: number;
+      outside_by_prov: Map<string, { usd: number; ars: number }>;
+    }
+  >();
+
+  for (const entityId of Object.keys(PROVINCIAL_ACTORS_MAP)) {
+    actorStats.set(entityId, {
+      local_usd: 0,
+      local_ars: 0,
+      outside_usd: 0,
+      outside_ars: 0,
+      outside_by_prov: new Map(),
+    });
+  }
+
+  // 1. Agregación desde filas SQL ya calculadas
+  if (params.targetSpendRows && params.targetSpendRows.length > 0) {
+    for (const row of params.targetSpendRows) {
+      const actorMeta = PROVINCIAL_ACTORS_MAP[row.entity_id];
+      if (!actorMeta) continue;
+
+      const normProv = normalizeProvinceFromGeo(row.raw_region);
+      if (!normProv) continue;
+
+      const stats = actorStats.get(row.entity_id)!;
+      const usd = typeof row.spend_usd === 'number' ? row.spend_usd : parseFloat(row.spend_usd || '0');
+      const ars = typeof row.spend_ars === 'number' ? row.spend_ars : parseFloat(row.spend_ars || '0');
+
+      if (normProv === actorMeta.home_jurisdiction) {
+        stats.local_usd += usd;
+        stats.local_ars += ars;
+      } else {
+        stats.outside_usd += usd;
+        stats.outside_ars += ars;
+        const current = stats.outside_by_prov.get(normProv) ?? { usd: 0, ars: 0 };
+        current.usd += usd;
+        current.ars += ars;
+        stats.outside_by_prov.set(normProv, current);
+      }
+    }
+  } else if (params.rawAds && params.advertisers) {
+    // 2. Agregación en memoria (tests unitarios / fallback)
+    const advToEntity = new Map<string, string>();
+    for (const a of params.advertisers) {
+      if (a.entityId && PROVINCIAL_ACTORS_MAP[a.entityId]) {
+        advToEntity.set(a.id, a.entityId);
+      }
+    }
+
+    for (const ad of params.rawAds) {
+      const entityId = advToEntity.get(ad.advertiserId);
+      if (!entityId) continue;
+      const actorMeta = PROVINCIAL_ACTORS_MAP[entityId]!;
+
+      const rawGeo = ad.geoTargetingIncluded || [];
+      const normalizedProvinces = Array.from(
+        new Set(rawGeo.map(normalizeProvinceFromGeo).filter((p): p is string => Boolean(p)))
+      );
+      if (normalizedProvinces.length === 0) continue;
+
+      const minUsd = parseFloat(ad.spendRangeMinUsdHistorical || '0');
+      const maxUsd = parseFloat(ad.spendRangeMaxUsdHistorical || String(minUsd));
+      const midUsd = (minUsd + maxUsd) / 2 || minUsd;
+
+      const minArs = parseFloat(ad.spendRangeMinArs || '0');
+      const maxArs = parseFloat(ad.spendRangeMaxArs || String(minArs));
+      const midArs = (minArs + maxArs) / 2 || minArs;
+
+      const usdPerProv = midUsd / normalizedProvinces.length;
+      const arsPerProv = midArs / normalizedProvinces.length;
+
+      const stats = actorStats.get(entityId)!;
+      for (const prov of normalizedProvinces) {
+        if (prov === actorMeta.home_jurisdiction) {
+          stats.local_usd += usdPerProv;
+          stats.local_ars += arsPerProv;
+        } else {
+          stats.outside_usd += usdPerProv;
+          stats.outside_ars += arsPerProv;
+          const current = stats.outside_by_prov.get(prov) ?? { usd: 0, ars: 0 };
+          current.usd += usdPerProv;
+          current.ars += arsPerProv;
+          stats.outside_by_prov.set(prov, current);
+        }
+      }
+    }
+  }
+
+  const results: ExtraterritorialSpend[] = [];
+
+  for (const [entityId, stats] of actorStats.entries()) {
+    const actorMeta = PROVINCIAL_ACTORS_MAP[entityId]!;
+    const totalTargetedUsd = Math.round(stats.local_usd + stats.outside_usd);
+    const totalTargetedArs = Math.round(stats.local_ars + stats.outside_ars);
+
+    // Requisito: para cada actor provincial con gasto segmentado > USD 1.000
+    if (totalTargetedUsd <= 1000) continue;
+
+    const outsideUsd = Math.round(stats.outside_usd);
+    const outsideArs = Math.round(stats.outside_ars);
+    const localUsd = Math.round(stats.local_usd);
+    const localArs = Math.round(stats.local_ars);
+
+    const outsidePct =
+      totalTargetedUsd > 0
+        ? Math.round((stats.outside_usd / (stats.local_usd + stats.outside_usd)) * 1000) / 10
+        : 0;
+
+    const topOutside = Array.from(stats.outside_by_prov.entries())
+      .sort((a, b) => b[1].usd - a[1].usd)
+      .slice(0, 3)
+      .map(([province, sp]) => ({
+        province,
+        spend_usd: Math.round(sp.usd),
+        spend_ars: Math.round(sp.ars),
+      }));
+
+    results.push({
+      entity_id: entityId,
+      entity_name: entityNameMap.get(entityId) ?? actorMeta.name,
+      home_jurisdiction: actorMeta.home_jurisdiction,
+      total_targeted_usd: totalTargetedUsd,
+      total_targeted_ars: totalTargetedArs,
+      local_spend_usd: localUsd,
+      local_spend_ars: localArs,
+      outside_spend_usd: outsideUsd,
+      outside_spend_ars: outsideArs,
+      outside_pct: outsidePct,
+      top_outside_jurisdictions: topOutside,
+    });
+  }
+
+  return results.sort((a, b) => b.outside_spend_usd - a.outside_spend_usd);
+}
+
+export const GENERIC_UNLISTED_TARGETS_REGEX =
+  /^(gobierno|argentina|estado|naci[oó]n|provincia|municipio|municipalidad|unlisted_target|ministerio|secretar[ií]a|presidencia|partido|frente|alianza|sociedad|pueblo|gente)$/i;
+
+export function normalizeUnlistedTargetName(raw: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length < 3) return null;
+
+  if (GENERIC_UNLISTED_TARGETS_REGEX.test(trimmed)) return null;
+
+  if (/^(gobierno|estado|provincia|municipio)\s+(de\s+)?(la\s+)?(argentina|naci[oó]n|nacional|estado)$/i.test(trimmed)) {
+    return null;
+  }
+
+  return trimmed;
+}
+
+export function computeEmergingUnlistedTargets(params: {
+  classifications: Array<{
+    rawAdId: string;
+    unlistedTargetsJson: Array<{ name: string; stance: 'for' | 'against' | 'neutral' }> | null;
+  }>;
+  rawAdMap: Map<
+    string,
+    {
+      advertiserId: string;
+      spendRangeMinUsdHistorical: string | null;
+      spendRangeMaxUsdHistorical: string | null;
+      spendRangeMinArs: string | null;
+      spendRangeMaxArs: string | null;
+    }
+  >;
+  advMap: Map<string, { name: string }>;
+}): EmergingUnlistedTarget[] {
+  const { classifications, rawAdMap, advMap } = params;
+
+  const targetMap = new Map<
+    string,
+    {
+      displayName: string;
+      adIds: Set<string>;
+      spendUsd: number;
+      spendArs: number;
+      stances: { for: number; against: number; neutral: number };
+      advertisers: Map<string, number>;
+    }
+  >();
+
+  for (const c of classifications) {
+    if (!c.unlistedTargetsJson || !Array.isArray(c.unlistedTargetsJson) || c.unlistedTargetsJson.length === 0) {
+      continue;
+    }
+
+    const ad = rawAdMap.get(c.rawAdId);
+    if (!ad) continue;
+
+    const minUsd = parseFloat(ad.spendRangeMinUsdHistorical || '0');
+    const maxUsd = parseFloat(ad.spendRangeMaxUsdHistorical || String(minUsd));
+    const midUsd = (minUsd + maxUsd) / 2 || minUsd;
+
+    const minArs = parseFloat(ad.spendRangeMinArs || '0');
+    const maxArs = parseFloat(ad.spendRangeMaxArs || String(minArs));
+    const midArs = (minArs + maxArs) / 2 || minArs;
+
+    const adv = advMap.get(ad.advertiserId);
+    const advName = adv?.name || 'Anunciante sin identificar';
+
+    const validTargets = c.unlistedTargetsJson
+      .map((t) => ({ ...t, cleanName: normalizeUnlistedTargetName(t.name) }))
+      .filter((t): t is typeof t & { cleanName: string } => Boolean(t.cleanName));
+
+    if (validTargets.length === 0) continue;
+
+    const shareUsd = midUsd / validTargets.length;
+    const shareArs = midArs / validTargets.length;
+
+    for (const t of validTargets) {
+      const canonKey = t.cleanName
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+      let existing = targetMap.get(canonKey);
+      if (!existing) {
+        existing = {
+          displayName: t.cleanName,
+          adIds: new Set(),
+          spendUsd: 0,
+          spendArs: 0,
+          stances: { for: 0, against: 0, neutral: 0 },
+          advertisers: new Map(),
+        };
+        targetMap.set(canonKey, existing);
+      }
+
+      existing.adIds.add(c.rawAdId);
+      existing.spendUsd += shareUsd;
+      existing.spendArs += shareArs;
+
+      const stanceKey = t.stance === 'for' ? 'for' : t.stance === 'against' ? 'against' : 'neutral';
+      existing.stances[stanceKey] += shareUsd;
+
+      existing.advertisers.set(advName, (existing.advertisers.get(advName) || 0) + shareUsd);
+    }
+  }
+
+  const results: EmergingUnlistedTarget[] = [];
+
+  for (const data of targetMap.values()) {
+    let dominant_stance: 'for' | 'against' | 'neutral' = 'neutral';
+    if (data.stances.for >= data.stances.against && data.stances.for > data.stances.neutral) {
+      dominant_stance = 'for';
+    } else if (data.stances.against > data.stances.for && data.stances.against > data.stances.neutral) {
+      dominant_stance = 'against';
+    } else {
+      dominant_stance = 'neutral';
+    }
+
+    const topAdvertisers = Array.from(data.advertisers.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([name]) => name);
+
+    results.push({
+      name: data.displayName,
+      ads_count: data.adIds.size,
+      estimated_spend_usd: Math.round(data.spendUsd),
+      estimated_spend_ars: Math.round(data.spendArs),
+      dominant_stance,
+      top_advertisers: topAdvertisers,
+    });
+  }
+
+  return results
+    .sort((a, b) => b.estimated_spend_usd - a.estimated_spend_usd)
+    .slice(0, 15);
+}
+
+export const POLLSTER_NAME_REGEX = /encuest|opini[oó]n|survea|consultora|sondeo/i;
+export const POLLSTER_TOPICS = new Set(['polling', 'encuestas', 'sondeo', 'opinion_publica']);
+
+export function cleanSampleQuote(raw: string | null | undefined): string {
+  if (!raw) return 'Estudio de opinión pública y sondeos digitales';
+  const cleaned = raw.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return 'Estudio de opinión pública y sondeos digitales';
+  if (cleaned.length <= 140) return cleaned;
+  return cleaned.slice(0, 137).trim() + '...';
+}
+
+export function computePaidPollsters(params: {
+  advertisers: Array<{
+    id: string;
+    platform: string;
+    platformId: string;
+    name: string;
+    byline?: string | null;
+    isOfficial: boolean;
+    matchSource?: string | null;
+    totalCreatives: number;
+    spendUsd: string | null;
+    spendArs: string | null;
+  }>;
+  classifications?: Array<{
+    rawAdId: string;
+    topic: string | null;
+  }>;
+  rawAdMap?: Map<
+    string,
+    {
+      advertiserId: string;
+      bodyText?: string | null;
+      titleText?: string | null;
+    }
+  >;
+  pollsterQuotesMap?: Map<string, string>;
+}): PaidPollster[] {
+  const { advertisers, classifications, rawAdMap, pollsterQuotesMap } = params;
+
+  const pollsterAdvIdsFromTopic = new Set<string>();
+  if (classifications && rawAdMap) {
+    for (const c of classifications) {
+      if (c.topic && POLLSTER_TOPICS.has(c.topic.toLowerCase())) {
+        const ad = rawAdMap.get(c.rawAdId);
+        if (ad?.advertiserId) {
+          pollsterAdvIdsFromTopic.add(ad.advertiserId);
+        }
+      }
+    }
+  }
+
+  const matchingAdvs = advertisers.filter((a) => {
+    if (a.isOfficial || a.matchSource === 'verified') return false;
+
+    const matchesNameOrByline =
+      POLLSTER_NAME_REGEX.test(a.name) || (a.byline ? POLLSTER_NAME_REGEX.test(a.byline) : false);
+    const matchesTopic = pollsterAdvIdsFromTopic.has(a.id);
+
+    return matchesNameOrByline || matchesTopic;
+  });
+
+  const sorted = [...matchingAdvs].sort((a, b) => {
+    const usdA = parseFloat(a.spendUsd || '0');
+    const usdB = parseFloat(b.spendUsd || '0');
+    return usdB - usdA;
+  });
+
+  const top10 = sorted.slice(0, 10);
+
+  return top10.map((a) => {
+    const totalUsd = Math.round(parseFloat(a.spendUsd || '0'));
+    const totalArs = Math.round(parseFloat(a.spendArs || '0'));
+    const adsCount = a.totalCreatives || 0;
+
+    let quote = pollsterQuotesMap?.get(a.id) || null;
+    if (!quote && rawAdMap) {
+      for (const ad of rawAdMap.values()) {
+        if (ad.advertiserId === a.id && (ad.bodyText || ad.titleText)) {
+          quote = ad.bodyText || ad.titleText || null;
+          break;
+        }
+      }
+    }
+
+    return {
+      advertiser_id: a.id,
+      name: a.name,
+      platform: a.platform,
+      ads_count: adsCount,
+      total_spend_usd: totalUsd,
+      total_spend_ars: totalArs,
+      sample_quote: cleanSampleQuote(quote),
+      official_library_url: getTransparencyUrl(a.platform, a.platformId),
+    };
+  });
+}
+
 export async function updateExistingClustersData(): Promise<void> {
   const clustersFilePath = path.join(GENERATED_DIR, 'clusters.json');
   try {
@@ -801,6 +1274,13 @@ export async function buildData() {
   >();
 
   const advertiserTopRegionsMap = new Map<string, string[]>();
+  const extraterritorialSpendRows: Array<{
+    entity_id: string;
+    raw_region: string;
+    spend_usd: number;
+    spend_ars: number;
+  }> = [];
+  const pollsterSampleQuotesMap = new Map<string, string>();
 
   try {
     advertisers = await db.select().from(schema.advertisers);
@@ -1067,6 +1547,82 @@ export async function buildData() {
       if (!list.includes(norm) && list.length < 2) {
         list.push(norm);
         advertiserTopRegionsMap.set(row.advertiser_id, list);
+      }
+    }
+
+    // Consulta SQL para pauta territorial segmentada de gobiernos y gobernadores provinciales
+    const provincialActorIdsList = Object.keys(PROVINCIAL_ACTORS_MAP)
+      .map((id) => `'${id}'`)
+      .join(', ');
+
+    const extraterritorialSpendRes = await db.execute(sql`
+      WITH ad_regions AS (
+        SELECT
+          r.id AS ad_id,
+          a.entity_id,
+          COALESCE(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)::numeric AS ad_usd,
+          COALESCE(r.spend_range_max_ars, r.spend_range_min_ars, 0)::numeric AS ad_ars,
+          elem AS raw_region
+        FROM raw_ads r
+        JOIN advertisers a ON r.advertiser_id = a.id
+        CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) elem
+        WHERE a.entity_id IN (${sql.raw(provincialActorIdsList)})
+          AND elem NOT IN ('Argentina', 'AR')
+      ),
+      ad_counts AS (
+        SELECT ad_id, count(*) AS reg_count
+        FROM ad_regions
+        GROUP BY ad_id
+      )
+      SELECT
+        ar.entity_id,
+        ar.raw_region,
+        sum(ar.ad_usd / ac.reg_count)::numeric AS spend_usd,
+        sum(ar.ad_ars / ac.reg_count)::numeric AS spend_ars
+      FROM ad_regions ar
+      JOIN ad_counts ac ON ar.ad_id = ac.ad_id
+      GROUP BY ar.entity_id, ar.raw_region
+    `).catch(() => []);
+
+    for (const row of extraterritorialSpendRes as unknown as Array<{
+      entity_id: string;
+      raw_region: string;
+      spend_usd: string | number;
+      spend_ars: string | number;
+    }>) {
+      extraterritorialSpendRows.push({
+        entity_id: row.entity_id,
+        raw_region: row.raw_region,
+        spend_usd: parseFloat(String(row.spend_usd || '0')),
+        spend_ars: parseFloat(String(row.spend_ars || '0')),
+      });
+    }
+
+    // Consulta SQL para muestra textual limpia de firmas de encuestas y sondeos
+    const pollsterQuotesRes = await db.execute(sql`
+      WITH pollster_advs AS (
+        SELECT id
+        FROM advertisers
+        WHERE (name ~* '\\y(encuest|opini[oó]n|survea|consultora|sondeo)\\y'
+               OR coalesce(byline, '') ~* '\\y(encuest|opini[oó]n|survea|consultora|sondeo)\\y')
+          AND is_official = false
+        ORDER BY spend_usd DESC
+        LIMIT 20
+      )
+      SELECT DISTINCT ON (r.advertiser_id)
+        r.advertiser_id,
+        COALESCE(r.body_text, r.title_text) AS sample_quote
+      FROM raw_ads r
+      WHERE r.advertiser_id IN (SELECT id FROM pollster_advs)
+        AND (r.body_text IS NOT NULL OR r.title_text IS NOT NULL)
+    `).catch(() => []);
+
+    for (const row of pollsterQuotesRes as unknown as Array<{
+      advertiser_id: string;
+      sample_quote: string | null;
+    }>) {
+      if (row.advertiser_id && row.sample_quote) {
+        pollsterSampleQuotesMap.set(row.advertiser_id, row.sample_quote);
       }
     }
   } catch (err: unknown) {
@@ -1424,6 +1980,25 @@ export async function buildData() {
   });
 
   const validatedOverview = OverviewSchema.parse(overviewData);
+
+  const extraterritorialSpend = computeExtraterritorialSpend({
+    entities: rawEntities,
+    targetSpendRows: extraterritorialSpendRows,
+  });
+
+  const emergingUnlistedTargets = computeEmergingUnlistedTargets({
+    classifications,
+    rawAdMap,
+    advMap,
+  });
+
+  const paidPollsters = computePaidPollsters({
+    advertisers,
+    classifications,
+    rawAdMap,
+    pollsterQuotesMap: pollsterSampleQuotesMap,
+  });
+
   const finalOverview = {
     ...validatedOverview,
     by_window: {
@@ -1435,6 +2010,9 @@ export async function buildData() {
     top_favored: dataAll.top_favored,
     monthly_series: monthlySeries,
     opacity_by_force: opacityByForceAll,
+    extraterritorial_spend: extraterritorialSpend,
+    emerging_unlisted_targets: emergingUnlistedTargets,
+    paid_pollsters: paidPollsters,
   };
 
   await fs.writeFile(
@@ -1508,9 +2086,13 @@ export async function buildData() {
       'all': { provinces: provAll },
     },
   };
+  const finalProvinces = {
+    ...ProvincesSchema.parse(provincesData),
+    extraterritorial_spend: extraterritorialSpend,
+  };
   await fs.writeFile(
     path.join(GENERATED_DIR, 'provinces.json'),
-    JSON.stringify(ProvincesSchema.parse(provincesData), null, 2)
+    JSON.stringify(finalProvinces, null, 2)
   );
 
   // 7. Clusters Data & Unverified Top 20 per window
@@ -1679,6 +2261,8 @@ export async function buildData() {
   const finalClusters = {
     ...ClustersSchema.parse(clustersData),
     commercial_intermediaries: commercialIntermediaries,
+    emerging_unlisted_targets: emergingUnlistedTargets,
+    paid_pollsters: paidPollsters,
   };
 
   await fs.writeFile(

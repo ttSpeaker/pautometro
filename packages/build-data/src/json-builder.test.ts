@@ -8,6 +8,11 @@ import {
   computeCommercialIntermediaries,
   isCommercialAgencyName,
   normalizeProvinceFromGeo,
+  computeExtraterritorialSpend,
+  computeEmergingUnlistedTargets,
+  normalizeUnlistedTargetName,
+  computePaidPollsters,
+  cleanSampleQuote,
 } from './json-builder.js';
 import { rawAdsScalarColumns } from '@gastos/db/schema';
 
@@ -422,6 +427,264 @@ describe('Build Data Network & Aggregation Optimization', () => {
       expect(intermediaries[1]!.name).toBe('Green Consult SRL');
       expect(intermediaries[1]!.avg_ticket_usd).toBe(500); // 25000 / 50
       expect(intermediaries[1]!.top_regions).toEqual(['San Juan']);
+    });
+  });
+
+  describe('Radar de Pauta Extraterritorial (extraterritorial_spend)', () => {
+    const mockEntities = [
+      { id: 'gobierno-cordoba', name: 'Gobierno de la Provincia de Córdoba' },
+      { id: 'maximiliano-pullaro', name: 'Maximiliano Pullaro' },
+      { id: 'gobierno-salta', name: 'Gobierno de Salta' },
+    ];
+
+    it('calcula gasto local vs extraterritorial a partir de filas agregadas SQL', () => {
+      const targetSpendRows = [
+        { entity_id: 'gobierno-cordoba', raw_region: 'Córdoba', spend_usd: 60000, spend_ars: 72000000 },
+        { entity_id: 'gobierno-cordoba', raw_region: 'Buenos Aires Province', spend_usd: 25000, spend_ars: 30000000 },
+        { entity_id: 'gobierno-cordoba', raw_region: 'Santa Fe Province', spend_usd: 15000, spend_ars: 18000000 },
+        { entity_id: 'gobierno-cordoba', raw_region: 'Mendoza', spend_usd: 5000, spend_ars: 6000000 },
+        // Pullaro (Santa Fe)
+        { entity_id: 'maximiliano-pullaro', raw_region: 'Santa Fe', spend_usd: 20000, spend_ars: 24000000 },
+        { entity_id: 'maximiliano-pullaro', raw_region: 'Rosario', spend_usd: 10000, spend_ars: 12000000 }, // Localidad de Santa Fe -> local
+        { entity_id: 'maximiliano-pullaro', raw_region: 'Buenos Aires', spend_usd: 8000, spend_ars: 9600000 },
+        // Salta: gasto total <= 1000 USD -> debe ser filtrado
+        { entity_id: 'gobierno-salta', raw_region: 'Salta', spend_usd: 400, spend_ars: 480000 },
+        { entity_id: 'gobierno-salta', raw_region: 'Tucuman', spend_usd: 300, spend_ars: 360000 },
+      ];
+
+      const res = computeExtraterritorialSpend({
+        entities: mockEntities,
+        targetSpendRows,
+      });
+
+      expect(res).toHaveLength(2);
+
+      // Primer lugar por outside_spend_usd: Córdoba
+      const cba = res[0]!;
+      expect(cba.entity_id).toBe('gobierno-cordoba');
+      expect(cba.home_jurisdiction).toBe('Córdoba');
+      expect(cba.local_spend_usd).toBe(60000);
+      expect(cba.outside_spend_usd).toBe(45000); // 25k + 15k + 5k
+      expect(cba.total_targeted_usd).toBe(105000);
+      expect(cba.outside_pct).toBe(42.9); // 45000 / 105000 * 100 = 42.857% -> 42.9%
+      expect(cba.top_outside_jurisdictions).toHaveLength(3);
+      expect(cba.top_outside_jurisdictions[0]!.province).toBe('Buenos Aires');
+      expect(cba.top_outside_jurisdictions[0]!.spend_usd).toBe(25000);
+      expect(cba.top_outside_jurisdictions[1]!.province).toBe('Santa Fe');
+      expect(cba.top_outside_jurisdictions[2]!.province).toBe('Mendoza');
+
+      // Segundo lugar: Pullaro
+      const pullaro = res[1]!;
+      expect(pullaro.entity_id).toBe('maximiliano-pullaro');
+      expect(pullaro.home_jurisdiction).toBe('Santa Fe');
+      expect(pullaro.local_spend_usd).toBe(30000); // 20k (Santa Fe) + 10k (Rosario)
+      expect(pullaro.outside_spend_usd).toBe(8000);
+      expect(pullaro.total_targeted_usd).toBe(38000);
+      expect(pullaro.outside_pct).toBe(21.1); // 8000 / 38000 * 100 = 21.05% -> 21.1%
+      expect(pullaro.top_outside_jurisdictions[0]!.province).toBe('Buenos Aires');
+    });
+
+    it('calcula gasto extraterritorial desde rawAds en memoria repartiendo proporcionalmente', () => {
+      const mockAdvs = [
+        { id: 'adv_cba', entityId: 'gobierno-cordoba' },
+      ];
+      const mockRawAds = [
+        {
+          id: 'ad1',
+          advertiserId: 'adv_cba',
+          geoTargetingIncluded: ['Córdoba', 'Buenos Aires'],
+          spendRangeMinUsdHistorical: '1000',
+          spendRangeMaxUsdHistorical: '3000', // mid 2000 -> 1000 cba, 1000 bsas
+          spendRangeMinArs: '1200000',
+          spendRangeMaxArs: '3600000',
+        },
+      ];
+
+      const res = computeExtraterritorialSpend({
+        entities: mockEntities,
+        advertisers: mockAdvs,
+        rawAds: mockRawAds,
+      });
+
+      expect(res).toHaveLength(1);
+      expect(res[0]!.local_spend_usd).toBe(1000);
+      expect(res[0]!.outside_spend_usd).toBe(1000);
+      expect(res[0]!.total_targeted_usd).toBe(2000);
+      expect(res[0]!.outside_pct).toBe(50);
+      expect(res[0]!.top_outside_jurisdictions[0]!.province).toBe('Buenos Aires');
+    });
+  });
+
+  describe('Radar de Actores Emergentes (emerging_unlisted_targets)', () => {
+    it('normaliza nombres y filtra términos genéricos', () => {
+      expect(normalizeUnlistedTargetName('Gobierno')).toBeNull();
+      expect(normalizeUnlistedTargetName('Argentina')).toBeNull();
+      expect(normalizeUnlistedTargetName('Estado')).toBeNull();
+      expect(normalizeUnlistedTargetName('Nación')).toBeNull();
+      expect(normalizeUnlistedTargetName('Provincia')).toBeNull();
+      expect(normalizeUnlistedTargetName('Municipio')).toBeNull();
+      expect(normalizeUnlistedTargetName('unlisted_target')).toBeNull();
+      expect(normalizeUnlistedTargetName('Gobierno Nacional')).toBeNull();
+
+      expect(normalizeUnlistedTargetName('Miguel Siciliano')).toBe('Miguel Siciliano');
+      expect(normalizeUnlistedTargetName('Mayra Mendoza')).toBe('Mayra Mendoza');
+      expect(normalizeUnlistedTargetName('EPEC')).toBe('EPEC');
+    });
+
+    it('agrega menciones, gasto estimado, postura dominante y páginas financiadoras', () => {
+      const classifications = [
+        {
+          rawAdId: 'ad1',
+          unlistedTargetsJson: [
+            { name: 'Miguel Siciliano', stance: 'for' as const },
+            { name: 'Gobierno', stance: 'for' as const }, // genérico, descartado
+          ],
+        },
+        {
+          rawAdId: 'ad2',
+          unlistedTargetsJson: [
+            { name: 'miguel siciliano', stance: 'for' as const }, // misma entidad sin tildes/mayúsculas
+          ],
+        },
+        {
+          rawAdId: 'ad3',
+          unlistedTargetsJson: [
+            { name: 'Mayra Mendoza', stance: 'against' as const },
+          ],
+        },
+      ];
+
+      const rawAdMap = new Map([
+        ['ad1', { advertiserId: 'adv1', spendRangeMinUsdHistorical: '1000', spendRangeMaxUsdHistorical: '1000', spendRangeMinArs: '1200000', spendRangeMaxArs: '1200000' }],
+        ['ad2', { advertiserId: 'adv2', spendRangeMinUsdHistorical: '2000', spendRangeMaxUsdHistorical: '2000', spendRangeMinArs: '2400000', spendRangeMaxArs: '2400000' }],
+        ['ad3', { advertiserId: 'adv3', spendRangeMinUsdHistorical: '1500', spendRangeMaxUsdHistorical: '1500', spendRangeMinArs: '1800000', spendRangeMaxArs: '1800000' }],
+      ]);
+
+      const advMap = new Map([
+        ['adv1', { name: 'Página Córdoba' }],
+        ['adv2', { name: 'Diario Regional' }],
+        ['adv3', { name: 'Quilmes Alerta' }],
+      ]);
+
+      const res = computeEmergingUnlistedTargets({
+        classifications,
+        rawAdMap,
+        advMap,
+      });
+
+      expect(res).toHaveLength(2);
+
+      // Top 1: Miguel Siciliano (1000 + 2000 = 3000 USD)
+      expect(res[0]!.name).toBe('Miguel Siciliano');
+      expect(res[0]!.ads_count).toBe(2);
+      expect(res[0]!.estimated_spend_usd).toBe(3000);
+      expect(res[0]!.dominant_stance).toBe('for');
+      expect(res[0]!.top_advertisers).toHaveLength(2);
+      expect(res[0]!.top_advertisers).toContain('Diario Regional');
+      expect(res[0]!.top_advertisers).toContain('Página Córdoba');
+
+      // Top 2: Mayra Mendoza (1500 USD, against)
+      expect(res[1]!.name).toBe('Mayra Mendoza');
+      expect(res[1]!.ads_count).toBe(1);
+      expect(res[1]!.estimated_spend_usd).toBe(1500);
+      expect(res[1]!.dominant_stance).toBe('against');
+      expect(res[1]!.top_advertisers).toEqual(['Quilmes Alerta']);
+    });
+  });
+
+  describe('Monitor de Encuestas y Sondeos Pagos (paid_pollsters)', () => {
+    it('limpia citas textuales adecuadamente y respeta el límite de 140 caracteres', () => {
+      expect(cleanSampleQuote(null)).toBe('Estudio de opinión pública y sondeos digitales');
+      expect(cleanSampleQuote('   Texto breve   ')).toBe('Texto breve');
+      const longQuote = 'A'.repeat(200);
+      const cleaned = cleanSampleQuote(longQuote);
+      expect(cleaned.length).toBeLessThanOrEqual(140);
+      expect(cleaned.endsWith('...')).toBe(true);
+    });
+
+    it('identifica consultoras de opinión pública por nombre, byline o topic de anuncios', () => {
+      const mockAdvs = [
+        {
+          id: 'meta:pollster1',
+          platform: 'meta',
+          platformId: '390413604148505',
+          name: 'Encuestar',
+          byline: 'Estudios Digitales',
+          isOfficial: false,
+          totalCreatives: 150,
+          spendUsd: '18000',
+          spendArs: '21600000',
+        },
+        {
+          id: 'google:pollster2',
+          platform: 'google',
+          platformId: 'AR16562',
+          name: 'GEA CONSULTORA',
+          byline: null,
+          isOfficial: false,
+          totalCreatives: 30,
+          spendUsd: '10000',
+          spendArs: '12000000',
+        },
+        {
+          id: 'meta:pollster3',
+          platform: 'meta',
+          platformId: '792166',
+          name: 'QOpinion',
+          byline: null,
+          isOfficial: false,
+          totalCreatives: 50,
+          spendUsd: '8000',
+          spendArs: '9600000',
+        },
+        {
+          id: 'meta:regular_adv',
+          platform: 'meta',
+          platformId: '999999',
+          name: 'Zapatillas Deportivas',
+          byline: null,
+          isOfficial: false,
+          totalCreatives: 10,
+          spendUsd: '5000',
+          spendArs: '6000000',
+        },
+        {
+          id: 'meta:official_gov',
+          platform: 'meta',
+          platformId: '111111',
+          name: 'Gobierno de la Provincia de Córdoba',
+          byline: 'Consultora de Prensa',
+          isOfficial: true, // Oficial, debe ser descartado
+          totalCreatives: 200,
+          spendUsd: '50000',
+          spendArs: '60000000',
+        },
+      ];
+
+      const pollsterQuotesMap = new Map([
+        ['meta:pollster1', '¿Cómo ves el rumbo económico del país? Respondé la encuesta.'],
+        ['google:pollster2', 'Sondeo de percepción ciudadana en grandes centros urbanos.'],
+      ]);
+
+      const res = computePaidPollsters({
+        advertisers: mockAdvs,
+        pollsterQuotesMap,
+      });
+
+      expect(res).toHaveLength(3);
+      expect(res[0]!.name).toBe('Encuestar');
+      expect(res[0]!.total_spend_usd).toBe(18000);
+      expect(res[0]!.ads_count).toBe(150);
+      expect(res[0]!.sample_quote).toContain('¿Cómo ves el rumbo económico');
+      expect(res[0]!.official_library_url).toContain('390413604148505');
+
+      expect(res[1]!.name).toBe('GEA CONSULTORA');
+      expect(res[1]!.platform).toBe('google');
+      expect(res[1]!.total_spend_usd).toBe(10000);
+      expect(res[1]!.sample_quote).toContain('Sondeo de percepción ciudadana');
+
+      expect(res[2]!.name).toBe('QOpinion');
+      expect(res[2]!.sample_quote).toBe('Estudio de opinión pública y sondeos digitales');
     });
   });
 });

@@ -303,6 +303,138 @@ export const MapDashboard: React.FC<Props> = ({ initialData }) => {
         </div>
       </div>
 
+      {/* Sección Pauta Extraterritorial */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
+        <div className="border-b border-slate-200 pb-3 sm:pb-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+              Pauta Extraterritorial: Provincias Pautando Fuera de su Distrito
+            </h2>
+            <span className="text-xs text-slate-500 font-mono">
+              {(((initialData as any).extraterritorial_spend || []) as any[]).length} actores con gasto segmentado &gt; USD 1.000
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+            Auditoría de gobiernos y mandatarios provinciales que invierten fondos públicos en publicidad digital dirigida a usuarios ubicados fuera de su propio territorio. Compara la inversión local frente a la pauta orientada a otros distritos.
+          </p>
+        </div>
+
+        {(!((initialData as any).extraterritorial_spend) || ((initialData as any).extraterritorial_spend as any[]).length === 0) ? (
+          <div className="py-8 text-center text-slate-500 text-xs font-mono">
+            No se registran actores provinciales con inversión segmentada fuera de distrito en este período.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200">
+            {(((initialData as any).extraterritorial_spend || []) as Array<{
+              entity_id: string;
+              entity_name: string;
+              home_jurisdiction: string;
+              total_targeted_usd: number;
+              total_targeted_ars?: number;
+              local_spend_usd: number;
+              local_spend_ars?: number;
+              outside_spend_usd: number;
+              outside_spend_ars?: number;
+              outside_pct: number;
+              top_outside_jurisdictions: Array<{ province: string; spend_usd: number; spend_ars?: number }>;
+            }>).map((actor) => {
+              const totalSpend =
+                currency === 'usd'
+                  ? actor.total_targeted_usd
+                  : actor.total_targeted_ars ?? actor.total_targeted_usd * 1200;
+              const localSpend =
+                currency === 'usd'
+                  ? actor.local_spend_usd
+                  : actor.local_spend_ars ?? actor.local_spend_usd * 1200;
+              const outsideSpend =
+                currency === 'usd'
+                  ? actor.outside_spend_usd
+                  : actor.outside_spend_ars ?? actor.outside_spend_usd * 1200;
+
+              const localPct = totalSpend > 0 ? (localSpend / totalSpend) * 100 : 0;
+              const outsidePct = totalSpend > 0 ? (outsideSpend / totalSpend) * 100 : 0;
+
+              return (
+                <div key={actor.entity_id} className="border-b border-slate-200 py-4 space-y-2.5 last:border-b-0">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <a
+                        href={`/entidad/${actor.entity_id}`}
+                        className="font-bold text-sm sm:text-base text-slate-900 hover:text-blue-700 hover:underline truncate"
+                      >
+                        {actor.entity_name}
+                      </a>
+                      <span className="text-xs text-slate-500 font-mono whitespace-nowrap">
+                        Distrito: {actor.home_jurisdiction}
+                      </span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums">
+                        {Math.round(actor.outside_pct)}% fuera de su distrito
+                      </span>
+                    </div>
+
+                    <div className="text-left sm:text-right flex-shrink-0">
+                      <span className="font-mono text-xs text-slate-400 mr-2">Gasto territorial:</span>
+                      <span className="font-mono font-bold text-sm text-slate-900 tabular-nums">
+                        {formatMoney(totalSpend)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Barra horizontal dividida: Local #1E293B vs Extraterritorial #D97706 */}
+                  <div className="h-2.5 rounded-sm overflow-hidden flex bg-slate-100" role="progressbar" aria-label="Distribución local vs extraterritorial">
+                    <div
+                      className="bg-[#1E293B] transition-all duration-300"
+                      style={{ width: `${localPct}%` }}
+                      title={`Local (${actor.home_jurisdiction}): ${Math.round(localPct)}% (${formatMoney(localSpend)})`}
+                    />
+                    <div
+                      className="bg-[#D97706] transition-all duration-300"
+                      style={{ width: `${outsidePct}%` }}
+                      title={`Extraterritorial: ${Math.round(outsidePct)}% (${formatMoney(outsideSpend)})`}
+                    />
+                  </div>
+
+                  {/* Desglose de inversión y destinos principales */}
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-1.5 gap-x-4 text-xs font-mono">
+                    <div className="flex items-center gap-3 text-slate-600">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="w-2 h-2 rounded-xs bg-[#1E293B] inline-block flex-shrink-0" />
+                        <span>Local ({actor.home_jurisdiction}):</span>
+                        <b className="text-slate-900 tabular-nums">{formatMoney(localSpend)}</b>
+                        <span className="text-slate-400 font-normal">({Math.round(localPct)}%)</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="w-2 h-2 rounded-xs bg-[#D97706] inline-block flex-shrink-0" />
+                        <span>Extraterritorial:</span>
+                        <b className="text-[#D97706] tabular-nums">{formatMoney(outsideSpend)}</b>
+                        <span className="text-slate-400 font-normal">({Math.round(outsidePct)}%)</span>
+                      </div>
+                    </div>
+
+                    {actor.top_outside_jurisdictions && actor.top_outside_jurisdictions.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-slate-500">
+                        <span className="text-[11px] text-slate-400">Destinos:</span>
+                        {actor.top_outside_jurisdictions.map((dest) => (
+                          <span
+                            key={dest.province}
+                            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200"
+                          >
+                            {dest.province}
+                            <span className="ml-1 text-slate-400 tabular-nums">
+                              {formatMoney(currency === 'usd' ? dest.spend_usd : dest.spend_ars ?? dest.spend_usd * 1200)}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       {/* Nota Metodológica Territorial */}
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 text-xs text-slate-600 space-y-2">
         <h3 className="font-bold text-slate-900 text-sm">Metodología de Distribución Geográfica</h3>

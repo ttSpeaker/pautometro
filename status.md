@@ -14,8 +14,10 @@
   - Alineación superior en tarjetas de bloques coordinados (eliminado `justify-between`, agregado `mt-4`).
   - Ordenamiento de participantes de cada red por gasto descendente (ARS/USD reactivo y build-time).
 - [x] Track Módulos de Periodismo de Datos (`packages/build-data`, `apps/web`):
-  - Índice de Opacidad Homogéneo por Espacio Político: denominador auditado (`classified_official_usd` + `third_party_for_usd`), terceros en contra reportados por separado y barra OpenSecrets tricromática (oficial/a favor/en contra).
-  - Dossier de Intermediarios Comerciales: filtro por razón social incluyendo `Performance Online`, normalización estricta de localidades a 24 provincias con deduplicación y `whitespace-nowrap` en Ticket Promedio en `/clusters`.
+  - Índice de Opacidad Homogéneo por Espacio Político y Dossier de Intermediarios Comerciales con normalización federal.
+  - Radar de Pauta Extraterritorial: cálculo de gasto fuera de distrito (> USD 1k) para gobernadores y provincias, barra dividida Local (#1E293B) vs Extraterritorial (#D97706) y principales provincias destino en `/mapa`.
+  - Radar de Actores Emergentes: agregación de `unlisted_targets_json`, Top 15 con borde semántico de postura y financiadores en `/clusters`.
+  - Monitor de Encuestas y Sondeos Pagos: filtro de firmas de opinión pública, Top 10 con citas limpias (<= 140 car.) y enlace oficial en `/clusters`.
 - [x] Track Ingesta Incremental y Descubrimiento de Entidades (`packages/db`, `packages/ingest`, `.github`):
   - CLI `pnpm db:suggest-entities` con query SQL liviana de anunciantes sin verificar (>= USD 3.000).
   - Coincidencias de alias pendientes contra `entities.json` y Top 25 no mapeadas clasificadas por razón social.
@@ -25,6 +27,6 @@
 
 ## Bitácora de última sesión
 - Fecha / Agente: 24/12/2026 / Gemini CLI
-- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `apps/web/src/components/HomeDashboard.tsx`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
-- Qué quedó incompleto: Ninguno. Test suite actualizado para validar cálculo homogéneo, build web estático y typecheck verificados.
+- Archivos tocados: `packages/build-data/src/json-builder.ts`, `packages/build-data/src/json-builder.test.ts`, `apps/web/src/components/MapDashboard.tsx`, `apps/web/src/components/ClustersDashboard.tsx`, `status.md`.
+- Qué quedó incompleto: Ninguno. Implementados módulos de pauta extraterritorial, actores emergentes y encuestas pagas.
 - Tests/Build ejecutados: `pnpm --filter @gastos/build-data test && pnpm --filter web build && pnpm typecheck && pnpm test`.
