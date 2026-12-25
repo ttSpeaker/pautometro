@@ -41,7 +41,7 @@
 - [x] Revisión con Gemini de los 100 mayores anunciantes: alta de Fundación Faro ("Ratio oficial") y 5 cuentas en `campaign_accounts`, con fuente. Quedan otras identificaciones por controlar en `data/review/gemini-2026-12-25/`.
 - [ ] Postura: Haiku 5.5 en producción, elegido con `pnpm classify:eval` (21 de 22 posturas asignadas correctas; antes 22 de 84). Analizado el 75% del gasto de Meta. Seguir con `classify:ads --third-party-only`; después, Meta 2025.
 - [x] "Quién firma la pauta en Meta" (`computeFunders`) reemplaza al Índice de Opacidad: usa el financiador declarado en cada aviso.
-- [x] Ingesta Meta: pide la página completa de cada cuenta conocida (≥ USD 10); antes los terceros se hallaban por 4 palabras y faltaba cerca del 40% de su gasto.
+- [x] Ingesta Meta: pide la página completa de cada cuenta conocida (≥ USD 10); antes los terceros se hallaban por 4 palabras y faltaba cerca del 40% de su gasto. Clasificación diaria en pausa (variable `CLASSIFY_BATCH_LIMIT=0`) hasta cargar la tarea 3 de `gemini/` con `import:gemini`; después, tarea 4 (titulares de las 200 mayores cuentas que se firman a sí mismas).
 
 ## Bitácora de última sesión
 - Fecha / Agente: 25/12/2026 / Claude Code

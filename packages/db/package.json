@@ -20,6 +20,7 @@
     "report:triage": "tsx ./src/scripts/report-triage.ts",
     "suggest-entities": "tsx ./src/scripts/suggest-entities.ts",
     "export:review": "tsx ./src/scripts/export-review.ts",
+    "export:accounts": "tsx ./src/scripts/export-accounts.ts",
     "export:pending": "tsx ./src/scripts/export-pending.ts"
   },
   "dependencies": {

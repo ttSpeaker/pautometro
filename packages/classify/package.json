@@ -15,7 +15,8 @@
     "classify:pilot": "tsx ./src/scripts/pilot.ts",
     "classify:eval": "tsx ./src/scripts/eval-stance.ts",
     "classify:ads": "tsx ./src/scripts/classify-ads.ts",
-    "classify:cluster": "tsx ./src/scripts/cluster.ts"
+    "classify:cluster": "tsx ./src/scripts/cluster.ts",
+    "import:gemini": "tsx ./src/scripts/import-gemini.ts"
   },
   "dependencies": {
     "@gastos/db": "workspace:*",

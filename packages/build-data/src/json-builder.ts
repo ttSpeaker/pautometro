@@ -2398,7 +2398,7 @@ export async function buildData() {
             stance: c.stance as 'for' | 'against' | 'neutral',
             format: ad?.adType ?? 'TEXT',
             category: c.tone ?? 'other',
-            model_version: metaObj?.modelVersion ?? 'google/gemini-2.5-flash-lite',
+            model_version: metaObj?.modelVersion ?? null,
           };
         });
 

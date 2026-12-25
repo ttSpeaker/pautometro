@@ -50,8 +50,23 @@ function checkPendiente(r, input) {
   return e;
 }
 
+const TIPOS_CUENTA = ['dirigente', 'partido', 'gobierno', 'medio', 'medio_sin_titular', 'encuestadora', 'organizacion', 'empresa', 'desconocido'];
+
+function checkCuenta(r) {
+  const e = [];
+  if (!TIPOS_CUENTA.includes(r.tipo)) e.push(`tipo inválido: ${r.tipo}`);
+  if (!['alta', 'media', 'baja'].includes(r.confianza)) e.push(`confianza inválida: ${r.confianza}`);
+  if (typeof r.descripcion !== 'string' || !r.descripcion.trim()) e.push('falta descripcion');
+  if (r.titular !== null && (typeof r.titular !== 'string' || !r.titular.trim())) e.push('titular debe ser un nombre o null');
+  if (r.fuente_url !== null && !/^https?:\/\/\S+$/.test(String(r.fuente_url))) e.push('fuente_url debe ser una URL o null');
+  if ((r.fuente_url === null) !== (r.cita === null)) e.push('fuente_url y cita van juntas: las dos o ninguna');
+  if (r.fuente_url === null && (r.titular !== null || r.confianza !== 'baja' || !['desconocido', 'medio_sin_titular'].includes(r.tipo)))
+    e.push('sin fuente: titular null, confianza baja y tipo desconocido o medio_sin_titular');
+  return e;
+}
+
 let failed = false;
-for (const [prefix, check] of [['anunciantes', checkAnunciante], ['posturas', checkPostura], ['pendientes', checkPendiente]]) {
+for (const [prefix, check] of [['anunciantes', checkAnunciante], ['posturas', checkPostura], ['pendientes', checkPendiente], ['cuentas', checkCuenta]]) {
   const files = fs.readdirSync(IN).filter((f) => f.startsWith(`${prefix}-`)).sort();
   const pending = [];
   let ok = 0;

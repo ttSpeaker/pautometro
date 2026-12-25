@@ -19,8 +19,14 @@ Abrir el CLI **dentro de esta carpeta** (lee `GEMINI.md` solo) y pegar un pedido
 
    Los lotes van de mayor a menor gasto: se puede parar en cualquiera. Anotar qué modelo muestra el CLI, porque cada clasificación publicada lo informa.
 
+4. Quién está detrás de cada cuenta (en una sesión nueva, usa búsqueda web):
+
+       Hacé la tarea de TAREA-4-cuentas.md, desde el primer lote pendiente hasta terminar.
+
 Si se corta, se repite el mismo pedido: retoma en el lote que falta. Estado y control de formato: `node revisar.mjs`.
 
 Las respuestas quedan en `respuestas/`, que git ignora porque son afirmaciones sin revisar. Ninguna entra a la base ni a `data/entities.json` sin control humano.
 
-`entrada/` se regenera con `pnpm export:review` (tareas 1 y 2) y `pnpm export:pending` (tarea 3). Eso cambia los lotes: vaciar antes las respuestas de esa tarea.
+`entrada/` se regenera con `pnpm export:review` (tareas 1 y 2) , `pnpm export:pending` (tarea 3) y `pnpm export:accounts` (tarea 4). Eso cambia los lotes: vaciar antes las respuestas de esa tarea.
+
+Cargar la tarea 3: `pnpm import:gemini` simula y deja en `data/review/` las posturas que hay que leer; con `--write --model "..."` guarda en la base.
