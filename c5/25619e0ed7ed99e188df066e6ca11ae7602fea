@@ -1,0 +1,97 @@
+gemini/respuestas/posturas-13.jsonl
+  s_1b9fb740a94aa4::t_3c151276d27f25 1-40
+gemini/respuestas/posturas-10.jsonl
+  s_1b9fb740a94aa4::t_76bf4f3689c882 1-40
+gemini/respuestas/posturas-11.jsonl
+  s_1b9fb740a94aa4::t_bfea8568a6a35e 1-40
+gemini/respuestas/anunciantes-06.jsonl
+  s_34a8a720f3af4e::t_f3b4597f33eeff 1-10
+gemini/respuestas/anunciantes-03.jsonl
+  s_34a8a720f3af4e::t_0b369be0c6aaea 1-10
+gemini/respuestas/anunciantes-10.jsonl
+  s_34a8a720f3af4e::t_b86c9e4ec707f4 1-10
+gemini/respuestas/posturas-16.jsonl
+  s_1b9fb740a94aa4::t_86048617a10f05 1-40
+gemini/respuestas/posturas-19.jsonl
+  s_1b9fb740a94aa4::t_f4457b7ec944d5 1-40
+gemini/respuestas/posturas-05.jsonl
+  s_1b9fb740a94aa4::t_587b6aa4537f47 1-40
+gemini/respuestas/anunciantes-05.jsonl
+  s_34a8a720f3af4e::t_8467afb63361b9 1-10
+gemini/respuestas/posturas-07.jsonl
+  s_1b9fb740a94aa4::t_ddf7d6d79de597 1-40
+gemini/respuestas/posturas-09.jsonl
+  s_1b9fb740a94aa4::t_515d25efa8419d 1-40
+gemini/respuestas/.gitignore
+  h_56caba9aebbab5 2
+gemini/respuestas/anunciantes-04.jsonl
+  s_34a8a720f3af4e::t_5f8b967b001ff3 1-10
+gemini/respuestas/posturas-02.jsonl
+  s_1b9fb740a94aa4::t_4730cdb57ec5ed 1-40
+gemini/respuestas/anunciantes-08.jsonl
+  s_34a8a720f3af4e::t_72109f38b53130 1-10
+gemini/respuestas/posturas-17.jsonl
+  s_1b9fb740a94aa4::t_e4e043e8ffa11f 1-40
+gemini/respuestas/posturas-04.jsonl
+  s_1b9fb740a94aa4::t_f698db851923db 1-40
+gemini/respuestas/posturas-03.jsonl
+  s_1b9fb740a94aa4::t_05ffcd76e6a54b 1-40
+gemini/respuestas/posturas-14.jsonl
+  s_1b9fb740a94aa4::t_0fa576acdbf291 4
+  s_1b9fb740a94aa4::t_531f71d3a3ec1f 1-3,5-40
+gemini/respuestas/posturas-18.jsonl
+  s_1b9fb740a94aa4::t_13ce5b5ef95698 1-28,30-34,36-40
+  s_1b9fb740a94aa4::t_700c68682f8da1 29,35
+gemini/respuestas/posturas-15.jsonl
+  s_1b9fb740a94aa4::t_4ea0d019d67327 1-40
+gemini/respuestas/posturas-01.jsonl
+  s_1b9fb740a94aa4::t_02423051276e3d 1-40
+gemini/respuestas/anunciantes-07.jsonl
+  s_34a8a720f3af4e::t_eed2bbfba12ea0 1-10
+gemini/respuestas/posturas-20.jsonl
+  s_1b9fb740a94aa4::t_898641e0f04afb 1-31
+gemini/respuestas/anunciantes-01.jsonl
+  s_34a8a720f3af4e::t_186f222af24285 1-10
+gemini/respuestas/anunciantes-09.jsonl
+  s_34a8a720f3af4e::t_751bbb5658489e 1-10
+gemini/respuestas/posturas-08.jsonl
+  s_1b9fb740a94aa4::t_d09c5203de2174 6,10
+  s_1b9fb740a94aa4::t_8b0dea0f777630 26,35
+  s_1b9fb740a94aa4::t_f33aea7a9bcb50 1-5,7-9,11-25,27-34,36-40
+gemini/respuestas/posturas-12.jsonl
+  s_1b9fb740a94aa4::t_1a8b6a72d25984 1-40
+gemini/respuestas/anunciantes-02.jsonl
+  s_34a8a720f3af4e::t_ced977a3427b53 1-10
+gemini/respuestas/posturas-06.jsonl
+  s_1b9fb740a94aa4::t_2758b8b253eb4d 1-35,37-39
+  s_1b9fb740a94aa4::t_f402b770652e0f 36,40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c525619e0ed7ed99e188df066e6ca11ae7602fea",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_1b9fb740a94aa4": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "9404d0ab-223a-4d51-bc5d-d18bdcc976b0",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    },
+    "s_34a8a720f3af4e": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "93b9fd59-8e12-4553-83fd-f896e47e5e69",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
