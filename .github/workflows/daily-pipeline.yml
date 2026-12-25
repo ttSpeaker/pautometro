@@ -118,7 +118,7 @@ jobs:
 
       - name: Classify Ads with OpenRouter
         env:
-          CLASSIFY_BATCH_LIMIT: '300'
+          CLASSIFY_BATCH_LIMIT: ${{ vars.CLASSIFY_BATCH_LIMIT || '300' }}
         run: pnpm classify:ads
 
       - name: Cluster Advertisers & Campaigns
