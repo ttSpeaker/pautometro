@@ -1,0 +1,40 @@
+{"id":"meta:1295372049034519","categoria":"news_coverage","temas":["seguridad"],"actores":[{"entity_id":null,"nombre":"Gustavo Valdés","postura":"neutral","cita":"Valdés afirmó que equipará con nuevas herramientas a la Policía de Corrientes"}],"dudoso":false}
+{"id":"meta:1432986218849012","categoria":"news_coverage","temas":["energia","obra_publica"],"actores":[{"entity_id":"gobierno-cordoba","nombre":"Gobierno de la Provincia de Córdoba","postura":"neutral","cita":"Córdoba lanzó un nuevo programa para ampliar el acceso al gas natural"}],"dudoso":false}
+{"id":"meta:1742781373804414","categoria":"news_coverage","temas":["energia","obra_publica"],"actores":[{"entity_id":"martin-llaryora","nombre":"Martín Llaryora","postura":"neutral","cita":"El gobernador Martín Llaryora lanzó un plan para ampliar el acceso al gas natural"}],"dudoso":false}
+{"id":"meta:27526396346954126","categoria":"campaign","temas":["gestion","tecnologia"],"actores":[],"dudoso":false}
+{"id":"meta:1000108439310556","categoria":"attack","temas":["gestion","seguridad","ambiente"],"actores":[],"dudoso":false}
+{"id":"meta:1028221256626391","categoria":"news_coverage","temas":["ambiente","obra_publica"],"actores":[],"dudoso":false}
+{"id":"meta:2489921941490652","categoria":"campaign","temas":["gestion","elecciones"],"actores":[{"entity_id":null,"nombre":"Jorge Mussetti","postura":"a_favor","cita":"JORGE MUSSETTI INTENDENTE"}],"dudoso":false}
+{"id":"meta:1007958645181224","categoria":"campaign","temas":["gestion","elecciones"],"actores":[{"entity_id":null,"nombre":"Jorge Mussetti","postura":"a_favor","cita":"JORGE MUSSETTI INTENDENTE / BARRIO 750 VIVIENDAS"}],"dudoso":false}
+{"id":"meta:1046300355073326","categoria":"institutional","temas":["gestion","obra_publica"],"actores":[{"entity_id":null,"nombre":"Gonzalo Monteros","postura":"a_favor","cita":"#GonzaloMonteros"}],"dudoso":true}
+{"id":"meta:1096836272860178","categoria":"institutional","temas":["ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2199306110617336","categoria":"institutional","temas":["ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1046632454710131","categoria":"campaign","temas":["gestion","obra_publica","produccion"],"actores":[{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:27564689183125201","categoria":"other","temas":["encuesta"],"actores":[],"dudoso":false}
+{"id":"meta:1042968435396720","categoria":"other","temas":["encuesta"],"actores":[],"dudoso":false}
+{"id":"meta:2158545955071791","categoria":"campaign","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1843442536822999","categoria":"news_coverage","temas":["economia","trabajo"],"actores":[{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"neutral","cita":"Milei reivindicó otra vez el ajuste: \"La caída salarial del sector público es una consecuencia buscada de nuestro modelo\""}],"dudoso":false}
+{"id":"meta:1023692423690103","categoria":"news_coverage","temas":["justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1742943820189828","categoria":"campaign","temas":["gestion","seguridad"],"actores":[{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:1531674048043291","categoria":"news_coverage","temas":["cultura","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1347220187339262","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1832000981150688","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2060619171311426","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:3968591796776802","categoria":"campaign","temas":["salud","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1474771204623388","categoria":"other","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1775053576914141","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"a_favor","cita":"amemos al peronismo, porque nadie lucha por lo que no ama"}],"dudoso":false}
+{"id":"meta:1003808262650234","categoria":"campaign","temas":["elecciones","trabajo","educacion"],"actores":[{"entity_id":null,"nombre":"Jorge Mussetti","postura":"a_favor","cita":"JÓVENES RESPALDAN LA CANDIDATURA JORGE MUSSETTI INTENDENTE"}],"dudoso":false}
+{"id":"meta:1454185429844383","categoria":"campaign","temas":["energia","obra_publica"],"actores":[{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:2524752801267884","categoria":"other","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1082729858071272","categoria":"news_coverage","temas":["obra_publica","produccion"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Valdés","postura":"neutral","cita":"Juan Pablo Valdés anunció inversiones y obras para impulsar a Paso de los Libres"}],"dudoso":false}
+{"id":"meta:1453900173361780","categoria":"campaign","temas":["salud","politica_social"],"actores":[{"entity_id":null,"nombre":"Partido Integrar","postura":"a_favor","cita":"Gracias a @negriclaudia, a @danielamoroso  y a todo @partido.integrar por acompañarme en esta."}],"dudoso":false}
+{"id":"meta:2995663370784311","categoria":"campaign","temas":["obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:1514914786652820","categoria":"news_coverage","temas":["economia","obra_publica"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"Pullaro le reclamó una vez más al gobierno nacional."},{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"Pullaro le reclamó una vez más al gobierno nacional."}],"dudoso":false}
+{"id":"meta:1999769110904524","categoria":"other","temas":["educacion"],"actores":[],"dudoso":false}
+{"id":"meta:2429224190919269","categoria":"institutional","temas":["economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1042245375168703","categoria":"news_coverage","temas":["obra_publica","cultura"],"actores":[{"entity_id":null,"nombre":"Mayra Mendoza","postura":"neutral","cita":"durante la gestión de la hoy diputada provincial Mayra Mendoza, se inauguró el primer natatorio municipal"},{"entity_id":null,"nombre":"Eva Mieri","postura":"neutral","cita":"La actual gestión de la intendenta interina Eva Mieri continúa con ese plan de obras"}],"dudoso":false}
+{"id":"meta:1036427642160694","categoria":"campaign","temas":["energia","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:37792135890402177","categoria":"institutional","temas":["cultura","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1256459354225512","categoria":"news_coverage","temas":["cultura"],"actores":[{"entity_id":"ignacio-torres","nombre":"Ignacio Torres","postura":"neutral","cita":"Torres acompañó a la Orquesta del barrio INTA en su histórica presentación en el Teatro Colón."}],"dudoso":false}
+{"id":"meta:1038869928766202","categoria":"campaign","temas":["gestion","otro"],"actores":[{"entity_id":null,"nombre":"Mariel Fernández","postura":"a_favor","cita":"conversando coyuntura política y gestión. Gracias por la invitación."}],"dudoso":true}
+{"id":"meta:1347320413618419","categoria":"news_coverage","temas":["educacion"],"actores":[],"dudoso":false}
