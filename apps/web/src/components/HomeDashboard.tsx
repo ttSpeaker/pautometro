@@ -2,13 +2,21 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useStore } from '@nanostores/react';
 import * as echarts from 'echarts';
 import { $currency, $window } from '../stores/filterStore';
-import type { OverviewData, TopAdvertiser, TopAttacked } from '@gastos/shared';
+import type { OverviewData, TopAdvertiser, ThirdPartyActor } from '@gastos/shared';
 
 interface Props {
   initialData: OverviewData;
 }
 
 type TabType = 'political' | 'media' | 'state_org' | 'unverified';
+
+type Stance = 'against' | 'for' | 'neutral';
+
+const STANCES: Array<{ id: Stance; label: string; bar: string; text: string }> = [
+  { id: 'against', label: 'En contra', bar: 'bg-[#DC2626]', text: 'text-red-700' },
+  { id: 'for', label: 'A favor', bar: 'bg-[#059669]', text: 'text-emerald-700' },
+  { id: 'neutral', label: 'Neutral', bar: 'bg-slate-400', text: 'text-slate-700' },
+];
 
 interface MonthlyDataPoint {
   month: string;
@@ -49,6 +57,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
   const currency = useStore($currency, { ssr: 'initial' });
   const activeWindow = useStore($window, { ssr: 'initial' });
   const [activeTab, setActiveTab] = useState<TabType>('political');
+  const [actorSort, setActorSort] = useState<Stance | 'total'>('total');
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
   const topChartRef = useRef<HTMLDivElement>(null);
@@ -74,7 +83,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
     return {
       stats: initialData.windows[activeWindow] ?? initialData.windows.all,
       top_advertisers: initialData.top_advertisers,
-      top_attacked: initialData.top_attacked,
+      third_party_actors: initialData.third_party_actors,
     };
   }, [initialData, activeWindow]);
 
@@ -84,17 +93,17 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
     return currentDataset.top_advertisers[activeTab] || [];
   }, [currentDataset, activeTab]);
 
-  const topAttacked: TopAttacked[] = useMemo(() => {
-    return currentDataset.top_attacked || [];
-  }, [currentDataset]);
+  const actorMid = (actor: ThirdPartyActor, stance: Stance) =>
+    currency === 'usd' ? actor[stance].usd_midpoint : actor[stance].ars_midpoint;
 
-  const topFavored: TopAttacked[] = useMemo(() => {
-    const rawFavored =
-      (currentDataset as any).top_favored ||
-      (initialData as any).top_favored ||
-      [];
-    return rawFavored;
-  }, [currentDataset, initialData]);
+  const thirdPartyActors = useMemo(() => {
+    const stances: Stance[] = actorSort === 'total' ? ['against', 'for', 'neutral'] : [actorSort];
+    const score = (a: ThirdPartyActor) => stances.reduce((sum, s) => sum + a[s].usd_midpoint, 0);
+    return (currentDataset.third_party_actors ?? [])
+      .filter((a) => score(a) > 0)
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 10);
+  }, [currentDataset, actorSort]);
 
   const monthlySeries: MonthlyDataPoint[] = useMemo(() => {
     const raw: MonthlyDataPoint[] = (initialData as any).monthly_series || [];
@@ -398,22 +407,10 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
   const unverifiedPct = totalMid > 0 ? Math.min(100, Math.round((unverifiedMid / totalMid) * 100)) : 0;
   const verifiedPct = Math.max(0, 100 - unverifiedPct);
 
-  // Máximos para barras proporcionales en rankings Datawrapper
-  const maxAttackedMid = useMemo(() => {
-    if (topAttacked.length === 0) return 1;
-    return Math.max(
-      ...topAttacked.map((i) => (currency === 'usd' ? i.spend_usd_midpoint : i.spend_ars_midpoint)),
-      1
-    );
-  }, [topAttacked, currency]);
-
-  const maxFavoredMid = useMemo(() => {
-    if (topFavored.length === 0) return 1;
-    return Math.max(
-      ...topFavored.map((i) => (currency === 'usd' ? i.spend_usd_midpoint : i.spend_ars_midpoint)),
-      1
-    );
-  }, [topFavored, currency]);
+  const maxActorTotal = Math.max(
+    ...thirdPartyActors.map((a) => STANCES.reduce((sum, s) => sum + actorMid(a, s.id), 0)),
+    1
+  );
 
   return (
     <div className="space-y-12 sm:space-y-16">
@@ -526,7 +523,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                 {activeTab === 'political' && 'Espacios y candidatos consolidados por fuerza política.'}
                 {activeTab === 'media' && 'Medios periodísticos y editoriales con cobertura patrocinada.'}
                 {activeTab === 'state_org' && 'Organismos públicos nacionales, provinciales y municipales.'}
-                {activeTab === 'unverified' && 'Páginas y agencias de terceros sin afiliación partidaria oficial.'}
+                {activeTab === 'unverified' && 'Organizaciones, agencias y páginas sin afiliación partidaria oficial.'}
               </p>
             </div>
 
@@ -540,7 +537,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                   { id: 'political', label: 'Espacios y Candidatos' },
                   { id: 'media', label: 'Medios' },
                   { id: 'state_org', label: 'Estado' },
-                  { id: 'unverified', label: 'Agencias y Sin Verificar' },
+                  { id: 'unverified', label: 'Otros y Sin Verificar' },
                 ] as Array<{ id: TabType; label: string }>
               ).map((tab) => (
                 <button
@@ -748,141 +745,88 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         )}
       </section>
 
-      {/* 5. Rankings tipo Datawrapper: "Quién recibió más pauta en contra" y "A favor" */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Columna A: Pauta en Contra */}
-        <div className="bg-white border border-slate-200 rounded p-4 sm:p-6">
-          <div className="border-b border-slate-200 pb-3 mb-4">
-            <div className="flex items-center gap-2">
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600" />
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-                Quién recibió más pauta en contra
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Figuras y espacios con mayor volumen de avisos de terceros clasificados en oposición o crítica. No incluye la pauta de su propio espacio político.
+      {/* 5. Pauta de terceros por actor y postura */}
+      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+        <div className="border-b border-slate-200 pb-4 mb-2 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              Sobre quién pautan los terceros
+            </h2>
+            <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+              Gasto en avisos de Meta que tienen a cada actor como protagonista, según la postura del anunciante. Neutral reúne cobertura periodística y menciones sin elogio ni crítica explícitos. No incluye la pauta del propio actor, de su espacio ni del gobierno que encabeza. Quien gobierna y su gobierno se muestran juntos.
             </p>
-            {coverageNote && <p className="text-xs text-slate-500 mt-1">{coverageNote}</p>}
+            {coverageNote && <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">{coverageNote}</p>}
           </div>
-
-          {topAttacked.length === 0 ? (
-            <div className="py-8 text-center text-slate-500 text-sm">
-              No se registraron anuncios de ataque clasificados en esta ventana de tiempo.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {topAttacked.map((item, idx) => {
-                const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
-                const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
-                const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
-                const widthPct = Math.min(100, Math.max(4, Math.round((mid / maxAttackedMid) * 100)));
-
-                return (
-                  <div key={item.entity_id} className="relative py-3 px-2 flex items-center justify-between gap-3 overflow-hidden">
-                    {/* Barra horizontal tenue Datawrapper */}
-                    <div
-                      className="absolute inset-y-0 left-0 bg-red-50/70 -z-0 pointer-events-none rounded-xs"
-                      style={{ width: `${widthPct}%` }}
-                    />
-
-                    <div className="relative z-10 flex items-baseline gap-2.5 min-w-0">
-                      <span className="font-mono text-xs font-bold text-red-700 w-5 flex-shrink-0">
-                        #{idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <a
-                          href={`/entidad/${item.entity_id}`}
-                          className="font-bold text-slate-900 hover:text-red-700 hover:underline text-sm truncate block"
-                        >
-                          {item.name}
-                        </a>
-                        <p className="text-[11px] text-slate-500 font-mono">
-                          {item.ad_count} {item.ad_count === 1 ? 'anuncio en contra' : 'anuncios en contra'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="relative z-10 text-right flex-shrink-0">
-                      <div className="font-bold text-red-700 font-mono text-sm tabular-nums">
-                        {formatMoney(mid)}
-                      </div>
-                      <div className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
-                        Rango: {formatMoney(min)} – {formatMoney(max)}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <div className="inline-flex self-start rounded border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold max-w-full overflow-x-auto flex-shrink-0" role="group" aria-label="Ordenar por">
+            {[{ id: 'total' as const, label: 'Total' }, ...STANCES].map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={actorSort === option.id}
+                onClick={() => setActorSort(option.id)}
+                className={`min-h-[36px] px-3 py-1.5 rounded whitespace-nowrap cursor-pointer ${
+                  actorSort === option.id ? 'bg-white text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Columna B: Pauta A Favor */}
-        <div className="bg-white border border-slate-200 rounded p-4 sm:p-6">
-          <div className="border-b border-slate-200 pb-3 mb-4">
-            <div className="flex items-center gap-2">
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600" />
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-                Quién recibió más pauta a favor
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Figuras y espacios con mayor volumen de avisos de apoyo financiados por cuentas de terceros. No incluye la pauta de la propia entidad ni la de su espacio político.
-            </p>
-            {coverageNote && <p className="text-xs text-slate-500 mt-1">{coverageNote}</p>}
+        {thirdPartyActors.length === 0 ? (
+          <div className="py-8 text-center text-slate-500 text-sm">
+            No hay avisos de terceros con esta postura en el período. Se completa con la clasificación diaria de avisos.
           </div>
-
-          {topFavored.length === 0 ? (
-            <div className="py-8 text-center text-slate-500 text-sm">
-              No se registraron anuncios de apoyo clasificados en esta ventana de tiempo.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {topFavored.map((item, idx) => {
-                const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
-                const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
-                const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
-                const widthPct = Math.min(100, Math.max(4, Math.round((mid / maxFavoredMid) * 100)));
-
-                return (
-                  <div key={item.entity_id} className="relative py-3 px-2 flex items-center justify-between gap-3 overflow-hidden">
-                    {/* Barra horizontal tenue Datawrapper */}
-                    <div
-                      className="absolute inset-y-0 left-0 bg-emerald-50/70 -z-0 pointer-events-none rounded-xs"
-                      style={{ width: `${widthPct}%` }}
-                    />
-
-                    <div className="relative z-10 flex items-baseline gap-2.5 min-w-0">
-                      <span className="font-mono text-xs font-bold text-emerald-700 w-5 flex-shrink-0">
-                        #{idx + 1}
+        ) : (
+          <ol className="divide-y divide-slate-100">
+            {thirdPartyActors.map((actor, idx) => {
+              const total = STANCES.reduce((sum, s) => sum + actorMid(actor, s.id), 0);
+              return (
+                <li key={actor.id} className="py-4 space-y-2">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex items-baseline gap-2.5 min-w-0">
+                      <span className="font-mono text-xs font-bold text-slate-400 w-5 flex-shrink-0">{idx + 1}</span>
+                      <span className="text-sm text-slate-500">
+                        {actor.members.map((member, i) => (
+                          <React.Fragment key={member.entity_id}>
+                            {i > 0 && ' y '}
+                            <a href={`/entidad/${member.entity_id}`} className="font-bold text-slate-900 hover:underline">
+                              {member.name}
+                            </a>
+                          </React.Fragment>
+                        ))}
                       </span>
-                      <div className="min-w-0">
-                        <a
-                          href={`/entidad/${item.entity_id}`}
-                          className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-sm truncate block"
-                        >
-                          {item.name}
-                        </a>
-                        <p className="text-[11px] text-slate-500 font-mono">
-                          {item.ad_count} {item.ad_count === 1 ? 'anuncio a favor' : 'anuncios a favor'}
-                        </p>
-                      </div>
                     </div>
-
-                    <div className="relative z-10 text-right flex-shrink-0">
-                      <div className="font-bold text-emerald-700 font-mono text-sm tabular-nums">
-                        {formatMoney(mid)}
-                      </div>
-                      <div className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
-                        Rango: {formatMoney(min)} – {formatMoney(max)}
-                      </div>
-                    </div>
+                    <span className="font-mono font-bold text-sm text-slate-900 tabular-nums whitespace-nowrap">
+                      {formatMoney(total)}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  <div className="h-3 flex bg-slate-100 rounded-sm overflow-hidden">
+                    {STANCES.map((s) => (
+                      <div key={s.id} className={s.bar} style={{ width: `${(actorMid(actor, s.id) / maxActorTotal) * 100}%` }} />
+                    ))}
+                  </div>
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs font-mono">
+                    {STANCES.map((s) => {
+                      const v = actor[s.id];
+                      const [min, max] = currency === 'usd' ? [v.usd_min, v.usd_max] : [v.ars_min, v.ars_max];
+                      return (
+                        <div key={s.id}>
+                          <dt className={`inline ${s.text}`}>{s.label}: </dt>
+                          <dd className="inline font-bold text-slate-900 tabular-nums">{formatMoney(actorMid(actor, s.id))}</dd>
+                          <dd className="text-[11px] text-slate-500 tabular-nums">
+                            Rango: {formatMoney(min)} – {formatMoney(max)} · {v.ad_count.toLocaleString('es-AR')} {v.ad_count === 1 ? 'aviso' : 'avisos'}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </section>
     </div>
   );

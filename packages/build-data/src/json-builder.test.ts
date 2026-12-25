@@ -7,6 +7,8 @@ import {
   getAdvertiserSpend,
   findPublishProblems,
   isSamePoliticalSpace,
+  isThirdPartySpend,
+  computeThirdPartyActors,
   sanitizePublicAdUrl,
   stringifyPublicJson,
   generateDescriptiveClusterLabel,
@@ -824,5 +826,45 @@ describe('isSamePoliticalSpace', () => {
     expect(isSamePoliticalSpace('milei', 'lla', parentOf)).toBe(true);
     expect(isSamePoliticalSpace('milei', 'karina', parentOf)).toBe(true);
     expect(isSamePoliticalSpace('milei', 'gobierno-cordoba', parentOf)).toBe(false);
+  });
+});
+
+describe('computeThirdPartyActors', () => {
+  const entities = new Map([
+    ['milei', { name: 'Milei', parent_entity_id: 'lla', governs_entity_id: 'nacion' }],
+    ['lla', { name: 'LLA' }],
+    ['nacion', { name: 'Nación' }],
+    ['cristina', { name: 'Cristina' }],
+    ['faro', { name: 'Fundación Faro' }],
+  ]);
+  const ad = (entity_id: string, stance: string | null, usd: number, advertiser_entity_id: string | null = null) => ({
+    entity_id,
+    stance,
+    advertiser_entity_id,
+    ars_min: 0,
+    ars_max: 0,
+    usd_min: usd,
+    usd_max: usd * 3,
+  });
+
+  it('merges who governs with the government and keeps the three stances apart', () => {
+    const rows = computeThirdPartyActors(
+      [ad('milei', 'against', 10), ad('nacion', 'against', 5), ad('nacion', 'neutral', 50), ad('cristina', 'for', 20)],
+      entities
+    );
+    expect(rows.map((r) => r.id)).toEqual(['nacion', 'cristina']);
+    expect(rows[0]!.members.map((m) => m.entity_id)).toEqual(['milei', 'nacion']);
+    expect(rows[0]!.against).toMatchObject({ usd_min: 15, usd_max: 45, usd_midpoint: 30, ad_count: 2 });
+    expect(rows[0]!.neutral.usd_midpoint).toBe(100);
+    expect(rows[1]!.for.usd_midpoint).toBe(40);
+  });
+
+  it('excludes spend by the actor, its space and the government it heads', () => {
+    const linksOf = (id: string) => entities.get(id);
+    expect(isThirdPartySpend('nacion', 'milei', linksOf)).toBe(false);
+    expect(isThirdPartySpend('lla', 'milei', linksOf)).toBe(false);
+    expect(isThirdPartySpend('faro', 'cristina', linksOf)).toBe(true);
+    expect(isThirdPartySpend(null, 'milei', linksOf)).toBe(true);
+    expect(computeThirdPartyActors([ad('milei', 'against', 10, 'nacion')], entities)).toEqual([]);
   });
 });

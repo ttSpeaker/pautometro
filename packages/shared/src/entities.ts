@@ -10,7 +10,17 @@ export const entityTypeSchema = z.enum([
   'government',
   'media',
   'agency',
+  'organization',
 ]);
+
+/** Cuenta que pautó para una campaña según una fuente pública, sin ser cuenta oficial del espacio. */
+export const campaignAccountSchema = z.object({
+  platform: z.enum(['google', 'meta']),
+  id: z.string().min(1),
+  name: z.string().min(1),
+  evidence_url: z.string().url(),
+  evidence_note: z.string().min(1),
+});
 
 export const officialAccountsSchema = z.union([
   z.array(z.string()),
@@ -30,6 +40,9 @@ export const entitySchema = z.object({
   official_accounts: officialAccountsSchema.default([]),
   cuit_candidates: z.array(z.string()).default([]),
   parent_entity_id: z.string().nullable().optional(),
+  /** Gobierno que encabeza la persona; los rankings los muestran en una sola fila. */
+  governs_entity_id: z.string().optional(),
+  campaign_accounts: z.array(campaignAccountSchema).optional(),
   evidence_url: z.string().optional(),
   metadata: z.record(z.unknown()).default({}),
 });

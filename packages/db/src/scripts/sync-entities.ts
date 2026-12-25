@@ -187,28 +187,8 @@ async function main() {
     );
   }
 
-  // Paso 3: Sincronizar entity_id y stance en creative_classifications directamente en PostgreSQL
-  console.log('🔍 3. Sincronizando entity_id en creative_classifications para anuncios de cuentas oficiales...');
-  const ccUpdateRes = await db.execute(sql`
-    WITH updated AS (
-      UPDATE creative_classifications cc
-      SET entity_id = a.entity_id,
-          stance = COALESCE(cc.stance, 'for')
-      FROM raw_ads r
-      JOIN advertisers a ON r.advertiser_id = a.id
-      WHERE cc.raw_ad_id = r.id
-        AND a.is_official = true
-        AND a.entity_id IS NOT NULL
-        AND (cc.entity_id IS DISTINCT FROM a.entity_id)
-      RETURNING cc.id
-    )
-    SELECT count(*)::int as count FROM updated;
-  `);
-  const ccUpdatedCount = (ccUpdateRes as unknown as Array<{ count: number }>)[0]?.count ?? 0;
-  console.log(`✅ ${ccUpdatedCount} clasificaciones de creatividades sincronizadas directamente con SQL.`);
-
   console.log(
-    `📊 Resumen: ${pendingRuleAdvertisers.length} anunciantes evaluados (${ruleCount} por regla, ${unmappedCount} sin mapear). ${updatedCount} anunciantes y ${ccUpdatedCount} clasificaciones actualizadas en Neon.`
+    `📊 Resumen: ${pendingRuleAdvertisers.length} anunciantes evaluados (${ruleCount} por regla, ${unmappedCount} sin mapear). ${updatedCount} anunciantes actualizados en Neon.`
   );
   process.exit(0);
 }

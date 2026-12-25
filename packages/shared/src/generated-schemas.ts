@@ -30,19 +30,19 @@ export const TopAdvertiserSchema = z.object({
 
 export type TopAdvertiser = z.infer<typeof TopAdvertiserSchema>;
 
-export const TopAttackedSchema = z.object({
-  entity_id: z.string(),
+const StanceSpendSchema = SpendRangeValuesSchema.extend({ ad_count: z.number().default(0) });
+
+/** Pauta de terceros sobre un actor. Quien gobierna y su gobierno comparten fila (`members`). */
+export const ThirdPartyActorSchema = z.object({
+  id: z.string(),
   name: z.string(),
-  spend_ars_min: z.number().default(0),
-  spend_ars_max: z.number().default(0),
-  spend_ars_midpoint: z.number(),
-  spend_usd_min: z.number().default(0),
-  spend_usd_max: z.number().default(0),
-  spend_usd_midpoint: z.number(),
-  ad_count: z.number().default(0),
+  members: z.array(z.object({ entity_id: z.string(), name: z.string() })),
+  against: StanceSpendSchema,
+  for: StanceSpendSchema,
+  neutral: StanceSpendSchema,
 });
 
-export type TopAttacked = z.infer<typeof TopAttackedSchema>;
+export type ThirdPartyActor = z.infer<typeof ThirdPartyActorSchema>;
 
 export const TimeWindowStatsSchema = z.object({
   spend_ars_min: z.number(),
@@ -67,7 +67,7 @@ export const WindowDataSetSchema = z.object({
     state_org: z.array(TopAdvertiserSchema),
     unverified: z.array(TopAdvertiserSchema),
   }),
-  top_attacked: z.array(TopAttackedSchema),
+  third_party_actors: z.array(ThirdPartyActorSchema),
 });
 
 export type WindowDataSet = z.infer<typeof WindowDataSetSchema>;
@@ -92,7 +92,7 @@ export const OverviewSchema = z.object({
     state_org: z.array(TopAdvertiserSchema),
     unverified: z.array(TopAdvertiserSchema),
   }),
-  top_attacked: z.array(TopAttackedSchema),
+  third_party_actors: z.array(ThirdPartyActorSchema),
 });
 
 export type OverviewData = z.infer<typeof OverviewSchema>;
@@ -123,12 +123,27 @@ export const EntityDetailSchema = z.object({
   parent_entity_id: z.string().nullable().optional(),
   parent_entity_name: z.string().nullable().optional(),
   official_accounts: z.any(),
+  evidence_url: z.string().nullable().optional(),
+  campaign_accounts: z
+    .array(
+      z.object({
+        platform: z.enum(['google', 'meta']),
+        name: z.string(),
+        official_url: z.string(),
+        evidence_url: z.string(),
+        evidence_note: z.string(),
+        ad_count: z.number(),
+        spend: SpendRangeValuesSchema,
+      })
+    )
+    .default([]),
   total_spend_ars_midpoint: z.number(),
   total_spend_usd_midpoint: z.number(),
   kpis: z.object({
     own_official_spend: SpendRangeValuesSchema,
     third_party_for: SpendRangeValuesSchema,
     third_party_against: SpendRangeValuesSchema,
+    third_party_neutral: SpendRangeValuesSchema,
   }).optional(),
   by_window: z.object({
     '7d': z.object({
@@ -136,6 +151,7 @@ export const EntityDetailSchema = z.object({
         own_official_spend: SpendRangeValuesSchema,
         third_party_for: SpendRangeValuesSchema,
         third_party_against: SpendRangeValuesSchema,
+        third_party_neutral: SpendRangeValuesSchema,
       }),
       top_ads: z.array(AdSnapshotSchema),
     }).optional(),
@@ -144,6 +160,7 @@ export const EntityDetailSchema = z.object({
         own_official_spend: SpendRangeValuesSchema,
         third_party_for: SpendRangeValuesSchema,
         third_party_against: SpendRangeValuesSchema,
+        third_party_neutral: SpendRangeValuesSchema,
       }),
       top_ads: z.array(AdSnapshotSchema),
     }).optional(),
@@ -152,6 +169,7 @@ export const EntityDetailSchema = z.object({
         own_official_spend: SpendRangeValuesSchema,
         third_party_for: SpendRangeValuesSchema,
         third_party_against: SpendRangeValuesSchema,
+        third_party_neutral: SpendRangeValuesSchema,
       }),
       top_ads: z.array(AdSnapshotSchema),
     }).optional(),
@@ -160,6 +178,7 @@ export const EntityDetailSchema = z.object({
         own_official_spend: SpendRangeValuesSchema,
         third_party_for: SpendRangeValuesSchema,
         third_party_against: SpendRangeValuesSchema,
+        third_party_neutral: SpendRangeValuesSchema,
       }),
       top_ads: z.array(AdSnapshotSchema),
     }).optional(),
@@ -170,9 +189,11 @@ export const EntityDetailSchema = z.object({
       own_spend_ars: z.number(),
       third_party_for_ars: z.number(),
       third_party_against_ars: z.number(),
+      third_party_neutral_ars: z.number().default(0),
       own_spend_usd: z.number().default(0),
       third_party_for_usd: z.number().default(0),
       third_party_against_usd: z.number().default(0),
+      third_party_neutral_usd: z.number().default(0),
     })
   ),
   distribution: z.object({

@@ -15,7 +15,9 @@ import {
   EntityDetailData,
   loadEntitiesJson,
   type TopAdvertiser,
-  type TopAttacked,
+  type EntityData,
+  type SpendRangeValues,
+  type ThirdPartyActor,
   type TimeWindowStats,
   type WindowDataSet,
   type ProvinceData,
@@ -36,13 +38,7 @@ async function ensureDir(dir: string) {
   }
 }
 
-interface RawEntity {
-  id: string;
-  name: string;
-  type: string;
-  parent_entity_id?: string | null;
-  official_accounts?: Record<string, string[]>;
-}
+type RawEntity = EntityData;
 
 const PROVINCE_NAMES: Record<string, string> = {
   'AR-C': 'Ciudad Autónoma de Buenos Aires',
@@ -158,6 +154,23 @@ function toSpendFields(t: SpendTotals) {
   };
 }
 
+/** Un aviso sin tope informado usa el mínimo como máximo. */
+function adSpend(ad: {
+  spendRangeMinArs: string | null;
+  spendRangeMaxArs: string | null;
+  spendRangeMinUsdHistorical: string | null;
+  spendRangeMaxUsdHistorical: string | null;
+}): SpendTotals {
+  const ars_min = parseFloat(ad.spendRangeMinArs || '0');
+  const usd_min = parseFloat(ad.spendRangeMinUsdHistorical || '0');
+  return {
+    ars_min,
+    ars_max: parseFloat(ad.spendRangeMaxArs || String(ars_min)),
+    usd_min,
+    usd_max: parseFloat(ad.spendRangeMaxUsdHistorical || String(usd_min)),
+  };
+}
+
 const NO_SPEND: SpendTotals = { ars_min: 0, ars_max: 0, usd_min: 0, usd_max: 0 };
 
 /** Arma el ranking de las 24 jurisdicciones y el gasto sin provincia declarada para una ventana. */
@@ -183,6 +196,81 @@ export function isSamePoliticalSpace(
   parentOf: (id: string) => string | null | undefined
 ): boolean {
   return (parentOf(a) ?? a) === (parentOf(b) ?? b);
+}
+
+type EntityLinks = { parent_entity_id?: string | null | undefined; governs_entity_id?: string | undefined };
+
+/** Pauta de terceros: ni del propio actor, ni de su espacio, ni del gobierno que encabeza. */
+export function isThirdPartySpend(
+  advertiserEntityId: string | null | undefined,
+  targetId: string,
+  linksOf: (id: string) => EntityLinks | undefined
+): boolean {
+  if (!advertiserEntityId) return true;
+  const government = (id: string) => linksOf(id)?.governs_entity_id ?? id;
+  return (
+    government(advertiserEntityId) !== government(targetId) &&
+    !isSamePoliticalSpace(advertiserEntityId, targetId, (id) => linksOf(id)?.parent_entity_id)
+  );
+}
+
+export interface ThirdPartyAd extends SpendTotals {
+  entity_id: string;
+  advertiser_entity_id: string | null;
+  stance: string | null;
+}
+
+/** Suma la pauta de terceros por actor y postura; ordena por el total de las tres posturas. */
+export function computeThirdPartyActors(
+  ads: ThirdPartyAd[],
+  entities: Map<string, EntityLinks & { name: string }>
+): ThirdPartyActor[] {
+  const governorOf = new Map<string, string>();
+  for (const [id, e] of entities) if (e.governs_entity_id) governorOf.set(e.governs_entity_id, id);
+
+  const newStance = () => ({ ...NO_SPEND, ad_count: 0 });
+  const rows = new Map<string, Record<'against' | 'for' | 'neutral', SpendTotals & { ad_count: number }>>();
+  for (const ad of ads) {
+    if (!isThirdPartySpend(ad.advertiser_entity_id, ad.entity_id, (id) => entities.get(id))) continue;
+    const key = entities.get(ad.entity_id)?.governs_entity_id ?? ad.entity_id;
+    const row = rows.get(key) ?? { against: newStance(), for: newStance(), neutral: newStance() };
+    const bucket = row[ad.stance === 'for' || ad.stance === 'against' ? ad.stance : 'neutral'];
+    bucket.ars_min += ad.ars_min;
+    bucket.ars_max += ad.ars_max;
+    bucket.usd_min += ad.usd_min;
+    bucket.usd_max += ad.usd_max;
+    bucket.ad_count += 1;
+    rows.set(key, row);
+  }
+
+  const total = (r: ThirdPartyActor) => r.against.usd_midpoint + r.for.usd_midpoint + r.neutral.usd_midpoint;
+  return Array.from(rows, ([id, row]) => {
+    const governor = governorOf.get(id);
+    const members = [...(governor ? [governor] : []), id].map((m) => ({
+      entity_id: m,
+      name: entities.get(m)?.name ?? m,
+    }));
+    const finish = (b: SpendTotals & { ad_count: number }) => ({ ...toRangeValues(b), ad_count: b.ad_count });
+    return {
+      id,
+      name: members.map((m) => m.name).join(' y '),
+      members,
+      against: finish(row.against),
+      for: finish(row.for),
+      neutral: finish(row.neutral),
+    };
+  }).sort((a, b) => total(b) - total(a));
+}
+
+function toRangeValues(t: SpendTotals): SpendRangeValues {
+  return {
+    ars_min: Math.round(t.ars_min),
+    ars_max: Math.round(t.ars_max),
+    ars_midpoint: Math.round((t.ars_min + t.ars_max) / 2),
+    usd_min: Math.round(t.usd_min),
+    usd_max: Math.round(t.usd_max),
+    usd_midpoint: Math.round((t.usd_min + t.usd_max) / 2),
+  };
 }
 
 export interface ClassificationCoverage {
@@ -565,7 +653,7 @@ export function normalizeProvinceFromGeo(raw: string): string | null {
 }
 
 export function computeOpacityByForce(params: {
-  entities: Array<{ id: string; parent_entity_id?: string | null; name?: string }>;
+  entities: Array<{ id: string; parent_entity_id?: string | null | undefined; name?: string }>;
   advertisers: Array<{
     id: string;
     entityId?: string | null;
@@ -1379,9 +1467,7 @@ export async function buildData() {
   const nowIso = now.toISOString();
 
   // 1. Load entities from data/entities.json
-  const rawEntitiesContent = await fs.readFile(ENTITIES_JSON_PATH, 'utf-8');
-  const parsedEntitiesJson = JSON.parse(rawEntitiesContent) as { entities: RawEntity[] };
-  const rawEntities = parsedEntitiesJson.entities;
+  const rawEntities = loadEntitiesJson(ENTITIES_JSON_PATH);
 
   const entityMap = new Map<string, RawEntity>();
   for (const ent of rawEntities) {
@@ -1868,7 +1954,7 @@ export async function buildData() {
   }
 
   // 3. Helper to aggregate stats for a time window
-  function computeWindowData(windowDays: number | null): WindowDataSet & { top_favored: TopAttacked[] } {
+  function computeWindowData(windowDays: number | null): WindowDataSet {
     const cutoffDate = windowDays !== null ? new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000) : null;
 
     // Creatividades precalculadas desde PostgreSQL sin descargar raw_ads
@@ -2004,10 +2090,10 @@ export async function buildData() {
           platform: adv.platform,
           official_url: getTransparencyUrl(adv.platform, adv.platformId),
         });
-      } else if (adv.matchSource !== 'verified') {
+      } else {
         unverifiedList.push({
           id: adv.id,
-          name: adv.name,
+          name: ent && ent.name !== adv.name.trim() ? `${ent.name} (${adv.name.trim()})` : adv.name,
           spend_ars_min: minArs,
           spend_ars_max: maxArs,
           spend_ars_midpoint: ars,
@@ -2037,79 +2123,19 @@ export async function buildData() {
         .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint)
         .slice(0, 10);
 
-    // 5. Compute Top Attacked (stance = 'against') and Top Favored (stance = 'for')
-    // Contabilizan únicamente clasificaciones con entity_id IS NOT NULL
-    const attackedMap = new Map<string, TopAttacked>();
-    const favoredMap = new Map<string, TopAttacked>();
-
+    // 5. Pauta de terceros por actor: solo clasificaciones con actor del catálogo
+    const thirdPartyAds: ThirdPartyAd[] = [];
     for (const c of classifications) {
-      if (!c.entityId || (c.stance !== 'against' && c.stance !== 'for')) {
-        continue;
-      }
-
-      const rawAd = rawAdMap.get(c.rawAdId);
-      // Los rankings miden pauta de terceros: se excluye la cuenta propia y las del mismo espacio
-      const advertiserEntityId = rawAd ? advMap.get(rawAd.advertiserId)?.entityId : null;
-      if (advertiserEntityId && isSamePoliticalSpace(advertiserEntityId, c.entityId, (id) => entityMap.get(id)?.parent_entity_id)) {
-        continue;
-      }
-      if (windowDays !== null && rawAd) {
-        const adDate = rawAd.firstServed ?? rawAd.createdAt;
-        if (adDate && new Date(adDate) < cutoffDate!) {
-          continue;
-        }
-      }
-
-      const minArs = parseFloat(rawAd?.spendRangeMinArs || '0');
-      const maxArs = parseFloat(rawAd?.spendRangeMaxArs || String(minArs));
-      const midArs = (minArs + maxArs) / 2;
-
-      const minUsd = parseFloat(rawAd?.spendRangeMinUsdHistorical || '0');
-      const maxUsd = parseFloat(rawAd?.spendRangeMaxUsdHistorical || String(minUsd));
-      const midUsd = (minUsd + maxUsd) / 2;
-
-      const entName = entityMap.get(c.entityId)?.name ?? c.entityId;
-      const targetMap = c.stance === 'against' ? attackedMap : favoredMap;
-      const existing = targetMap.get(c.entityId);
-      if (existing) {
-        existing.spend_ars_min += minArs;
-        existing.spend_ars_max += maxArs;
-        existing.spend_ars_midpoint += midArs;
-        existing.spend_usd_min += minUsd;
-        existing.spend_usd_max += maxUsd;
-        existing.spend_usd_midpoint += midUsd;
-        existing.ad_count += 1;
-      } else {
-        targetMap.set(c.entityId, {
-          entity_id: c.entityId,
-          name: entName,
-          spend_ars_min: minArs,
-          spend_ars_max: maxArs,
-          spend_ars_midpoint: midArs,
-          spend_usd_min: minUsd,
-          spend_usd_max: maxUsd,
-          spend_usd_midpoint: midUsd,
-          ad_count: 1,
-        });
-      }
+      const ad = c.entityId ? rawAdMap.get(c.rawAdId) : undefined;
+      if (!c.entityId || !ad) continue;
+      if (cutoffDate && new Date(ad.firstServed ?? ad.createdAt) < cutoffDate) continue;
+      thirdPartyAds.push({
+        entity_id: c.entityId,
+        advertiser_entity_id: advMap.get(ad.advertiserId)?.entityId ?? null,
+        stance: c.stance,
+        ...adSpend(ad),
+      });
     }
-
-    const sortRankings = (map: Map<string, TopAttacked>) =>
-      Array.from(map.values())
-        .map((item) => ({
-          ...item,
-          spend_ars_min: Math.round(item.spend_ars_min),
-          spend_ars_max: Math.round(item.spend_ars_max),
-          spend_ars_midpoint: Math.round(item.spend_ars_midpoint),
-          spend_usd_min: Math.round(item.spend_usd_min),
-          spend_usd_max: Math.round(item.spend_usd_max),
-          spend_usd_midpoint: Math.round(item.spend_usd_midpoint),
-        }))
-        .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint)
-        .slice(0, 10);
-
-    const topAttacked = sortRankings(attackedMap);
-    const topFavored = sortRankings(favoredMap);
 
     return {
       stats,
@@ -2119,8 +2145,7 @@ export async function buildData() {
         state_org: sortAndSlice(stateOrgList),
         unverified: sortAndSlice(unverifiedList),
       },
-      top_attacked: topAttacked,
-      top_favored: topFavored,
+      third_party_actors: computeThirdPartyActors(thirdPartyAds, entityMap),
     };
   }
 
@@ -2145,7 +2170,7 @@ export async function buildData() {
       'all': dataAll,
     },
     top_advertisers: dataAll.top_advertisers,
-    top_attacked: dataAll.top_attacked,
+    third_party_actors: dataAll.third_party_actors,
   };
 
   const opacityByForceAll = computeOpacityByForce({
@@ -2230,12 +2255,11 @@ export async function buildData() {
   const finalOverview = {
     ...validatedOverview,
     by_window: {
-      '7d': { ...validatedOverview.by_window?.['7d'], top_favored: data7d.top_favored, opacity_by_force: opacityByForce7d },
-      '30d': { ...validatedOverview.by_window?.['30d'], top_favored: data30d.top_favored, opacity_by_force: opacityByForce30d },
-      '90d': { ...validatedOverview.by_window?.['90d'], top_favored: data90d.top_favored, opacity_by_force: opacityByForce90d },
-      'all': { ...validatedOverview.by_window?.['all'], top_favored: dataAll.top_favored, opacity_by_force: opacityByForceAll },
+      '7d': { ...validatedOverview.by_window?.['7d'], opacity_by_force: opacityByForce7d },
+      '30d': { ...validatedOverview.by_window?.['30d'], opacity_by_force: opacityByForce30d },
+      '90d': { ...validatedOverview.by_window?.['90d'], opacity_by_force: opacityByForce90d },
+      'all': { ...validatedOverview.by_window?.['all'], opacity_by_force: opacityByForceAll },
     },
-    top_favored: dataAll.top_favored,
     monthly_series: monthlySeries,
     classification_coverage: coverage,
     platform_start: platformStart,
@@ -2470,7 +2494,7 @@ export async function buildData() {
   const metaStatsData: MetaStatsData = {
     last_updated: nowIso,
     total_creatives: creativeCounts.total_creatives,
-    models_used: ['openai/gpt-4o-mini', 'google/gemini-2.5-flash-lite'],
+    models_used: ['anthropic/claude-haiku-5.5', 'google/gemini-2.5-flash-lite'],
   };
   await fs.writeFile(
     path.join(GENERATED_DIR, 'meta.json'),
@@ -2488,6 +2512,10 @@ export async function buildData() {
     );
     const entityClassifications = classifications.filter((c) => c.entityId === entity.id);
 
+    const isThirdParty = (ad: { advertiserId: string }) =>
+      isThirdPartySpend(advMap.get(ad.advertiserId)?.entityId, entity.id, (id) => entityMap.get(id));
+    const stanceKey = (stance: string | null) => (stance === 'for' || stance === 'against' ? stance : 'neutral');
+
     function computeEntityWindowMetrics(windowDays: number | null) {
       const cutoffDate = windowDays !== null ? new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000) : null;
 
@@ -2501,19 +2529,7 @@ export async function buildData() {
         own.usd_max += t.usd_max;
       }
 
-      let forArsMin = 0;
-      let forArsMax = 0;
-      let forArsMid = 0;
-      let forUsdMin = 0;
-      let forUsdMax = 0;
-      let forUsdMid = 0;
-
-      let againstArsMin = 0;
-      let againstArsMax = 0;
-      let againstArsMid = 0;
-      let againstUsdMin = 0;
-      let againstUsdMax = 0;
-      let againstUsdMid = 0;
+      const third = { for: { ...NO_SPEND }, against: { ...NO_SPEND }, neutral: { ...NO_SPEND } };
 
       const matchingClasses = entityClassifications.filter((c) => {
         if (!cutoffDate) return true;
@@ -2524,31 +2540,13 @@ export async function buildData() {
 
       for (const c of matchingClasses) {
         const ad = rawAdMap.get(c.rawAdId);
-        const minArs = parseFloat(ad?.spendRangeMinArs || '0');
-        const maxArs = parseFloat(ad?.spendRangeMaxArs || String(minArs));
-        const midArs = (minArs + maxArs) / 2;
-        const minUsd = parseFloat(ad?.spendRangeMinUsdHistorical || '0');
-        const maxUsd = parseFloat(ad?.spendRangeMaxUsdHistorical || String(minUsd));
-        const midUsd = (minUsd + maxUsd) / 2;
-
-        const adv = ad ? advMap.get(ad.advertiserId) : null;
-        const isOwnAdv = adv?.entityId === entity.id;
-
-        if (c.stance === 'for' && !isOwnAdv) {
-          forArsMin += minArs;
-          forArsMax += maxArs;
-          forArsMid += midArs;
-          forUsdMin += minUsd;
-          forUsdMax += maxUsd;
-          forUsdMid += midUsd;
-        } else if (c.stance === 'against') {
-          againstArsMin += minArs;
-          againstArsMax += maxArs;
-          againstArsMid += midArs;
-          againstUsdMin += minUsd;
-          againstUsdMax += maxUsd;
-          againstUsdMid += midUsd;
-        }
+        if (!ad || !isThirdParty(ad)) continue;
+        const spend = adSpend(ad);
+        const bucket = third[stanceKey(c.stance)];
+        bucket.ars_min += spend.ars_min;
+        bucket.ars_max += spend.ars_max;
+        bucket.usd_min += spend.usd_min;
+        bucket.usd_max += spend.usd_max;
       }
 
       const topAdsWindow = matchingClasses
@@ -2585,30 +2583,10 @@ export async function buildData() {
 
       return {
         kpis: {
-          own_official_spend: {
-            ars_min: Math.round(own.ars_min),
-            ars_max: Math.round(own.ars_max),
-            ars_midpoint: Math.round((own.ars_min + own.ars_max) / 2),
-            usd_min: Math.round(own.usd_min),
-            usd_max: Math.round(own.usd_max),
-            usd_midpoint: Math.round((own.usd_min + own.usd_max) / 2),
-          },
-          third_party_for: {
-            ars_min: Math.round(forArsMin),
-            ars_max: Math.round(forArsMax),
-            ars_midpoint: Math.round(forArsMid),
-            usd_min: Math.round(forUsdMin),
-            usd_max: Math.round(forUsdMax),
-            usd_midpoint: Math.round(forUsdMid),
-          },
-          third_party_against: {
-            ars_min: Math.round(againstArsMin),
-            ars_max: Math.round(againstArsMax),
-            ars_midpoint: Math.round(againstArsMid),
-            usd_min: Math.round(againstUsdMin),
-            usd_max: Math.round(againstUsdMax),
-            usd_midpoint: Math.round(againstUsdMid),
-          },
+          own_official_spend: toRangeValues(own),
+          third_party_for: toRangeValues(third.for),
+          third_party_against: toRangeValues(third.against),
+          third_party_neutral: toRangeValues(third.neutral),
         },
         top_ads: topAdsWindow,
       };
@@ -2646,7 +2624,7 @@ export async function buildData() {
       }
     }
 
-    // 2. Third-party spend linked to this entity (both for and against)
+    // 2. Third-party spend linked to this entity (all stances)
     for (const c of entityClassifications) {
       const ad = rawAdMap.get(c.rawAdId);
       const minArs = parseFloat(ad?.spendRangeMinArs || '0');
@@ -2656,10 +2634,7 @@ export async function buildData() {
       const maxUsd = parseFloat(ad?.spendRangeMaxUsdHistorical || String(minUsd));
       const midUsd = (minUsd + maxUsd) / 2;
 
-      const adv = ad ? advMap.get(ad.advertiserId) : null;
-      const isOwnAdv = adv?.entityId === entity.id;
-
-      if (!isOwnAdv && (c.stance === 'for' || c.stance === 'against')) {
+      if (ad && isThirdParty(ad)) {
         const platform = ad?.platform ?? 'meta';
         if (platform === 'meta') {
           totalMetaArs += midArs;
@@ -2674,7 +2649,7 @@ export async function buildData() {
     // Weekly series
     const weeklyMap = new Map<
       string,
-      { ownArs: number; ownUsd: number; forArs: number; forUsd: number; againstArs: number; againstUsd: number }
+      { ownArs: number; ownUsd: number; forArs: number; forUsd: number; againstArs: number; againstUsd: number; neutralArs: number; neutralUsd: number }
     >();
 
     const ownWeeklyEntries = entityWeeklyOwnSpendMap.get(entity.id) ?? [];
@@ -2686,6 +2661,8 @@ export async function buildData() {
         forUsd: 0,
         againstArs: 0,
         againstUsd: 0,
+        neutralArs: 0,
+        neutralUsd: 0,
       });
     }
 
@@ -2715,14 +2692,14 @@ export async function buildData() {
         forUsd: 0,
         againstArs: 0,
         againstUsd: 0,
+        neutralArs: 0,
+        neutralUsd: 0,
       };
 
-      if (c.stance === 'against') {
-        existingWeek.againstArs += midArs;
-        existingWeek.againstUsd += midUsd;
-      } else if (c.stance === 'for' && !isOwnAdv) {
-        existingWeek.forArs += midArs;
-        existingWeek.forUsd += midUsd;
+      if (ad && isThirdParty(ad)) {
+        const key = stanceKey(c.stance);
+        existingWeek[`${key}Ars`] += midArs;
+        existingWeek[`${key}Usd`] += midUsd;
       } else if (isOwnAdv && ownWeeklyEntries.length === 0) {
         existingWeek.ownArs += midArs;
         existingWeek.ownUsd += midUsd;
@@ -2751,6 +2728,8 @@ export async function buildData() {
             forUsd: 0,
             againstArs: 0,
             againstUsd: 0,
+            neutralArs: 0,
+            neutralUsd: 0,
           });
         }
       } else {
@@ -2767,9 +2746,11 @@ export async function buildData() {
         own_spend_ars: Math.round(data.ownArs),
         third_party_for_ars: Math.round(data.forArs),
         third_party_against_ars: Math.round(data.againstArs),
+        third_party_neutral_ars: Math.round(data.neutralArs),
         own_spend_usd: Math.round(data.ownUsd),
         third_party_for_usd: Math.round(data.forUsd),
         third_party_against_usd: Math.round(data.againstUsd),
+        third_party_neutral_usd: Math.round(data.neutralUsd),
       }))
       .sort((a, b) => a.week_start.localeCompare(b.week_start));
 
@@ -2780,6 +2761,19 @@ export async function buildData() {
       parent_entity_id: entity.parent_entity_id ?? null,
       parent_entity_name: parentEntity ? parentEntity.name : null,
       official_accounts: entity.official_accounts ?? {},
+      evidence_url: entity.type === 'organization' ? entity.evidence_url ?? null : null,
+      campaign_accounts: (entity.campaign_accounts ?? []).map((account) => {
+        const totals = advertiserWindowSpend.get(`${account.platform}:${account.id}|null`);
+        return {
+          platform: account.platform,
+          name: account.name,
+          official_url: getTransparencyUrl(account.platform, account.id),
+          evidence_url: account.evidence_url,
+          evidence_note: account.evidence_note,
+          ad_count: getAdvertiserSpend(`${account.platform}:${account.id}`, null, advertiserWindowSpend)?.adCount ?? 0,
+          spend: toRangeValues(totals ?? NO_SPEND),
+        };
+      }),
       total_spend_ars_midpoint: windowAll.kpis.own_official_spend.ars_midpoint,
       total_spend_usd_midpoint: windowAll.kpis.own_official_spend.usd_midpoint,
       kpis: windowAll.kpis,

@@ -17,6 +17,7 @@ const TYPE_TRANSLATIONS: Record<string, string> = {
   government: 'Gobierno / Organismo estatal',
   media: 'Medio de comunicación',
   agency: 'Agencia / Tercero',
+  organization: 'Fundación / Organización civil',
 };
 
 const ELECTORAL_MILESTONES = [
@@ -111,6 +112,7 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
     },
     third_party_for: { ars_min: 0, ars_max: 0, ars_midpoint: 0, usd_min: 0, usd_max: 0, usd_midpoint: 0 },
     third_party_against: { ars_min: 0, ars_max: 0, ars_midpoint: 0, usd_min: 0, usd_max: 0, usd_midpoint: 0 },
+    third_party_neutral: { ars_min: 0, ars_max: 0, ars_midpoint: 0, usd_min: 0, usd_max: 0, usd_midpoint: 0 },
   };
 
   const currentWindowData = useMemo(() => {
@@ -163,6 +165,10 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
     );
     const againstData = entity.weekly_series.map((w) =>
       currency === 'usd' ? w.third_party_against_usd : w.third_party_against_ars
+    );
+
+    const neutralData = entity.weekly_series.map((w) =>
+      currency === 'usd' ? w.third_party_neutral_usd : w.third_party_neutral_ars
     );
 
     // Mapear hitos a la semana más cercana existente
@@ -271,6 +277,13 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
           stack: 'total',
           data: againstData.length > 0 ? againstData : [0],
           itemStyle: { color: '#DC2626', borderRadius: 0 },
+        },
+        {
+          name: 'Terceros (Neutral)',
+          type: 'bar',
+          stack: 'total',
+          data: neutralData.length > 0 ? neutralData : [0],
+          itemStyle: { color: '#94A3B8', borderRadius: 0 },
         },
       ],
     };
@@ -389,6 +402,10 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
   const againstMin = currency === 'usd' ? kpis.third_party_against.usd_min : kpis.third_party_against.ars_min;
   const againstMax = currency === 'usd' ? kpis.third_party_against.usd_max : kpis.third_party_against.ars_max;
 
+  const neutralMid = currency === 'usd' ? kpis.third_party_neutral.usd_midpoint : kpis.third_party_neutral.ars_midpoint;
+  const neutralMin = currency === 'usd' ? kpis.third_party_neutral.usd_min : kpis.third_party_neutral.ars_min;
+  const neutralMax = currency === 'usd' ? kpis.third_party_neutral.usd_max : kpis.third_party_neutral.ars_max;
+
   return (
     <div>
       {/* Header Info: Subtítulo editorial limpio sin badge monospace */}
@@ -402,6 +419,11 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
         <p className="text-sm font-medium text-slate-600 mt-1.5">
           {getEntitySubtitle(entity)}
         </p>
+        {entity.evidence_url && (
+          <a href={entity.evidence_url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-blue-700 hover:underline mt-2 inline-block">
+            Fuente que vincula sus cuentas con la entidad &rarr;
+          </a>
+        )}
 
         {/* Banner de espacio padre */}
         {entity.parent_entity_id && (
@@ -419,8 +441,8 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
         )}
       </header>
 
-      {/* Franja de 3 KPIs estilo Financial Times (divide-x, border-y) */}
-      <section className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 border-y border-slate-200 py-6 mb-12 bg-white">
+      {/* Franja de 4 KPIs estilo Financial Times (divide-x, border-y) */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 border-y border-slate-200 py-6 mb-12 bg-white">
         <div className="px-4 sm:px-6 py-4 md:py-2">
           <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
             Gasto Propio Oficial
@@ -428,41 +450,86 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
             {formatMoney(ownMid)}
           </p>
-          <p className="text-xs text-slate-500 mt-2 font-mono whitespace-nowrap">
+          <p className="text-xs text-slate-500 mt-2 font-mono">
             Rango oficial: {formatMoney(ownMin)} – {formatMoney(ownMax)}
           </p>
         </div>
 
         <div className="px-4 sm:px-6 py-4 md:py-2">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">
-              Terceros (A Favor)
-            </h3>
-            <span className="text-xs text-emerald-700 font-mono font-bold">Apoyo externo</span>
-          </div>
+          <h3 className="text-xs font-semibold text-emerald-700 uppercase tracking-wider mb-1">
+            Terceros (A Favor)
+          </h3>
           <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight tabular-nums">
             {formatMoney(forMid)}
           </p>
-          <p className="text-xs text-slate-500 mt-2 font-mono whitespace-nowrap">
+          <p className="text-xs text-slate-500 mt-2 font-mono">
             Rango oficial: {formatMoney(forMin)} – {formatMoney(forMax)}
           </p>
         </div>
 
         <div className="px-4 sm:px-6 py-4 md:py-2">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="text-xs font-semibold text-red-700 uppercase tracking-wider">
-              Terceros (En Contra)
-            </h3>
-            <span className="text-xs text-red-700 font-mono font-bold">Pauta negativa</span>
-          </div>
+          <h3 className="text-xs font-semibold text-red-700 uppercase tracking-wider mb-1">
+            Terceros (En Contra)
+          </h3>
           <p className="text-2xl sm:text-3xl font-extrabold text-red-600 tracking-tight tabular-nums">
             {formatMoney(againstMid)}
           </p>
-          <p className="text-xs text-slate-500 mt-2 font-mono whitespace-nowrap">
+          <p className="text-xs text-slate-500 mt-2 font-mono">
             Rango oficial: {formatMoney(againstMin)} – {formatMoney(againstMax)}
           </p>
         </div>
+
+        <div className="px-4 sm:px-6 py-4 md:py-2">
+          <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Terceros (Neutral)
+          </h3>
+          <p className="text-2xl sm:text-3xl font-extrabold text-slate-700 tracking-tight tabular-nums">
+            {formatMoney(neutralMid)}
+          </p>
+          <p className="text-xs text-slate-500 mt-2 font-mono">
+            Rango oficial: {formatMoney(neutralMin)} – {formatMoney(neutralMax)}
+          </p>
+        </div>
       </section>
+
+      {entity.campaign_accounts.length > 0 && (
+        <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 mb-12">
+          <h2 className="text-lg font-bold text-slate-900">Otras cuentas que pautaron para su campaña</h2>
+          <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+            No son cuentas oficiales y no se suman al gasto propio. El monto es el total histórico de cada cuenta: la fuente prueba que pautó para este espacio, no que todos sus avisos hayan sido para él.
+          </p>
+          <ul className="divide-y divide-slate-100 mt-3">
+            {entity.campaign_accounts.map((account) => {
+              const [min, mid, max] =
+                currency === 'usd'
+                  ? [account.spend.usd_min, account.spend.usd_midpoint, account.spend.usd_max]
+                  : [account.spend.ars_min, account.spend.ars_midpoint, account.spend.ars_max];
+              return (
+                <li key={account.official_url} className="py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <a href={account.official_url} target="_blank" rel="noopener noreferrer" className="font-bold text-sm text-slate-900 hover:underline">
+                      {account.name}
+                    </a>
+                    <span className="text-xs text-slate-500 font-mono ml-2">
+                      {account.platform === 'meta' ? 'Meta Ads' : 'Google Ads'} · {account.ad_count.toLocaleString('es-AR')} avisos
+                    </span>
+                    <p className="text-xs text-slate-600 mt-1 max-w-2xl">
+                      {account.evidence_note}{' '}
+                      <a href={account.evidence_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline whitespace-nowrap">
+                        Ver fuente
+                      </a>
+                    </p>
+                  </div>
+                  <div className="sm:text-right flex-shrink-0">
+                    <div className="font-bold text-sm text-slate-900 font-mono tabular-nums">{formatMoney(mid)}</div>
+                    <div className="text-xs text-slate-500 font-mono">Rango oficial: {formatMoney(min)} – {formatMoney(max)}</div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {/* Gráficos: Evolución Semanal con Hitos y Distribución por Plataforma */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
@@ -470,7 +537,7 @@ export const EntityDashboard: React.FC<Props> = ({ entity }) => {
           <div className="border-b border-slate-100 pb-3 mb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Evolución de Gasto Semanal</h2>
-              <p className="text-xs text-slate-500">Inversión consolidada propia vs terceros a favor y en contra.</p>
+              <p className="text-xs text-slate-500">Inversión consolidada propia vs terceros a favor, en contra y neutral.</p>
             </div>
             <span className="text-xs font-mono text-slate-400">Líneas: Hitos 2025</span>
           </div>

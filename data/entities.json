@@ -58,6 +58,15 @@
         "Unión por la Patria de la Provincia de Buenos Aires, Argentina"
       ],
       "parent_entity_id": null,
+      "campaign_accounts": [
+        {
+          "platform": "google",
+          "id": "AR13330527937783398401",
+          "name": "Performance Online",
+          "evidence_url": "https://www.bloomberglinea.com/2023/08/11/a-dias-de-las-paso-que-fuerza-politica-invirtio-mas-en-publicidad-en-google/",
+          "evidence_note": "Bloomberg Línea, 11/08/2023: «la consultora Performance Online, que publicitó para Unión por la Patria»."
+        }
+      ],
       "official_accounts": {
         "google": [
           "AR07274708712818737153",
@@ -205,6 +214,36 @@
       "type": "coalition",
       "aliases": ["Hacemos por Nuestro País", "Hacemos por Nuestro País A.P."],
       "parent_entity_id": "provincias-unidas",
+      "campaign_accounts": [
+        {
+          "platform": "google",
+          "id": "AR16712708992828178433",
+          "name": "Acción Cívica",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/pdf/judicial_jurisprudencia/2025/dictamen%20de%20auditoria/dictamen%206091-2023%20GENERALES.pdf",
+          "evidence_note": "Dictamen de auditoría de la Cámara Nacional Electoral sobre la campaña de 2023: registra avisos de esta cuenta con candidatos de la agrupación."
+        },
+        {
+          "platform": "google",
+          "id": "AR06715531183792324609",
+          "name": "Levantemos Argentina",
+          "evidence_url": "https://www.bloomberglinea.com/2023/08/11/a-dias-de-las-paso-que-fuerza-politica-invirtio-mas-en-publicidad-en-google/",
+          "evidence_note": "Bloomberg Línea, 11/08/2023: «“Levantemos Argentina”, que representa al espacio Hacemos por Nuestro País del cordobés Juan Schiaretti»."
+        },
+        {
+          "platform": "google",
+          "id": "AR16082044241420746753",
+          "name": "Hacemos Media",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/pdf/judicial_jurisprudencia/2025/dictamen%20de%20auditoria/dictamen%206091-2023%20GENERALES.pdf",
+          "evidence_note": "Dictamen de auditoría de la Cámara Nacional Electoral sobre la campaña de 2023: registra avisos de esta cuenta con candidatos de la agrupación."
+        },
+        {
+          "platform": "google",
+          "id": "AR09024818138302119937",
+          "name": "Página 31 Comunicación",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/pdf/judicial_jurisprudencia/2025/dictamen%20de%20auditoria/dictamen%206091-2023%20GENERALES.pdf",
+          "evidence_note": "Dictamen de auditoría de la Cámara Nacional Electoral sobre la campaña de 2023: registra avisos de esta cuenta con candidatos de la agrupación."
+        }
+      ],
       "official_accounts": {
         "google": [
           "AR07519056480394280961"
@@ -365,6 +404,7 @@
       "type": "person",
       "aliases": ["Milei", "Presidente Milei", "Javier Milei"],
       "parent_entity_id": "la-libertad-avanza",
+      "governs_entity_id": "gobierno-nacional",
       "official_accounts": { "google": [], "meta": [] }
     },
     {
@@ -413,6 +453,7 @@
       "type": "person",
       "aliases": ["Kicillof", "Axel Kicillof"],
       "parent_entity_id": "fuerza-patria",
+      "governs_entity_id": "gobierno-pba",
       "official_accounts": { "google": [], "meta": [] }
     },
     {
@@ -445,6 +486,7 @@
       "type": "person",
       "aliases": ["Jorge Macri"],
       "parent_entity_id": "pro",
+      "governs_entity_id": "gobierno-caba",
       "official_accounts": { "google": [], "meta": [] }
     },
     {
@@ -485,6 +527,7 @@
       "type": "person",
       "aliases": ["Llaryora", "Martín Llaryora"],
       "parent_entity_id": "provincias-unidas",
+      "governs_entity_id": "gobierno-cordoba",
       "official_accounts": { "google": [], "meta": [] }
     },
     {
@@ -493,6 +536,7 @@
       "type": "person",
       "aliases": ["Pullaro", "Maximiliano Pullaro", "Maxi Pullaro", "Santa Fe Puede"],
       "parent_entity_id": "provincias-unidas",
+      "governs_entity_id": "gobierno-santa-fe",
       "official_accounts": {
         "google": ["AR16254887469307133953"],
         "meta": ["465558466800210"]
@@ -504,6 +548,7 @@
       "type": "person",
       "aliases": ["Ignacio Torres", "Nacho Torres", "Despierta Chubut"],
       "parent_entity_id": "provincias-unidas",
+      "governs_entity_id": "gobierno-chubut",
       "official_accounts": {
         "google": ["AR01542213973061926913"],
         "meta": ["227513130941976"]
@@ -515,6 +560,7 @@
       "type": "person",
       "aliases": ["Alfredo Cornejo", "Cornejo"],
       "parent_entity_id": "ucr",
+      "governs_entity_id": "gobierno-mendoza",
       "official_accounts": {
         "google": [],
         "meta": ["714605368619727"]
@@ -526,6 +572,7 @@
       "type": "person",
       "aliases": ["Claudio Poggi", "Gobernador Claudio Poggi", "Poggi"],
       "parent_entity_id": null,
+      "governs_entity_id": "gobierno-san-luis",
       "official_accounts": {
         "google": [],
         "meta": ["172332092636723"]
@@ -537,6 +584,7 @@
       "type": "person",
       "aliases": ["Gustavo Sáenz", "Gustavo Saenz", "Sáenz"],
       "parent_entity_id": null,
+      "governs_entity_id": "gobierno-salta",
       "official_accounts": {
         "google": [],
         "meta": ["903786839489290"]
@@ -592,6 +640,7 @@
       "type": "person",
       "aliases": ["Alberto Weretilneck", "Weretilneck", "Juntos Somos Río Negro"],
       "parent_entity_id": null,
+      "governs_entity_id": "gobierno-rio-negro",
       "official_accounts": {
         "google": ["AR04320320041271689217"],
         "meta": ["610852822271706"]
@@ -926,6 +975,24 @@
         "meta": []
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR12473007154149720065?region=AR"
+    },
+    {
+      "id": "fundacion-faro",
+      "name": "Fundación Faro",
+      "type": "organization",
+      "aliases": [
+        "Fundación Faro Argentina",
+        "Fundación Faro",
+        "Ratio Oficial"
+      ],
+      "parent_entity_id": null,
+      "official_accounts": {
+        "google": [],
+        "meta": [
+          "469950659541311"
+        ]
+      },
+      "evidence_url": "https://chequeado.com/investigaciones/javier-milei-en-la-fundacion-faro-el-think-tank-gasto-135-millones-en-meta-en-los-ultimos-3-meses-con-anuncios-contra-la-migracion-y-el-feminismo/"
     }
   ]
 }
