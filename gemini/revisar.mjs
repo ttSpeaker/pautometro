@@ -9,6 +9,8 @@ const OUT = path.join(DIR, 'respuestas');
 const catalog = new Set(JSON.parse(fs.readFileSync(path.join(IN, 'entidades.json'), 'utf8')).map((e) => e.id));
 const TIPOS = ['partido', 'dirigente', 'organismo_estatal', 'medio', 'agencia', 'encuestadora', 'ong', 'empresa', 'otro', 'desconocido'];
 const POSTURAS = ['a_favor', 'en_contra', 'neutral'];
+const CATEGORIAS = ['campaign', 'attack', 'news_coverage', 'institutional', 'other'];
+const TEMAS = ['economia', 'trabajo', 'energia', 'ambiente', 'seguridad', 'justicia', 'corrupcion', 'salud', 'educacion', 'obra_publica', 'produccion', 'politica_social', 'derechos_humanos', 'migracion', 'defensa_soberania', 'relaciones_exteriores', 'elecciones', 'gestion', 'encuesta', 'cultura', 'tecnologia', 'otro'];
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const lines = (file) => fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim());
 const validEntity = (id) => id === null || catalog.has(id);
@@ -40,8 +42,16 @@ function checkPostura(r, input) {
   return e;
 }
 
+function checkPendiente(r, input) {
+  const e = checkPostura(r, input);
+  if (!CATEGORIAS.includes(r.categoria)) e.push(`categoria inválida: ${r.categoria}`);
+  if (!Array.isArray(r.temas) || r.temas.length < 1 || r.temas.length > 3) e.push('temas: de uno a tres');
+  else for (const t of r.temas) if (!TEMAS.includes(t)) e.push(`tema fuera de la lista: ${t}`);
+  return e;
+}
+
 let failed = false;
-for (const [prefix, check] of [['anunciantes', checkAnunciante], ['posturas', checkPostura]]) {
+for (const [prefix, check] of [['anunciantes', checkAnunciante], ['posturas', checkPostura], ['pendientes', checkPendiente]]) {
   const files = fs.readdirSync(IN).filter((f) => f.startsWith(`${prefix}-`)).sort();
   const pending = [];
   let ok = 0;

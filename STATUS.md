@@ -14,7 +14,7 @@
   - Alineación superior en tarjetas de bloques coordinados (eliminado `justify-between`, agregado `mt-4`).
   - Ordenamiento de participantes de cada red por gasto descendente (ARS/USD reactivo y build-time).
 - [x] Track Módulos de Periodismo de Datos (`packages/build-data`, `apps/web`):
-  - Índice de Opacidad Homogéneo por Espacio Político y Dossier de Intermediarios Comerciales con normalización federal.
+  - Dossier de Intermediarios Comerciales con normalización federal.
   - Radar de Pauta Extraterritorial: cálculo de gasto fuera de distrito (> USD 1k) para gobernadores y provincias, barra dividida Local (#1E293B) vs Extraterritorial (#D97706) y principales provincias destino en `/mapa`.
   - Radar de Actores Emergentes: agregación de `unlisted_targets_json`, Top 15 con borde semántico de postura y financiadores en `/clusters`.
   - Monitor de Encuestas y Sondeos Pagos: filtro de firmas de opinión pública, Top 10 con citas limpias (<= 140 car.) y enlace oficial en `/clusters`.
@@ -37,11 +37,11 @@
 - [x] Reparto provincial ponderado: Meta por `delivery_by_region` (agregado en SQL); Google solo avisos de una provincia.
 - [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "postura similar" ya no se llama coordinada.
 - [x] Clasificación: un aviso por cuenta y texto en la cola; copia a textos idénticos (`propagated`); cobertura visible en portada.
-- [x] Portada: pauta de terceros por actor con las tres posturas (`computeThirdPartyActors`), sin pauta propia ni del mismo espacio; quien gobierna y su gobierno comparten fila (`governs_entity_id`); sin montos por defecto ni serie mensual de relleno; control de publicación (`findPublishProblems`): el build falla si los totales no cierran.
-- Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
+- [x] Portada: pauta de terceros por actor con las tres posturas (`computeThirdPartyActors`), sin pauta propia ni del mismo espacio; quien gobierna y su gobierno comparten fila (`governs_entity_id`); sin montos por defecto ni serie mensual de relleno; control de publicación (`findPublishProblems`): el build falla si los totales no cierran. Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
 - [x] Revisión con Gemini de los 100 mayores anunciantes: alta de Fundación Faro ("Ratio oficial") y 5 cuentas en `campaign_accounts`, con fuente. Quedan otras identificaciones por controlar en `data/review/gemini-2026-12-25/`.
 - [ ] Postura: Haiku 5.5 en producción, elegido con `pnpm classify:eval` (21 de 22 posturas asignadas correctas; antes 22 de 84). Analizado el 75% del gasto de Meta. Seguir con `classify:ads --third-party-only`; después, Meta 2025.
-- [ ] Antes de compartir el sitio: rehacer el Índice de Opacidad (compara terceros contra pauta oficial casi ausente en Meta).
+- [x] "Quién firma la pauta en Meta" (`computeFunders`) reemplaza al Índice de Opacidad: usa el financiador declarado en cada aviso.
+- [x] Ingesta Meta: pide la página completa de cada cuenta conocida (≥ USD 10); antes los terceros se hallaban por 4 palabras y faltaba cerca del 40% de su gasto.
 
 ## Bitácora de última sesión
 - Fecha / Agente: 25/12/2026 / Claude Code

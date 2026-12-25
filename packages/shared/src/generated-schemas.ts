@@ -44,6 +44,18 @@ export const ThirdPartyActorSchema = z.object({
 
 export type ThirdPartyActor = z.infer<typeof ThirdPartyActorSchema>;
 
+export const FUNDER_KINDS = ['identified', 'own_name', 'other_name', 'undeclared'] as const;
+export type FunderKind = (typeof FUNDER_KINDS)[number];
+
+/** Gasto de Meta según el financiador que declara cada aviso. */
+export const FunderSpendSchema = SpendRangeValuesSchema.extend({
+  kind: z.enum(FUNDER_KINDS),
+  ad_count: z.number(),
+  account_count: z.number(),
+});
+
+export type FunderSpend = z.infer<typeof FunderSpendSchema>;
+
 export const TimeWindowStatsSchema = z.object({
   spend_ars_min: z.number(),
   spend_ars_max: z.number(),
@@ -68,6 +80,7 @@ export const WindowDataSetSchema = z.object({
     unverified: z.array(TopAdvertiserSchema),
   }),
   third_party_actors: z.array(ThirdPartyActorSchema),
+  funders: z.array(FunderSpendSchema),
 });
 
 export type WindowDataSet = z.infer<typeof WindowDataSetSchema>;
@@ -93,6 +106,7 @@ export const OverviewSchema = z.object({
     unverified: z.array(TopAdvertiserSchema),
   }),
   third_party_actors: z.array(ThirdPartyActorSchema),
+  funders: z.array(FunderSpendSchema),
 });
 
 export type OverviewData = z.infer<typeof OverviewSchema>;

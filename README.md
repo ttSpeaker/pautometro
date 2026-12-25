@@ -21,7 +21,7 @@ Pautómetro cruza los registros oficiales para responder tres preguntas pública
 
 ## Secciones del monitor
 
-* **Portada (`/`):** KPIs nacionales, proporción visual entre gasto oficial y pauta sin verificar, evolución mensual con los hitos electorales marcados, **Índice de Opacidad por Espacio Político** y rankings de pauta *a favor* y *en contra*.
+* **Portada (`/`):** KPIs nacionales, proporción visual entre gasto oficial y pauta sin verificar, evolución mensual con los hitos electorales marcados, **quién declara pagar los avisos de Meta** y pauta de terceros por actor (*en contra*, *a favor* y *neutral*).
 * **Mapa Federal (`/mapa`):** distribución territorial de la inversión declarada en las 24 jurisdicciones argentinas con desglose por plataforma y peso sobre el total nacional.
 * **Redes y Cuentas (`/clusters`):**
   * *Redes por Vínculo Directo:* cuentas con el mismo financiador declarado o textos idénticos publicados con hasta 14 días de diferencia.

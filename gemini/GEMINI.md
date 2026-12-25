@@ -1,6 +1,6 @@
 # Contexto
 
-Pautómetro es un monitor cívico de la pauta política digital en Argentina. Usa datos oficiales de Meta y Google. En esta carpeta hay dos tareas independientes: `TAREA-1-anunciantes.md` y `TAREA-2-posturas.md`. Hacé solo la que te pidan.
+Pautómetro es un monitor cívico de la pauta política digital en Argentina. Usa datos oficiales de Meta y Google. En esta carpeta hay tres tareas independientes: `TAREA-1-anunciantes.md`, `TAREA-2-posturas.md` y `TAREA-3-pendientes.md`. Hacé solo la que te pidan.
 
 # Forma de trabajo
 

@@ -23,7 +23,7 @@ import {
   DEFAULT_META_FIELDS,
   DEFAULT_BROAD_SEARCH_TERMS,
 } from '../meta/client.js';
-import type { MetaAdItem } from '../meta/types.js';
+import type { MetaAdItem, MetaAdsSearchParams } from '../meta/types.js';
 import { FxService } from '../fx/fx-service.js';
 import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
 import { DolarApiProvider } from '../fx/dolar-api.js';
@@ -52,13 +52,40 @@ export function parseMetaLimit(envVal?: string): number | null {
   return isNaN(parsed) ? null : parsed;
 }
 
-export function calculateOfficialPagesLimit(
-  totalLimit: number | null,
-  onlyOfficial = false
-): number | null {
-  if (totalLimit === null) return null;
-  if (onlyOfficial) return totalLimit;
-  return Math.floor(totalLimit * 0.5);
+/** Gasto acumulado desde el que una cuenta ya conocida se consulta por su página (cubre el 99,9% del gasto). */
+const KNOWN_PAGE_MIN_USD = 10;
+
+/**
+ * Recorre los avisos de varias páginas. Una sola página inexistente hace fallar el pedido entero,
+ * así que ante un error se parte el lote hasta aislarla. Devuelve las páginas que no se pudieron leer.
+ */
+export async function forEachAdsPage(
+  client: Pick<MetaAdsClient, 'iterateAds'>,
+  pageIds: string[],
+  params: MetaAdsSearchParams,
+  maxPages: number,
+  onItems: (items: MetaAdItem[]) => Promise<void>
+): Promise<string[]> {
+  const pages = client.iterateAds({ ...params, searchPageIds: pageIds }, maxPages)[Symbol.asyncIterator]();
+  for (;;) {
+    let next: IteratorResult<MetaAdItem[], void>;
+    try {
+      next = await pages.next();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (pageIds.length === 1 || /rate limit/i.test(message)) {
+        console.warn(`[Meta Ingest] Sin respuesta para ${pageIds.length} páginas (${pageIds[0]}…): ${message}`);
+        return pageIds;
+      }
+      const middle = Math.ceil(pageIds.length / 2);
+      return [
+        ...(await forEachAdsPage(client, pageIds.slice(0, middle), params, maxPages, onItems)),
+        ...(await forEachAdsPage(client, pageIds.slice(middle), params, maxPages, onItems)),
+      ];
+    }
+    if (next.done) return [];
+    await onItems(next.value);
+  }
 }
 
 export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise<{
@@ -72,7 +99,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     return { adsCollected: 0, advertisersSaved: 0, adsSaved: 0 };
   }
 
-  const client = options.client ?? new MetaAdsClient({ accessToken: token });
+  const client = options.client ?? new MetaAdsClient({ accessToken: token, maxRetries: 6, initialBackoffMs: 5000 });
   const maxPages = options.maxPagesPerQuery ?? 100;
   const db = getDb();
 
@@ -134,17 +161,10 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   console.log('='.repeat(80));
   console.log('🚀 INGESTA DE META AD LIBRARY (ARGENTINA)');
   console.log(`- ad_active_status: ALL`);
-  console.log(`- Límite de avisos: ${limit === null ? 'Ilimitado (hasta agotar páginas)' : limit}`);
+  console.log(`- Límite de avisos por descubrimiento: ${limit === null ? 'Ilimitado (hasta agotar páginas)' : limit}`);
   const onlyOfficial = options.onlyOfficial ?? process.env['META_ONLY_OFFICIAL'] === 'true';
-  const officialLimit = calculateOfficialPagesLimit(limit, onlyOfficial);
-  if (limit !== null) {
-    console.log(
-      `- Cupo para páginas oficiales: ${officialLimit === null ? 'Ilimitado' : `${officialLimit} (${onlyOfficial ? '100%' : '50%'})`}`
-    );
-    if (!onlyOfficial) {
-      console.log(`- Cupo reservado para descubrimiento: ${limit - (officialLimit ?? 0)} (50%)`);
-    }
-  }
+  // El límite acota el descubrimiento: las cuentas conocidas se piden completas para no subestimar su gasto
+  const pagesLimit = onlyOfficial ? limit : null;
   if (onlyOfficial) {
     console.log(`- Modo exclusivo: sólo páginas oficiales (META_ONLY_OFFICIAL=true)`);
   }
@@ -155,12 +175,26 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   console.log('='.repeat(80));
 
   const entitiesList = loadEntitiesJson();
-  const metaPageIds = entitiesList.flatMap((e: EntityData) => {
+  const officialPageIds = entitiesList.flatMap((e: EntityData) => {
     const acc = e.official_accounts;
     if (!acc) return [];
     if (Array.isArray(acc)) return acc;
     return acc.meta ?? [];
   });
+
+  const knownPageIds = onlyOfficial
+    ? []
+    : (
+        (await db.execute(sql`
+          SELECT a.platform_id AS id
+          FROM advertisers a JOIN raw_ads r ON r.advertiser_id = a.id
+          WHERE a.platform = 'meta'
+          GROUP BY 1
+          HAVING sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) >= ${KNOWN_PAGE_MIN_USD}
+          ORDER BY sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) DESC
+        `)) as unknown as Array<{ id: string }>
+      ).map((row) => row.id);
+  const metaPageIds = [...new Set([...officialPageIds, ...knownPageIds])];
 
   const seenAdIds = new Set<string>();
   let totalAdvertisersSaved = 0;
@@ -219,79 +253,59 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     );
   }
 
-  // 3. Consultar páginas oficiales registradas en data/entities.json (lotes de 10)
-  if (metaPageIds.length > 0) {
-    console.log(
-      `Consultando ${metaPageIds.length} páginas oficiales de Meta en lotes de 10 (sin search_terms)...` +
-        (officialLimit !== null ? ` (cupo máx. oficiales: ${officialLimit})` : '')
-    );
-    const pageIdBatchSize = 10;
-    for (let i = 0; i < metaPageIds.length; i += pageIdBatchSize) {
-      if (officialLimit !== null && seenAdIds.size >= officialLimit) {
-        console.log(
-          `[Meta Ingest] Cuota para páginas oficiales alcanzada (${seenAdIds.size}/${officialLimit}). Pasando a fase de descubrimiento.`
-        );
-        break;
-      }
-
-      const batch = metaPageIds.slice(i, i + pageIdBatchSize);
-      let batchItems: MetaAdItem[] = [];
-
-      try {
-        for await (const page of client.iterateAds(
-          {
-            searchPageIds: batch,
-            adReachedCountries: ['AR'],
-            adType: 'POLITICAL_AND_ISSUE_ADS',
-            adActiveStatus: 'ALL',
-            fields: DEFAULT_META_FIELDS,
-            limit: 250,
-            adDeliveryDateMin: dateMin,
-            adDeliveryDateMax: dateMax,
-          },
-          maxPages
-        )) {
-          for (const item of page) {
-            if (!seenAdIds.has(item.id)) {
-              seenAdIds.add(item.id);
-              batchItems.push(item);
-              if (officialLimit !== null && seenAdIds.size >= officialLimit) break;
-            }
+  // 3. Páginas del catálogo y cuentas ya conocidas, en lotes de 10
+  console.log(
+    `Consultando ${metaPageIds.length} páginas de Meta (${officialPageIds.length} del catálogo) en lotes de 10...`
+  );
+  const failedPageIds: string[] = [];
+  const PAGE_BATCH = 10;
+  for (let i = 0; i < metaPageIds.length; i += PAGE_BATCH) {
+    if (pagesLimit !== null && seenAdIds.size >= pagesLimit) break;
+    const label = `páginas, lote ${i / PAGE_BATCH + 1} de ${Math.ceil(metaPageIds.length / PAGE_BATCH)}`;
+    let pending: MetaAdItem[] = [];
+    failedPageIds.push(
+      ...(await forEachAdsPage(
+        client,
+        metaPageIds.slice(i, i + PAGE_BATCH),
+        {
+          adReachedCountries: ['AR'],
+          adType: 'POLITICAL_AND_ISSUE_ADS',
+          adActiveStatus: 'ALL',
+          fields: DEFAULT_META_FIELDS,
+          limit: 250,
+          adDeliveryDateMin: dateMin,
+          adDeliveryDateMax: dateMax,
+        },
+        options.maxPagesPerQuery ?? 1000,
+        async (items) => {
+          for (const item of items) {
+            if (seenAdIds.has(item.id)) continue;
+            seenAdIds.add(item.id);
+            pending.push(item);
           }
-          if (batchItems.length >= 500) {
-            await persistBatch(
-              batchItems,
-              `páginas oficiales lote ${Math.floor(i / pageIdBatchSize) + 1} (chunk 500)`
-            );
-            batchItems = [];
+          if (pending.length >= 500) {
+            await persistBatch(pending, label);
+            pending = [];
           }
-          if (officialLimit !== null && seenAdIds.size >= officialLimit) break;
         }
-      } catch (err) {
-        console.warn(
-          `[Meta Ingest] Error consultando páginas oficiales [${batch.join(', ')}]:`,
-          err instanceof Error ? err.message : err
-        );
-      }
-
-      if (batchItems.length > 0) {
-        await persistBatch(
-          batchItems,
-          `páginas oficiales lote ${Math.floor(i / pageIdBatchSize) + 1}`
-        );
-      }
-    }
+      ))
+    );
+    await persistBatch(pending, label);
   }
+  if (failedPageIds.length > 0) {
+    console.warn(`⚠️ ${failedPageIds.length} páginas sin respuesta de Meta: ${failedPageIds.join(', ')}`);
+  }
+  const knownAds = seenAdIds.size;
 
   // 4. Barrido general de Argentina iterando sobre términos amplios en español (limit=250)
   const broadTerms = options.broadSearchTerms ?? DEFAULT_BROAD_SEARCH_TERMS;
-  if (!onlyOfficial && (limit === null || seenAdIds.size < limit)) {
+  if (!onlyOfficial && (limit === null || limit > 0)) {
     console.log(
       `Iniciando barrido general de Meta para Argentina con ${broadTerms.length} términos amplios (${broadTerms.join(', ')}) y limit=250...`
     );
 
     for (const term of broadTerms) {
-      if (limit !== null && seenAdIds.size >= limit) break;
+      if (limit !== null && seenAdIds.size - knownAds >= limit) break;
 
       console.log(`[Meta Ingest] Consultando término amplio: "${term}"...`);
       let termItems: MetaAdItem[] = [];
@@ -314,14 +328,14 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
             if (!seenAdIds.has(item.id)) {
               seenAdIds.add(item.id);
               termItems.push(item);
-              if (limit !== null && seenAdIds.size >= limit) break;
+              if (limit !== null && seenAdIds.size - knownAds >= limit) break;
             }
           }
           if (termItems.length >= 500) {
             await persistBatch(termItems, `término "${term}" (chunk 500)`);
             termItems = [];
           }
-          if (limit !== null && seenAdIds.size >= limit) break;
+          if (limit !== null && seenAdIds.size - knownAds >= limit) break;
         }
       } catch (err) {
         console.warn(

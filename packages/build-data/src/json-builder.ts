@@ -16,6 +16,9 @@ import {
   loadEntitiesJson,
   type TopAdvertiser,
   type EntityData,
+  FUNDER_KINDS,
+  type FunderKind,
+  type FunderSpend,
   type SpendRangeValues,
   type ThirdPartyActor,
   type TimeWindowStats,
@@ -507,25 +510,6 @@ export function generateDescriptiveClusterLabel(
   return `Red · ${count} cuentas`;
 }
 
-export interface OpacityByForce {
-  force_id: string;
-  force_name: string;
-  official_spend_usd: number;
-  official_spend_ars: number;
-  classified_official_spend_usd: number;
-  classified_official_spend_ars: number;
-  unverified_spend_usd: number;
-  unverified_spend_ars: number;
-  third_party_for_usd: number;
-  third_party_for_ars: number;
-  third_party_against_usd: number;
-  third_party_against_ars: number;
-  total_spend_usd: number;
-  total_spend_ars: number;
-  opacity_pct: number;
-  support_opacity_pct: number;
-}
-
 export interface CommercialIntermediary {
   advertiser_id: string;
   platform: string;
@@ -583,15 +567,6 @@ export interface PaidPollster {
   sample_quote: string;
   official_library_url: string;
 }
-
-export const OPACITY_POLITICAL_FORCES: Array<{ id: string; name: string }> = [
-  { id: 'la-libertad-avanza', name: 'La Libertad Avanza' },
-  { id: 'fuerza-patria', name: 'Fuerza Patria (ex Unión por la Patria)' },
-  { id: 'provincias-unidas', name: 'Provincias Unidas' },
-  { id: 'pro', name: 'PRO (Propuesta Republicana)' },
-  { id: 'ucr', name: 'Unión Cívica Radical' },
-  { id: 'frente-de-izquierda', name: 'Frente de Izquierda y de Trabajadores - Unidad' },
-];
 
 export const COMMERCIAL_AGENCY_REGEX = /\b(S\.?R\.?L\.?|S\.?A\.?S\.?|S\.?A\.?|Media|Consult|Iprospect|25WATTS|Performance Online)\b/i;
 export const COMMERCIAL_EXCLUDE_REGEX = /\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa)\b/i;
@@ -652,186 +627,33 @@ export function normalizeProvinceFromGeo(raw: string): string | null {
   return null;
 }
 
-export function computeOpacityByForce(params: {
-  entities: Array<{ id: string; parent_entity_id?: string | null | undefined; name?: string }>;
-  advertisers: Array<{
-    id: string;
-    entityId?: string | null;
-    isOfficial: boolean;
-    matchSource?: string | null;
-    spendUsd: string | null;
-    spendArs: string | null;
-  }>;
-  classifications: Array<{
-    rawAdId: string;
-    entityId: string | null;
-    stance: string | null;
-  }>;
-  rawAdMap: Map<
-    string,
-    {
-      advertiserId: string;
-      firstServed?: Date | null;
-      createdAt?: Date;
-      spendRangeMinUsdHistorical: string | null;
-      spendRangeMaxUsdHistorical: string | null;
-      spendRangeMinArs: string | null;
-      spendRangeMaxArs: string | null;
-    }
-  >;
-  windowDays?: number | null;
-}): OpacityByForce[] {
-  const { entities, advertisers, classifications, rawAdMap, windowDays = null } = params;
+/**
+ * Avisos que entran en los cálculos. Quedan afuera los de Meta cobrados en otra moneda que el peso:
+ * son de cuentas ajenas a la política argentina que Meta dio de baja o marcó por no declarar financiador,
+ * y ni su texto ni su destino se pueden verificar.
+ */
+const LOCAL_ADS = sql.raw(
+  "(SELECT * FROM raw_ads WHERE platform <> 'meta' OR coalesce(raw_payload->>'currency', 'ARS') = 'ARS')"
+);
 
-  const cutoffDate =
-    windowDays !== null ? new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000) : null;
+export interface FunderRow extends SpendTotals {
+  kind: FunderKind;
+  window_days: number | null;
+  ad_count: number;
+  account_count: number;
+}
 
-  const advMap = new Map<string, (typeof advertisers)[0]>();
-  for (const a of advertisers) {
-    advMap.set(a.id, a);
-  }
-
-  const forceEntityMap = new Map<string, Set<string>>();
-  for (const f of OPACITY_POLITICAL_FORCES) {
-    forceEntityMap.set(f.id, new Set<string>([f.id]));
-  }
-
-  for (const ent of entities) {
-    if (ent.parent_entity_id && forceEntityMap.has(ent.parent_entity_id)) {
-      forceEntityMap.get(ent.parent_entity_id)!.add(ent.id);
-    }
-  }
-
-  const entityToForceMap = new Map<string, string>();
-  for (const [forceId, set] of forceEntityMap.entries()) {
-    for (const entId of set) {
-      entityToForceMap.set(entId, forceId);
-    }
-  }
-
-  const forceStats = new Map<
-    string,
-    {
-      classified_official_usd: number;
-      classified_official_ars: number;
-      for_usd: number;
-      for_ars: number;
-      against_usd: number;
-      against_ars: number;
-    }
-  >();
-
-  for (const f of OPACITY_POLITICAL_FORCES) {
-    forceStats.set(f.id, {
-      classified_official_usd: 0,
-      classified_official_ars: 0,
-      for_usd: 0,
-      for_ars: 0,
-      against_usd: 0,
-      against_ars: 0,
-    });
-  }
-
-  // Base homogénea de anuncios auditados/clasificados
-  const processedOfficialAds = new Set<string>();
-  const processedThirdPartyTargets = new Set<string>();
-
-  for (const c of classifications) {
-    const ad = rawAdMap.get(c.rawAdId);
-    if (!ad) continue;
-
-    if (cutoffDate && ad.firstServed && new Date(ad.firstServed) < cutoffDate) {
-      continue;
-    }
-
-    const adv = advMap.get(ad.advertiserId);
-    const isOfficial = adv ? (adv.isOfficial || adv.matchSource === 'verified') : false;
-
-    const minUsd = parseFloat(ad.spendRangeMinUsdHistorical || '0');
-    const maxUsd = parseFloat(ad.spendRangeMaxUsdHistorical || String(minUsd));
-    const midUsd = (minUsd + maxUsd) / 2;
-
-    const minArs = parseFloat(ad.spendRangeMinArs || '0');
-    const maxArs = parseFloat(ad.spendRangeMaxArs || String(minArs));
-    const midArs = (minArs + maxArs) / 2;
-
-    if (isOfficial) {
-      // Gasto de anuncio oficial clasificado
-      const forceId =
-        (adv?.entityId ? entityToForceMap.get(adv.entityId) : null) ??
-        (c.entityId ? entityToForceMap.get(c.entityId) : null);
-      if (!forceId) continue;
-
-      const dedupeKey = `${forceId}:${c.rawAdId}`;
-      if (processedOfficialAds.has(dedupeKey)) continue;
-      processedOfficialAds.add(dedupeKey);
-
-      const stats = forceStats.get(forceId)!;
-      stats.classified_official_usd += midUsd;
-      stats.classified_official_ars += midArs;
-    } else {
-      // Anuncio de terceros no oficiales con postura determinada
-      if (!c.entityId || (c.stance !== 'for' && c.stance !== 'against')) continue;
-      const forceId = entityToForceMap.get(c.entityId);
-      if (!forceId) continue;
-
-      const dedupeKey = `${forceId}:${c.rawAdId}:${c.stance}`;
-      if (processedThirdPartyTargets.has(dedupeKey)) continue;
-      processedThirdPartyTargets.add(dedupeKey);
-
-      const stats = forceStats.get(forceId)!;
-      if (c.stance === 'for') {
-        stats.for_usd += midUsd;
-        stats.for_ars += midArs;
-      } else if (c.stance === 'against') {
-        stats.against_usd += midUsd;
-        stats.against_ars += midArs;
-      }
-    }
-  }
-
-  // Consolidar totales y calcular porcentaje de opacidad sobre base homogénea de apoyo auditado
-  const result: OpacityByForce[] = OPACITY_POLITICAL_FORCES.map((f) => {
-    const stats = forceStats.get(f.id)!;
-    const classifiedOfficialUsd = Math.round(stats.classified_official_usd);
-    const classifiedOfficialArs = Math.round(stats.classified_official_ars);
-    const forUsd = Math.round(stats.for_usd);
-    const forArs = Math.round(stats.for_ars);
-    const againstUsd = Math.round(stats.against_usd);
-    const againstArs = Math.round(stats.against_ars);
-
-    const supportDenomUsd = classifiedOfficialUsd + forUsd;
-    const supportOpacityPct =
-      supportDenomUsd > 0
-        ? Math.round((forUsd / supportDenomUsd) * 1000) / 10
-        : 0;
-
-    const unverifiedUsd = forUsd + againstUsd;
-    const unverifiedArs = forArs + againstArs;
-    const totalUsd = classifiedOfficialUsd + forUsd + againstUsd;
-    const totalArs = classifiedOfficialArs + forArs + againstArs;
-
+/** Gasto de Meta según quién declara pagarlo. Siempre devuelve los cuatro grupos, en el mismo orden. */
+export function computeFunders(rows: FunderRow[], windowDays: number | null): FunderSpend[] {
+  return FUNDER_KINDS.map((kind) => {
+    const row = rows.find((r) => r.kind === kind && r.window_days === windowDays);
     return {
-      force_id: f.id,
-      force_name: f.name,
-      official_spend_usd: classifiedOfficialUsd,
-      official_spend_ars: classifiedOfficialArs,
-      classified_official_spend_usd: classifiedOfficialUsd,
-      classified_official_spend_ars: classifiedOfficialArs,
-      unverified_spend_usd: unverifiedUsd,
-      unverified_spend_ars: unverifiedArs,
-      third_party_for_usd: forUsd,
-      third_party_for_ars: forArs,
-      third_party_against_usd: againstUsd,
-      third_party_against_ars: againstArs,
-      total_spend_usd: totalUsd,
-      total_spend_ars: totalArs,
-      opacity_pct: supportOpacityPct,
-      support_opacity_pct: supportOpacityPct,
+      kind,
+      ...toRangeValues(row ?? NO_SPEND),
+      ad_count: row?.ad_count ?? 0,
+      account_count: row?.account_count ?? 0,
     };
   });
-
-  return result.sort((a, b) => b.total_spend_usd - a.total_spend_usd);
 }
 
 export function computeCommercialIntermediaries(params: {
@@ -1538,6 +1360,7 @@ export async function buildData() {
   }> = [];
   const pollsterSampleQuotesMap = new Map<string, string>();
   const provinceSpendRows: ProvinceSpendRow[] = [];
+  const funderRows: FunderRow[] = [];
   const advertiserWindowSpend = new Map<string, AdvertiserWindowSpend>();
 
   try {
@@ -1553,7 +1376,7 @@ export async function buildData() {
         count(*) FILTER (WHERE coalesce(first_served, created_at) >= NOW() - INTERVAL '7 days')::int AS creatives_7d,
         count(*) FILTER (WHERE coalesce(first_served, created_at) >= NOW() - INTERVAL '30 days')::int AS creatives_30d,
         count(*) FILTER (WHERE coalesce(first_served, created_at) >= NOW() - INTERVAL '90 days')::int AS creatives_90d
-      FROM raw_ads
+      FROM ${LOCAL_ADS} r
     `);
     const countsRow = (countsRes as unknown as Array<{
       total_creatives: number;
@@ -1577,7 +1400,7 @@ export async function buildData() {
         date_trunc('week', coalesce(r.first_served, r.created_at))::date::text as week_start,
         coalesce(sum((coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2), 0)::numeric as own_ars,
         coalesce(sum((coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2), 0)::numeric as own_usd
-      FROM raw_ads r
+      FROM ${LOCAL_ADS} r
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
       GROUP BY a.entity_id, 2
@@ -1606,7 +1429,7 @@ export async function buildData() {
         r.platform,
         coalesce(sum((coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2), 0)::numeric as spend_ars,
         coalesce(sum((coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2), 0)::numeric as spend_usd
-      FROM raw_ads r
+      FROM ${LOCAL_ADS} r
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.entity_id IS NOT NULL AND (a.is_official = true OR a.match_source = 'verified')
       GROUP BY a.entity_id, r.platform
@@ -1644,7 +1467,7 @@ export async function buildData() {
         coalesce(sum(CASE WHEN (a.is_official = true OR a.match_source = 'verified') THEN (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2 ELSE 0 END), 0)::numeric as official_usd,
         coalesce(sum(CASE WHEN (a.is_official = false AND (a.match_source IS NULL OR a.match_source != 'verified')) THEN (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2 ELSE 0 END), 0)::numeric as unverified_ars,
         coalesce(sum(CASE WHEN (a.is_official = false AND (a.match_source IS NULL OR a.match_source != 'verified')) THEN (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2 ELSE 0 END), 0)::numeric as unverified_usd
-      FROM raw_ads r
+      FROM ${LOCAL_ADS} r
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE r.first_served IS NOT NULL OR r.created_at IS NOT NULL
       GROUP BY 1
@@ -1672,7 +1495,7 @@ export async function buildData() {
       SELECT platform, min(month) AS month
       FROM (
         SELECT platform, to_char(first_served, 'YYYY-MM') AS month
-        FROM raw_ads
+        FROM ${LOCAL_ADS} r
         WHERE first_served IS NOT NULL
         GROUP BY 1, 2
         HAVING count(*) >= 100
@@ -1701,7 +1524,7 @@ export async function buildData() {
           r.body_text,
           r.title_text,
           r.ad_type
-        FROM raw_ads r
+        FROM ${LOCAL_ADS} r
         WHERE r.id IN (SELECT raw_ad_id FROM creative_classifications)
       `);
 
@@ -1757,7 +1580,7 @@ export async function buildData() {
           r.advertiser_id,
           elem,
           count(*) as ad_count
-        FROM raw_ads r,
+        FROM ${LOCAL_ADS} r,
         jsonb_array_elements_text(r.geo_targeting_included) elem
         WHERE r.advertiser_id IN (SELECT id FROM top_commercial_advs)
           AND elem != 'Argentina'
@@ -1799,7 +1622,7 @@ export async function buildData() {
       labels(platform, label, iso) AS (VALUES ${provinceLabelValues}),
       ad_weights AS (
         SELECT r.id, l.iso, sum((e->>'percentage')::float8) AS w
-        FROM raw_ads r
+        FROM ${LOCAL_ADS} r
         CROSS JOIN LATERAL jsonb_array_elements(
           coalesce(r.raw_payload->'delivery_by_region', r.raw_payload->'region_distribution')
         ) e
@@ -1808,7 +1631,7 @@ export async function buildData() {
         GROUP BY r.id, l.iso
         UNION ALL
         SELECT r.id, min(l.iso), 1::float8
-        FROM raw_ads r
+        FROM ${LOCAL_ADS} r
         CROSS JOIN LATERAL jsonb_array_elements_text(r.geo_targeting_included) g
         JOIN labels l ON l.platform = 'google' AND l.label = g
         WHERE r.platform = 'google'
@@ -1825,7 +1648,7 @@ export async function buildData() {
         sum(w.w * (coalesce(r.spend_range_min_usd_historical, 0) + coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) / 2) AS spend_usd,
         sum(w.w * (coalesce(r.spend_range_min_ars, 0) + coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0)) / 2) AS spend_ars
       FROM ad_weights w
-      JOIN raw_ads r ON r.id = w.id
+      JOIN ${LOCAL_ADS} r ON r.id = w.id
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.entity_id IN (${sql.raw(provincialActorIdsList)})
         AND (a.is_official = true OR a.match_source = 'verified')
@@ -1856,7 +1679,7 @@ export async function buildData() {
         sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0))::float8 AS ars_max,
         sum(coalesce(r.spend_range_min_usd_historical, 0))::float8 AS usd_min,
         sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0))::float8 AS usd_max
-      FROM raw_ads r
+      FROM ${LOCAL_ADS} r
       JOIN (VALUES (7), (30), (90), (NULL::int)) AS w(days)
         ON w.days IS NULL OR coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
       GROUP BY r.advertiser_id, w.days
@@ -1867,7 +1690,9 @@ export async function buildData() {
       advertiserWindowSpend.set(`${row.advertiser_id}|${row.days}`, row);
     }
     // advertisers.spend_* guarda la suma de los topes de cada rango: se usa el punto medio de los avisos
-    advertisers = advertisers.map((a) => {
+    advertisers = advertisers
+      .filter((a) => a.platform !== 'meta' || a.matchSource === 'verified' || advertiserWindowSpend.has(`${a.id}|null`))
+      .map((a) => {
       const t = advertiserWindowSpend.get(`${a.id}|null`);
       return {
         ...a,
@@ -1883,7 +1708,7 @@ export async function buildData() {
         SELECT id, iso, w FROM ad_weights
         UNION ALL
         SELECT r.id, NULL, greatest(0, 1 - coalesce(sum(a.w), 0))
-        FROM raw_ads r
+        FROM ${LOCAL_ADS} r
         LEFT JOIN ad_weights a ON a.id = r.id
         GROUP BY r.id
       )
@@ -1894,13 +1719,43 @@ export async function buildData() {
         sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0) * s.w)::float8 AS ars_max,
         sum(coalesce(r.spend_range_min_usd_historical, 0) * s.w)::float8 AS usd_min,
         sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) * s.w)::float8 AS usd_max
-      FROM raw_ads r
+      FROM ${LOCAL_ADS} r
       JOIN ad_shares s ON s.id = r.id
       JOIN (VALUES (7), (30), (90), (NULL::int)) AS w(days)
         ON w.days IS NULL OR coalesce(r.first_served, r.created_at) >= NOW() - make_interval(days => w.days)
       GROUP BY s.iso, w.days
     `);
     provinceSpendRows.push(...(provinceSpendRes as unknown as ProvinceSpendRow[]));
+
+    // Financiador que cada aviso de Meta declara, comparado con el nombre de la página
+    const normalizedName = (column: string) =>
+      sql.raw(`regexp_replace(translate(lower(coalesce(${column}, '')), 'áéíóúüñ', 'aeiouun'), '[^a-z0-9]', '', 'g')`);
+    const funderRes = await db.execute(sql`
+      WITH signed AS (
+        SELECT r.*, CASE
+          WHEN a.match_source = 'verified' THEN 'identified'
+          WHEN ${normalizedName("r.raw_payload->>'bylines'")} = '' THEN 'undeclared'
+          WHEN ${normalizedName("r.raw_payload->>'bylines'")} = ${normalizedName('a.name')} THEN 'own_name'
+          ELSE 'other_name'
+        END AS kind
+        FROM ${LOCAL_ADS} r JOIN advertisers a ON a.id = r.advertiser_id
+        WHERE r.platform = 'meta'
+      )
+      SELECT
+        s.kind,
+        w.days AS window_days,
+        count(*)::int AS ad_count,
+        count(DISTINCT s.advertiser_id)::int AS account_count,
+        sum(coalesce(s.spend_range_min_ars, 0))::float8 AS ars_min,
+        sum(coalesce(s.spend_range_max_ars, s.spend_range_min_ars, 0))::float8 AS ars_max,
+        sum(coalesce(s.spend_range_min_usd_historical, 0))::float8 AS usd_min,
+        sum(coalesce(s.spend_range_max_usd_historical, s.spend_range_min_usd_historical, 0))::float8 AS usd_max
+      FROM signed s
+      JOIN (VALUES (7), (30), (90), (NULL::int)) AS w(days)
+        ON w.days IS NULL OR coalesce(s.first_served, s.created_at) >= NOW() - make_interval(days => w.days)
+      GROUP BY s.kind, w.days
+    `);
+    funderRows.push(...(funderRes as unknown as FunderRow[]));
 
     // Consulta SQL para muestra textual limpia de firmas de encuestas y sondeos
     const pollsterQuotesRes = await db.execute(sql`
@@ -1916,7 +1771,7 @@ export async function buildData() {
       SELECT DISTINCT ON (r.advertiser_id)
         r.advertiser_id,
         COALESCE(r.body_text, r.title_text) AS sample_quote
-      FROM raw_ads r
+      FROM ${LOCAL_ADS} r
       WHERE r.advertiser_id IN (SELECT id FROM pollster_advs)
         AND (r.body_text IS NOT NULL OR r.title_text IS NOT NULL)
     `).catch(() => []);
@@ -2146,6 +2001,7 @@ export async function buildData() {
         unverified: sortAndSlice(unverifiedList),
       },
       third_party_actors: computeThirdPartyActors(thirdPartyAds, entityMap),
+      funders: computeFunders(funderRows, windowDays),
     };
   }
 
@@ -2171,36 +2027,8 @@ export async function buildData() {
     },
     top_advertisers: dataAll.top_advertisers,
     third_party_actors: dataAll.third_party_actors,
+    funders: dataAll.funders,
   };
-
-  const opacityByForceAll = computeOpacityByForce({
-    entities: rawEntities,
-    advertisers,
-    classifications,
-    rawAdMap,
-    windowDays: null,
-  });
-  const opacityByForce7d = computeOpacityByForce({
-    entities: rawEntities,
-    advertisers,
-    classifications,
-    rawAdMap,
-    windowDays: 7,
-  });
-  const opacityByForce30d = computeOpacityByForce({
-    entities: rawEntities,
-    advertisers,
-    classifications,
-    rawAdMap,
-    windowDays: 30,
-  });
-  const opacityByForce90d = computeOpacityByForce({
-    entities: rawEntities,
-    advertisers,
-    classifications,
-    rawAdMap,
-    windowDays: 90,
-  });
 
   const validatedOverview = OverviewSchema.parse(overviewData);
 
@@ -2254,16 +2082,9 @@ export async function buildData() {
 
   const finalOverview = {
     ...validatedOverview,
-    by_window: {
-      '7d': { ...validatedOverview.by_window?.['7d'], opacity_by_force: opacityByForce7d },
-      '30d': { ...validatedOverview.by_window?.['30d'], opacity_by_force: opacityByForce30d },
-      '90d': { ...validatedOverview.by_window?.['90d'], opacity_by_force: opacityByForce90d },
-      'all': { ...validatedOverview.by_window?.['all'], opacity_by_force: opacityByForceAll },
-    },
     monthly_series: monthlySeries,
     classification_coverage: coverage,
     platform_start: platformStart,
-    opacity_by_force: opacityByForceAll,
     // Sin publicar hasta ponderar por provincia: el reparto en partes iguales no es confiable
     extraterritorial_spend: PUBLISH_EXTRATERRITORIAL ? extraterritorialSpend : [],
     emerging_unlisted_targets: emergingUnlistedTargets,

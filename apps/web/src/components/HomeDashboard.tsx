@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useStore } from '@nanostores/react';
 import * as echarts from 'echarts';
 import { $currency, $window } from '../stores/filterStore';
-import type { OverviewData, TopAdvertiser, ThirdPartyActor } from '@gastos/shared';
+import type { OverviewData, TopAdvertiser, ThirdPartyActor, FunderKind } from '@gastos/shared';
 
 interface Props {
   initialData: OverviewData;
@@ -26,24 +26,28 @@ interface MonthlyDataPoint {
   unverified_ars: number;
 }
 
-export interface OpacityForceItem {
-  force_id: string;
-  force_name: string;
-  official_spend_usd: number;
-  official_spend_ars?: number;
-  classified_official_spend_usd?: number;
-  classified_official_spend_ars?: number;
-  unverified_spend_usd: number;
-  unverified_spend_ars?: number;
-  third_party_for_usd: number;
-  third_party_for_ars?: number;
-  third_party_against_usd: number;
-  third_party_against_ars?: number;
-  total_spend_usd: number;
-  total_spend_ars?: number;
-  opacity_pct: number;
-  support_opacity_pct?: number;
-}
+const FUNDERS: Record<FunderKind, { label: string; detail: string; bar: string }> = {
+  identified: {
+    label: 'Titular identificado',
+    detail: 'Cuentas vinculadas a una entidad del catálogo con una fuente pública.',
+    bar: 'bg-slate-800',
+  },
+  own_name: {
+    label: 'Declara su propio nombre',
+    detail: 'El financiador declarado es la misma página. Cumple la regla de Meta, pero no siempre permite saber quién está detrás.',
+    bar: 'bg-amber-600',
+  },
+  other_name: {
+    label: 'Declara otro nombre',
+    detail: 'Informa como financiador a otra persona, empresa u organización.',
+    bar: 'bg-blue-600',
+  },
+  undeclared: {
+    label: 'Sin financiador declarado',
+    detail: 'El aviso se difundió sin la leyenda obligatoria de quién lo paga.',
+    bar: 'bg-red-600',
+  },
+};
 
 const ELECTORAL_MILESTONES = [
   { month: '2025-04', label: '13 Abr · Elección Santa Fe', short: 'Sta. Fe', level: 1 },
@@ -84,6 +88,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
       stats: initialData.windows[activeWindow] ?? initialData.windows.all,
       top_advertisers: initialData.top_advertisers,
       third_party_actors: initialData.third_party_actors,
+      funders: initialData.funders,
     };
   }, [initialData, activeWindow]);
 
@@ -109,14 +114,6 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
     const raw: MonthlyDataPoint[] = (initialData as any).monthly_series || [];
     return raw.filter((d) => d.month >= '2025-01');
   }, [initialData]);
-
-  const opacityByForce: OpacityForceItem[] = useMemo(() => {
-    return (
-      (currentDataset as any).opacity_by_force ||
-      (initialData as any).opacity_by_force ||
-      []
-    );
-  }, [currentDataset, initialData]);
 
   const coverageNote = useMemo(() => {
     const c = (initialData as any).classification_coverage?.[activeWindow] as
@@ -407,6 +404,14 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
   const unverifiedPct = totalMid > 0 ? Math.min(100, Math.round((unverifiedMid / totalMid) * 100)) : 0;
   const verifiedPct = Math.max(0, 100 - unverifiedPct);
 
+  const funders = currentDataset.funders.map((f) => ({
+    ...f,
+    mid: currency === 'usd' ? f.usd_midpoint : f.ars_midpoint,
+    min: currency === 'usd' ? f.usd_min : f.ars_min,
+    max: currency === 'usd' ? f.usd_max : f.ars_max,
+  }));
+  const fundersTotal = funders.reduce((sum, f) => sum + f.mid, 0);
+
   const maxActorTotal = Math.max(
     ...thirdPartyActors.map((a) => STANCES.reduce((sum, s) => sum + actorMid(a, s.id), 0)),
     1
@@ -636,112 +641,47 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
         </div>
       </section>
 
-      {/* 4. Índice de Opacidad por Espacio Político */}
+      {/* 4. Quién declara pagar los avisos de Meta */}
       <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
         <div className="border-b border-slate-200 pb-4 mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Índice de Opacidad por Espacio Político
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Quién firma la pauta en Meta</h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Calculado sobre la base de anuncios clasificados y auditados: proporción del gasto de apoyo proveniente de terceros sin verificar sobre el total de apoyo auditado (oficial directo clasificado + terceros a favor). La pauta en contra de terceros se reporta por separado sin sumarse a la opacidad de apoyo.
+            Meta exige que cada aviso político informe quién lo paga, pero acepta como respuesta el nombre de la propia página. El gráfico reparte el gasto del período según lo que declara cada aviso. Google no publica un dato equivalente.
           </p>
-          {coverageNote && <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">{coverageNote}</p>}
         </div>
-
-        {opacityByForce.length === 0 ? (
+        {fundersTotal === 0 ? (
           <div className="py-8 text-center text-slate-500 text-sm">
-            No se registran datos suficientes para calcular el índice de opacidad en este período.
+            No hay avisos de Meta en este período. Se completa con la recolección diaria.
           </div>
         ) : (
-          <div className="divide-y divide-slate-200">
-            {opacityByForce.map((force) => {
-              const officialSpend =
-                currency === 'usd'
-                  ? force.official_spend_usd
-                  : force.official_spend_ars ?? force.official_spend_usd * 1200;
-              const thirdPartyFor =
-                currency === 'usd'
-                  ? force.third_party_for_usd
-                  : force.third_party_for_ars ?? force.third_party_for_usd * 1200;
-              const thirdPartyAgainst =
-                currency === 'usd'
-                  ? force.third_party_against_usd
-                  : force.third_party_against_ars ?? force.third_party_against_usd * 1200;
-              const totalSpend = officialSpend + thirdPartyFor + thirdPartyAgainst;
-
-              const officialPct = totalSpend > 0 ? (officialSpend / totalSpend) * 100 : 0;
-              const forPct = totalSpend > 0 ? (thirdPartyFor / totalSpend) * 100 : 0;
-              const againstPct = totalSpend > 0 ? (thirdPartyAgainst / totalSpend) * 100 : 0;
-
-              return (
-                <div key={force.force_id} className="py-4 space-y-2.5">
-                  {/* Cabecera: Nombre + Badge opacidad + Inversión total */}
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <a
-                        href={`/entidad/${force.force_id}`}
-                        className="font-bold text-base text-slate-900 hover:text-blue-700 hover:underline truncate"
-                      >
-                        {force.force_name}
-                      </a>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums flex-shrink-0">
-                        {Math.round(force.opacity_pct)}% opacidad de apoyo
-                      </span>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <span className="font-mono text-xs text-slate-400 mr-2">Inversión total:</span>
-                      <span className="font-mono font-bold text-sm text-slate-900 tabular-nums">
-                        {formatMoney(totalSpend)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Barra horizontal apilada estilo OpenSecrets con segmento rojo de terceros en contra */}
-                  <div className="h-3 rounded-sm overflow-hidden flex bg-slate-100">
-                    <div
-                      className="bg-[#1E293B] transition-all duration-300"
-                      style={{ width: `${officialPct}%` }}
-                      title={`Oficial directo: ${Math.round(officialPct)}% (${formatMoney(officialSpend)})`}
-                    />
-                    <div
-                      className="bg-[#059669] transition-all duration-300"
-                      style={{ width: `${forPct}%` }}
-                      title={`Terceros a favor: ${Math.round(forPct)}% (${formatMoney(thirdPartyFor)})`}
-                    />
-                    <div
-                      className="bg-[#DC2626] transition-all duration-300"
-                      style={{ width: `${againstPct}%` }}
-                      title={`Terceros en contra: ${Math.round(againstPct)}% (${formatMoney(thirdPartyAgainst)})`}
-                    />
-                  </div>
-
-                  {/* Desglose de cifras con números tabulares */}
-                  <div className="flex flex-wrap items-center justify-between text-xs text-slate-600 gap-x-4 gap-y-1 font-mono">
-                    <div className="flex items-center gap-1.5 whitespace-nowrap">
-                      <span className="w-2.5 h-2.5 rounded-xs bg-[#1E293B] inline-block flex-shrink-0" />
-                      <span>Oficial directo:</span>
-                      <b className="text-slate-900 tabular-nums">{formatMoney(officialSpend)}</b>
-                      <span className="text-slate-400 font-normal">({Math.round(officialPct)}%)</span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <span className="w-2.5 h-2.5 rounded-xs bg-[#059669] inline-block flex-shrink-0" />
-                        <span>Terceros a favor:</span>
-                        <b className="text-emerald-700 tabular-nums">{formatMoney(thirdPartyFor)}</b>
-                        <span className="text-slate-400 font-normal">({Math.round(forPct)}%)</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626] inline-block flex-shrink-0" />
-                        <span>Terceros en contra:</span>
-                        <b className="text-red-700 tabular-nums">{formatMoney(thirdPartyAgainst)}</b>
-                        <span className="text-slate-400 font-normal">({Math.round(againstPct)}%)</span>
-                      </div>
-                    </div>
-                  </div>
+          <>
+            <div className="h-4 flex bg-slate-100 rounded-sm overflow-hidden">
+              {funders.map((f) => (
+                <div key={f.kind} className={FUNDERS[f.kind].bar} style={{ width: `${(f.mid / fundersTotal) * 100}%` }} />
+              ))}
+            </div>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
+              {funders.map((f) => (
+                <div key={f.kind}>
+                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                    <span className={`w-2.5 h-2.5 rounded-xs flex-shrink-0 ${FUNDERS[f.kind].bar}`} />
+                    {FUNDERS[f.kind].label}
+                  </dt>
+                  <dd className="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">
+                    {(f.mid / fundersTotal).toLocaleString('es-AR', { style: 'percent', maximumFractionDigits: 0 })}
+                  </dd>
+                  <dd className="text-xs font-mono text-slate-700 tabular-nums">{formatMoney(f.mid)}</dd>
+                  <dd className="text-[11px] font-mono text-slate-500 tabular-nums">
+                    Rango oficial: {formatMoney(f.min)} – {formatMoney(f.max)}
+                  </dd>
+                  <dd className="text-[11px] font-mono text-slate-500 tabular-nums">
+                    {f.account_count.toLocaleString('es-AR')} cuentas · {f.ad_count.toLocaleString('es-AR')} avisos
+                  </dd>
+                  <dd className="text-xs text-slate-500 mt-2 leading-relaxed">{FUNDERS[f.kind].detail}</dd>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </dl>
+          </>
         )}
       </section>
 

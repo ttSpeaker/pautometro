@@ -720,5 +720,15 @@
    "Persona Media SRL",
    "Persona Media"
   ]
+ },
+ {
+  "id": "fundacion-faro",
+  "name": "Fundación Faro",
+  "type": "organization",
+  "aliases": [
+   "Fundación Faro Argentina",
+   "Fundación Faro",
+   "Ratio Oficial"
+  ]
  }
 ]

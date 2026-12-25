@@ -13,7 +13,7 @@ import {
   stringifyPublicJson,
   generateDescriptiveClusterLabel,
   findSharedPrefix,
-  computeOpacityByForce,
+  computeFunders,
   computeCommercialIntermediaries,
   isCommercialAgencyName,
   normalizeProvinceFromGeo,
@@ -225,177 +225,6 @@ describe('Build Data Network & Aggregation Optimization', () => {
       expect(findSharedPrefix(['Argentina Informa Salta', 'Argentina Informa Jujuy'])).toBe('Argentina Informa');
       expect(findSharedPrefix(['Escobar Ahora', 'Escobar Al Día', 'Escobar Noticias'])).toBe('Escobar');
       expect(findSharedPrefix(['Página A', 'Página B'])).toBeNull();
-    });
-  });
-
-  describe('Índice de Opacidad por Espacio Político (computeOpacityByForce)', () => {
-    const mockEntities = [
-      { id: 'la-libertad-avanza', name: 'La Libertad Avanza' },
-      { id: 'javier-milei', parent_entity_id: 'la-libertad-avanza', name: 'Javier Milei' },
-      { id: 'fuerza-patria', name: 'Fuerza Patria (ex Unión por la Patria)' },
-      { id: 'axel-kicillof', parent_entity_id: 'fuerza-patria', name: 'Axel Kicillof' },
-      { id: 'provincias-unidas', name: 'Provincias Unidas' },
-      { id: 'pro', name: 'PRO (Propuesta Republicana)' },
-      { id: 'ucr', name: 'Unión Cívica Radical' },
-      { id: 'frente-de-izquierda', name: 'Frente de Izquierda y de Trabajadores - Unidad' },
-    ];
-
-    const mockAdvertisers = [
-      // Oficial LLA
-      { id: 'adv_lla_official', entityId: 'la-libertad-avanza', isOfficial: true, spendUsd: '100000', spendArs: '120000000' },
-      { id: 'adv_milei_official', entityId: 'javier-milei', isOfficial: true, spendUsd: '50000', spendArs: '60000000' },
-      // Oficial Fuerza Patria
-      { id: 'adv_fp_official', entityId: 'fuerza-patria', isOfficial: true, spendUsd: '200000', spendArs: '240000000' },
-      // Terceros no verificados
-      { id: 'adv_unverified_1', isOfficial: false, spendUsd: '30000', spendArs: '36000000' },
-      { id: 'adv_unverified_2', isOfficial: false, spendUsd: '20000', spendArs: '24000000' },
-    ];
-
-    const mockClassifications = [
-      // Anuncios oficiales clasificados
-      { rawAdId: 'ad_lla_off', entityId: 'la-libertad-avanza', stance: 'for' },
-      { rawAdId: 'ad_milei_off', entityId: 'javier-milei', stance: 'for' },
-      { rawAdId: 'ad_fp_off', entityId: 'fuerza-patria', stance: 'for' },
-      // Tercero pautando a favor de Javier Milei (hijo de LLA)
-      { rawAdId: 'ad_1', entityId: 'javier-milei', stance: 'for' },
-      // Tercero pautando en contra de La Libertad Avanza
-      { rawAdId: 'ad_2', entityId: 'la-libertad-avanza', stance: 'against' },
-      // Tercero pautando en contra de Axel Kicillof (hijo de Fuerza Patria)
-      { rawAdId: 'ad_3', entityId: 'axel-kicillof', stance: 'against' },
-    ];
-
-    const mockRawAdMap = new Map<
-      string,
-      {
-        advertiserId: string;
-        spendRangeMinUsdHistorical: string | null;
-        spendRangeMaxUsdHistorical: string | null;
-        spendRangeMinArs: string | null;
-        spendRangeMaxArs: string | null;
-      }
-    >([
-      [
-        'ad_lla_off',
-        {
-          advertiserId: 'adv_lla_official',
-          spendRangeMinUsdHistorical: '100000',
-          spendRangeMaxUsdHistorical: '100000',
-          spendRangeMinArs: '120000000',
-          spendRangeMaxArs: '120000000',
-        },
-      ],
-      [
-        'ad_milei_off',
-        {
-          advertiserId: 'adv_milei_official',
-          spendRangeMinUsdHistorical: '50000',
-          spendRangeMaxUsdHistorical: '50000',
-          spendRangeMinArs: '60000000',
-          spendRangeMaxArs: '60000000',
-        },
-      ],
-      [
-        'ad_fp_off',
-        {
-          advertiserId: 'adv_fp_official',
-          spendRangeMinUsdHistorical: '200000',
-          spendRangeMaxUsdHistorical: '200000',
-          spendRangeMinArs: '240000000',
-          spendRangeMaxArs: '240000000',
-        },
-      ],
-      [
-        'ad_1',
-        {
-          advertiserId: 'adv_unverified_1',
-          spendRangeMinUsdHistorical: '10000',
-          spendRangeMaxUsdHistorical: '10000',
-          spendRangeMinArs: '12000000',
-          spendRangeMaxArs: '12000000',
-        },
-      ],
-      [
-        'ad_2',
-        {
-          advertiserId: 'adv_unverified_2',
-          spendRangeMinUsdHistorical: '15000',
-          spendRangeMaxUsdHistorical: '15000',
-          spendRangeMinArs: '18000000',
-          spendRangeMaxArs: '18000000',
-        },
-      ],
-      [
-        'ad_3',
-        {
-          advertiserId: 'adv_unverified_1',
-          spendRangeMinUsdHistorical: '8000',
-          spendRangeMaxUsdHistorical: '8000',
-          spendRangeMinArs: '9600000',
-          spendRangeMaxArs: '9600000',
-        },
-      ],
-    ]);
-
-    it('consolida entidades hijas en su espacio político y calcula opacidad correctamente', () => {
-      const result = computeOpacityByForce({
-        entities: mockEntities,
-        advertisers: mockAdvertisers,
-        classifications: mockClassifications,
-        rawAdMap: mockRawAdMap,
-      });
-
-      expect(result).toHaveLength(6);
-
-      // LLA: 100k + 50k (Milei) oficial clasificado = 150.000 USD
-      // Terceros a favor: ad_1 (10.000 USD)
-      // Terceros en contra: ad_2 (15.000 USD)
-      // Unverified = 25.000 USD
-      // Total = 175.000 USD
-      // Opacidad de apoyo: 10.000 / (150.000 + 10.000) = 6.25% -> 6.3%
-      const lla = result.find((f) => f.force_id === 'la-libertad-avanza')!;
-      expect(lla).toBeDefined();
-      expect(lla.official_spend_usd).toBe(150000);
-      expect(lla.classified_official_spend_usd).toBe(150000);
-      expect(lla.third_party_for_usd).toBe(10000);
-      expect(lla.third_party_against_usd).toBe(15000);
-      expect(lla.unverified_spend_usd).toBe(25000);
-      expect(lla.total_spend_usd).toBe(175000);
-      expect(lla.opacity_pct).toBe(6.3);
-      expect(lla.support_opacity_pct).toBe(6.3);
-
-      // Fuerza Patria: 200k oficial clasificado
-      // Terceros a favor: 0 USD
-      // Terceros en contra: ad_3 (8.000 USD sobre Kicillof)
-      // Total = 208.000 USD
-      // Opacidad de apoyo: 0 / (200.000 + 0) = 0%
-      const fp = result.find((f) => f.force_id === 'fuerza-patria')!;
-      expect(fp).toBeDefined();
-      expect(fp.official_spend_usd).toBe(200000);
-      expect(fp.classified_official_spend_usd).toBe(200000);
-      expect(fp.third_party_for_usd).toBe(0);
-      expect(fp.third_party_against_usd).toBe(8000);
-      expect(fp.unverified_spend_usd).toBe(8000);
-      expect(fp.total_spend_usd).toBe(208000);
-      expect(fp.opacity_pct).toBe(0);
-      expect(fp.support_opacity_pct).toBe(0);
-
-      // Orden descendente por inversión total del ecosistema
-      expect(result[0]!.force_id).toBe('fuerza-patria'); // 208k
-      expect(result[1]!.force_id).toBe('la-libertad-avanza'); // 175k
-    });
-
-    it('reporta pauta en contra por separado sin sumarla como opacidad de apoyo', () => {
-      const result = computeOpacityByForce({
-        entities: mockEntities,
-        advertisers: mockAdvertisers,
-        classifications: mockClassifications,
-        rawAdMap: mockRawAdMap,
-      });
-
-      const lla = result.find((f) => f.force_id === 'la-libertad-avanza')!;
-      expect(lla.third_party_against_usd).toBe(15000);
-      // Denominador homogéneo de apoyo: 150k oficial + 10k a favor. La pauta en contra no infla la opacidad de apoyo.
-      expect(lla.support_opacity_pct).toBe(6.3);
     });
   });
 
@@ -866,5 +695,23 @@ describe('computeThirdPartyActors', () => {
     expect(isThirdPartySpend('faro', 'cristina', linksOf)).toBe(true);
     expect(isThirdPartySpend(null, 'milei', linksOf)).toBe(true);
     expect(computeThirdPartyActors([ad('milei', 'against', 10, 'nacion')], entities)).toEqual([]);
+  });
+});
+
+describe('computeFunders', () => {
+  it('returns the four groups of the window, with zeros for the missing ones', () => {
+    const row = (kind: 'identified' | 'own_name', window_days: number | null, usd: number) => ({
+      kind,
+      window_days,
+      ad_count: 2,
+      account_count: 1,
+      ars_min: 0,
+      ars_max: 0,
+      usd_min: usd,
+      usd_max: usd * 2,
+    });
+    const result = computeFunders([row('own_name', 7, 10), row('own_name', null, 100), row('identified', null, 50)], 7);
+    expect(result.map((r) => r.kind)).toEqual(['identified', 'own_name', 'other_name', 'undeclared']);
+    expect(result.map((r) => r.usd_midpoint)).toEqual([0, 15, 0, 0]);
   });
 });
