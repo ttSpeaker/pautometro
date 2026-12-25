@@ -37,14 +37,14 @@
 - [x] Reparto provincial ponderado: Meta por `delivery_by_region` (agregado en SQL); Google solo avisos de una provincia.
 - [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "postura similar" ya no se llama coordinada.
 - [x] Clasificación: un aviso por cuenta y texto en la cola; copia a textos idénticos (`propagated`); cobertura visible en portada.
-- [x] Rankings a favor/en contra sin pauta propia ni del mismo espacio; sin montos por defecto ni serie mensual de relleno.
-- [x] Control de publicación (`findPublishProblems`): el build falla si los totales no cierran.
+- [x] Rankings a favor/en contra sin pauta propia ni del mismo espacio; sin montos por defecto ni serie mensual de relleno; control de publicación (`findPublishProblems`): el build falla si los totales no cierran.
 - Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
 - [ ] Revisar los 100 mayores anunciantes (78% del gasto) con el pedido de `gemini/`; toda atribución requiere fuente.
-- [ ] Postura: Haiku 5.5 en producción, elegido con `pnpm classify:eval` (21 de 22 posturas asignadas correctas; antes 22 de 84). Seguir sumando pendientes con `classify:ads --third-party-only`; después, Meta 2025.
+- [ ] Postura: Haiku 5.5 en producción, elegido con `pnpm classify:eval` (21 de 22 posturas asignadas correctas; antes 22 de 84). Analizado el 75% del gasto de Meta. Seguir con `classify:ads --third-party-only`; después, Meta 2025.
+- [ ] Antes de compartir el sitio: rehacer el Índice de Opacidad (compara terceros contra pauta oficial casi ausente en Meta).
 
 ## Bitácora de última sesión
-- Fecha / Agente: 24/12/2026 / Claude Code
+- Fecha / Agente: 25/12/2026 / Claude Code
 - Archivos tocados: `llm/client.ts`, `evidence-guard.ts`, `eval-stance.ts`, `json-builder.ts`, `union-find.ts`, `cluster.ts`, `classify-ads.ts`, `export-review.ts`, `HomeDashboard.tsx`, `ClustersDashboard.tsx`.
-- Qué quedó incompleto: los dos pendientes de arriba.
+- Qué quedó incompleto: los pendientes de arriba.
 - Tests/Build ejecutados: `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.
