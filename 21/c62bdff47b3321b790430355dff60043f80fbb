@@ -1,0 +1,22 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "21c62bdff47b3321b790430355dff60043f80fbb",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_b72460e47842ad": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "af9b77f9-723a-4d3c-8978-3fca2fc08c3c",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
