@@ -40,7 +40,7 @@
 - [x] Rankings a favor/en contra sin pauta propia ni del mismo espacio; sin montos por defecto ni serie mensual de relleno.
 - [x] Control de publicación (`findPublishProblems`): el build falla si los totales no cierran.
 - Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
-- [ ] Revisar los 100 mayores anunciantes (78% del gasto) con `pnpm export:review`; toda atribución requiere fuente.
+- [ ] Revisar los 100 mayores anunciantes (78% del gasto) con el pedido de `gemini/`; toda atribución requiere fuente.
 - [ ] Postura: Haiku 5.5 en producción, elegido con `pnpm classify:eval` (21 de 22 posturas asignadas correctas; antes 22 de 84). Seguir sumando pendientes con `classify:ads --third-party-only`; después, Meta 2025.
 
 ## Bitácora de última sesión

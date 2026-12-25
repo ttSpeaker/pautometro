@@ -100,7 +100,7 @@ El archivo `.env` contiene credenciales y no debe commitearse.
 | `pnpm ingest:google` | Ingesta de anuncios políticos de Google. |
 | `pnpm ingest:meta` | Ingesta de anuncios de la Meta Ad Library. |
 | `pnpm classify:ads` | Clasifica tema, figuras mencionadas y postura. |
-| `pnpm export:review` | Arma en `data/review/` el paquete de mayores anunciantes para revisar con otra IA. |
+| `pnpm export:review` | Regenera `gemini/entrada/`: mayores anunciantes y avisos con postura para revisar con Gemini CLI (ver `gemini/README.md`). |
 | `pnpm classify:eval <modelo>` | Mide la precisión de la postura contra avisos etiquetados a mano (`packages/classify/eval/`). |
 | `pnpm classify:cluster` | Calcula las redes y coincidencias entre cuentas. |
 | `pnpm build:data` | Genera los JSON estáticos en `data/generated/`. |

@@ -1,0 +1,724 @@
+[
+ {
+  "id": "la-libertad-avanza",
+  "name": "La Libertad Avanza",
+  "type": "party",
+  "aliases": [
+   "LLA",
+   "La Libertad Avanza",
+   "La Libertad Avanza Orden Nacional",
+   "La Libertad Avanza Buenos Aires",
+   "Alianza La Libertad Avanza",
+   "Libertarios"
+  ]
+ },
+ {
+  "id": "fuerza-patria",
+  "name": "Fuerza Patria (ex Unión por la Patria)",
+  "type": "coalition",
+  "aliases": [
+   "Fuerza Patria",
+   "Fuerza Patria Capital Federal",
+   "Fuerza Patria PBA",
+   "Fuerza Entre Ríos",
+   "Unión por la Patria",
+   "UxP",
+   "Frente de Todos",
+   "Peronismo",
+   "Kirchnerismo",
+   "Unión por la Patria de la Provincia de Buenos Aires, Argentina"
+  ]
+ },
+ {
+  "id": "partido-justicialista",
+  "name": "Partido Justicialista",
+  "type": "party",
+  "aliases": [
+   "PJ",
+   "PJ Nacional",
+   "PJ Bonaerense",
+   "Justicialismo",
+   "Partido Justicialista"
+  ]
+ },
+ {
+  "id": "santa-fe-para-todos",
+  "name": "Santa Fe para Todos",
+  "type": "coalition",
+  "aliases": [
+   "Santa Fe para Todos"
+  ]
+ },
+ {
+  "id": "union-por-san-luis",
+  "name": "Unión por San Luis",
+  "type": "coalition",
+  "aliases": [
+   "Unión Por San Luis",
+   "Unión por San Luis"
+  ]
+ },
+ {
+  "id": "pro",
+  "name": "PRO (Propuesta Republicana)",
+  "type": "party",
+  "aliases": [
+   "PRO",
+   "Propuesta Republicana",
+   "PRO Argentina",
+   "PRO CABA"
+  ]
+ },
+ {
+  "id": "ucr",
+  "name": "Unión Cívica Radical",
+  "type": "party",
+  "aliases": [
+   "UCR",
+   "Radicalismo",
+   "Unión Cívica Radical Nacional"
+  ]
+ },
+ {
+  "id": "juntos-por-el-cambio",
+  "name": "Juntos por el Cambio",
+  "type": "coalition",
+  "aliases": [
+   "JxC",
+   "Juntos",
+   "Juntos por el Cambio",
+   "Alianza Juntos por el Cambio",
+   "Frente Juntos por el Cambio"
+  ]
+ },
+ {
+  "id": "provincias-unidas",
+  "name": "Provincias Unidas",
+  "type": "coalition",
+  "aliases": [
+   "Provincias Unidas",
+   "Provincias Unidas Córdoba",
+   "Hacemos Unidos por Córdoba",
+   "Ciudadanos Unidos",
+   "Ciudadanos Unidos A.P. - Alianza",
+   "Santa Fe Puede",
+   "Un País Normal",
+   "Despierta Chubut"
+  ]
+ },
+ {
+  "id": "hacemos-por-nuestro-pais",
+  "name": "Hacemos por Nuestro País",
+  "type": "coalition",
+  "aliases": [
+   "Hacemos por Nuestro País",
+   "Hacemos por Nuestro País A.P."
+  ]
+ },
+ {
+  "id": "vamos-corrientes",
+  "name": "Vamos Corrientes",
+  "type": "coalition",
+  "aliases": [
+   "Vamos Corrientes",
+   "VAMOS CORRIENTES A. P."
+  ]
+ },
+ {
+  "id": "nuevos-aires",
+  "name": "Nuevos Aires",
+  "type": "coalition",
+  "aliases": [
+   "Nuevos Aires",
+   "NUEVOS AIRES A. P."
+  ]
+ },
+ {
+  "id": "frente-participacion-neuquina",
+  "name": "El Frente y la Participación Neuquina",
+  "type": "party",
+  "aliases": [
+   "El Frente y la Participación Neuquina",
+   "El Frente y la Participacion Neuquina"
+  ]
+ },
+ {
+  "id": "movimiento-popular-neuquino",
+  "name": "Movimiento Popular Neuquino",
+  "type": "party",
+  "aliases": [
+   "Movimiento Popular Neuquino",
+   "MPN"
+  ]
+ },
+ {
+  "id": "ser-santa-cruz",
+  "name": "Somos Energía para Renovar Santa Cruz (SER)",
+  "type": "party",
+  "aliases": [
+   "SER Santa Cruz",
+   "Somos Energía para Renovar Santa Cruz",
+   "SOMOS ENERGIA PARA RENOVAR SANTA CRUZ (SER)"
+  ]
+ },
+ {
+  "id": "es-ahora",
+  "name": "Es Ahora",
+  "type": "coalition",
+  "aliases": [
+   "Es Ahora",
+   "ES AHORA A. P."
+  ]
+ },
+ {
+  "id": "defendamos-cordoba",
+  "name": "Defendamos Córdoba",
+  "type": "coalition",
+  "aliases": [
+   "Defendamos Córdoba",
+   "DEFENDAMOS CORDOBA A. P. - ALIANZA"
+  ]
+ },
+ {
+  "id": "frente-de-izquierda",
+  "name": "Frente de Izquierda y de Trabajadores - Unidad",
+  "type": "coalition",
+  "aliases": [
+   "FIT",
+   "FIT-U",
+   "FIT Unidad",
+   "Frente de Izquierda"
+  ]
+ },
+ {
+  "id": "pts",
+  "name": "Partido de Trabajadores por el Socialismo",
+  "type": "party",
+  "aliases": [
+   "PTS",
+   "Partido de los Trabajadores Socialistas",
+   "Partido de Trabajadores por el Socialismo Orden Nacional"
+  ]
+ },
+ {
+  "id": "partido-obrero",
+  "name": "Partido Obrero",
+  "type": "party",
+  "aliases": [
+   "Partido Obrero",
+   "Partido Obrero Orden Nacional",
+   "PO"
+  ]
+ },
+ {
+  "id": "frente-renovador",
+  "name": "Frente Renovador",
+  "type": "party",
+  "aliases": [
+   "Frente Renovador",
+   "Frente Renovador Orden Nacional",
+   "Partido Frente Renovador"
+  ]
+ },
+ {
+  "id": "javier-milei",
+  "name": "Javier Milei",
+  "type": "person",
+  "aliases": [
+   "Milei",
+   "Presidente Milei",
+   "Javier Milei"
+  ]
+ },
+ {
+  "id": "karina-milei",
+  "name": "Karina Milei",
+  "type": "person",
+  "aliases": [
+   "Karina Milei"
+  ]
+ },
+ {
+  "id": "victoria-villarruel",
+  "name": "Victoria Villarruel",
+  "type": "person",
+  "aliases": [
+   "Villarruel",
+   "Victoria Villarruel"
+  ]
+ },
+ {
+  "id": "patricia-bullrich",
+  "name": "Patricia Bullrich",
+  "type": "person",
+  "aliases": [
+   "Bullrich",
+   "Patricia Bullrich"
+  ]
+ },
+ {
+  "id": "manuel-adorni",
+  "name": "Manuel Adorni",
+  "type": "person",
+  "aliases": [
+   "Adorni",
+   "Manuel Adorni"
+  ]
+ },
+ {
+  "id": "cristina-kirchner",
+  "name": "Cristina Fernández de Kirchner",
+  "type": "person",
+  "aliases": [
+   "CFK",
+   "Cristina Kirchner",
+   "Cristina Fernández",
+   "Cristina"
+  ]
+ },
+ {
+  "id": "axel-kicillof",
+  "name": "Axel Kicillof",
+  "type": "person",
+  "aliases": [
+   "Kicillof",
+   "Axel Kicillof"
+  ]
+ },
+ {
+  "id": "sergio-massa",
+  "name": "Sergio Massa",
+  "type": "person",
+  "aliases": [
+   "Massa",
+   "Sergio Massa"
+  ]
+ },
+ {
+  "id": "juan-grabois",
+  "name": "Juan Grabois",
+  "type": "person",
+  "aliases": [
+   "Grabois",
+   "Juan Grabois"
+  ]
+ },
+ {
+  "id": "mauricio-macri",
+  "name": "Mauricio Macri",
+  "type": "person",
+  "aliases": [
+   "Macri",
+   "Mauricio Macri"
+  ]
+ },
+ {
+  "id": "jorge-macri",
+  "name": "Jorge Macri",
+  "type": "person",
+  "aliases": [
+   "Jorge Macri"
+  ]
+ },
+ {
+  "id": "martin-lousteau",
+  "name": "Martín Lousteau",
+  "type": "person",
+  "aliases": [
+   "Lousteau",
+   "Martín Lousteau"
+  ]
+ },
+ {
+  "id": "rodrigo-de-loredo",
+  "name": "Rodrigo de Loredo",
+  "type": "person",
+  "aliases": [
+   "Rodrigo de Loredo",
+   "De Loredo"
+  ]
+ },
+ {
+  "id": "juan-schiaretti",
+  "name": "Juan Schiaretti",
+  "type": "person",
+  "aliases": [
+   "Schiaretti",
+   "Juan Schiaretti",
+   "Un País Normal"
+  ]
+ },
+ {
+  "id": "martin-llaryora",
+  "name": "Martín Llaryora",
+  "type": "person",
+  "aliases": [
+   "Llaryora",
+   "Martín Llaryora"
+  ]
+ },
+ {
+  "id": "maximiliano-pullaro",
+  "name": "Maximiliano Pullaro",
+  "type": "person",
+  "aliases": [
+   "Pullaro",
+   "Maximiliano Pullaro",
+   "Maxi Pullaro",
+   "Santa Fe Puede"
+  ]
+ },
+ {
+  "id": "ignacio-torres",
+  "name": "Ignacio Torres",
+  "type": "person",
+  "aliases": [
+   "Ignacio Torres",
+   "Nacho Torres",
+   "Despierta Chubut"
+  ]
+ },
+ {
+  "id": "alfredo-cornejo",
+  "name": "Alfredo Cornejo",
+  "type": "person",
+  "aliases": [
+   "Alfredo Cornejo",
+   "Cornejo"
+  ]
+ },
+ {
+  "id": "claudio-poggi",
+  "name": "Claudio Poggi",
+  "type": "person",
+  "aliases": [
+   "Claudio Poggi",
+   "Gobernador Claudio Poggi",
+   "Poggi"
+  ]
+ },
+ {
+  "id": "gustavo-saenz",
+  "name": "Gustavo Sáenz",
+  "type": "person",
+  "aliases": [
+   "Gustavo Sáenz",
+   "Gustavo Saenz",
+   "Sáenz"
+  ]
+ },
+ {
+  "id": "myriam-bregman",
+  "name": "Myriam Bregman",
+  "type": "person",
+  "aliases": [
+   "Bregman",
+   "Myriam Bregman"
+  ]
+ },
+ {
+  "id": "nicolas-del-cano",
+  "name": "Nicolás del Caño",
+  "type": "person",
+  "aliases": [
+   "Del Caño",
+   "Nicolás del Caño"
+  ]
+ },
+ {
+  "id": "sergio-unac",
+  "name": "Sergio Uñac",
+  "type": "person",
+  "aliases": [
+   "Uñac",
+   "Sergio Uñac"
+  ]
+ },
+ {
+  "id": "carmen-alvarez-rivero",
+  "name": "Carmen Álvarez Rivero",
+  "type": "person",
+  "aliases": [
+   "Carmen Álvarez Rivero",
+   "Álvarez Rivero",
+   "Carmen Alvarez Rivero"
+  ]
+ },
+ {
+  "id": "alberto-weretilneck",
+  "name": "Alberto Weretilneck",
+  "type": "person",
+  "aliases": [
+   "Alberto Weretilneck",
+   "Weretilneck",
+   "Juntos Somos Río Negro"
+  ]
+ },
+ {
+  "id": "gobierno-nacional",
+  "name": "Gobierno de la Nación Argentina",
+  "type": "state_org",
+  "aliases": [
+   "Presidencia de la Nación",
+   "Casa Rosada",
+   "Gobierno Nacional",
+   "Argentina.gob.ar",
+   "Secretaría de Medios y Comunicación Pública"
+  ]
+ },
+ {
+  "id": "gobierno-pba",
+  "name": "Gobierno de la Provincia de Buenos Aires",
+  "type": "state_org",
+  "aliases": [
+   "Provincia de Buenos Aires",
+   "Gobierno PBA",
+   "BA Provincia"
+  ]
+ },
+ {
+  "id": "gobierno-caba",
+  "name": "Gobierno de la Ciudad de Buenos Aires",
+  "type": "state_org",
+  "aliases": [
+   "GCBA",
+   "Buenos Aires Ciudad",
+   "Gobierno de la Ciudad"
+  ]
+ },
+ {
+  "id": "gobierno-cordoba",
+  "name": "Gobierno de la Provincia de Córdoba",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Córdoba",
+   "Gobierno de la Provincia de Córdoba",
+   "Provincia de Córdoba",
+   "Córdoba Entre Todos"
+  ]
+ },
+ {
+  "id": "gobierno-santa-fe",
+  "name": "Gobierno de la Provincia de Santa Fe",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Santa Fe",
+   "Provincia de Santa Fe"
+  ]
+ },
+ {
+  "id": "gobierno-mendoza",
+  "name": "Gobierno de la Provincia de Mendoza",
+  "type": "state_org",
+  "aliases": [
+   "Mendoza Gobierno",
+   "Gobierno de Mendoza",
+   "Provincia de Mendoza"
+  ]
+ },
+ {
+  "id": "gobierno-neuquen",
+  "name": "Gobierno de la Provincia del Neuquén",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Neuquén",
+   "Gobierno del Neuquén",
+   "Gobierno de la Provincia del Neuquén"
+  ]
+ },
+ {
+  "id": "gobierno-tucuman",
+  "name": "Gobierno de la Provincia de Tucumán",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Tucumán",
+   "Provincia de Tucumán"
+  ]
+ },
+ {
+  "id": "gobierno-jujuy",
+  "name": "Gobierno de la Provincia de Jujuy",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Jujuy",
+   "Provincia de Jujuy"
+  ]
+ },
+ {
+  "id": "gobierno-san-luis",
+  "name": "Gobierno de la Provincia de San Luis",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de San Luis",
+   "Provincia de San Luis"
+  ]
+ },
+ {
+  "id": "gobierno-rio-negro",
+  "name": "Gobierno de la Provincia de Río Negro",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Río Negro",
+   "Gobierno de Rio Negro",
+   "Provincia de Río Negro"
+  ]
+ },
+ {
+  "id": "gobierno-corrientes",
+  "name": "Gobierno de la Provincia de Corrientes",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Corrientes",
+   "Provincia de Corrientes"
+  ]
+ },
+ {
+  "id": "gobierno-chubut",
+  "name": "Gobierno de la Provincia del Chubut",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno del Chubut",
+   "Gobierno de Chubut",
+   "Provincia del Chubut"
+  ]
+ },
+ {
+  "id": "gobierno-santiago-del-estero",
+  "name": "Gobierno de la Provincia de Santiago del Estero",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Santiago del Estero",
+   "Provincia de Santiago del Estero"
+  ]
+ },
+ {
+  "id": "gobierno-chaco",
+  "name": "Gobierno de la Provincia del Chaco",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno del Chaco",
+   "Gobierno de Chaco",
+   "Provincia del Chaco"
+  ]
+ },
+ {
+  "id": "gobierno-entre-rios",
+  "name": "Gobierno de la Provincia de Entre Ríos",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Entre Ríos",
+   "Gobierno de Entre Rios",
+   "Provincia de Entre Ríos"
+  ]
+ },
+ {
+  "id": "gobierno-salta",
+  "name": "Gobierno de la Provincia de Salta",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Salta",
+   "Provincia de Salta"
+  ]
+ },
+ {
+  "id": "gobierno-la-pampa",
+  "name": "Gobierno de la Provincia de La Pampa",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de La Pampa",
+   "Gobierno de la Pampa",
+   "Gobierno de la Provincia de La Pampa"
+  ]
+ },
+ {
+  "id": "gobierno-formosa",
+  "name": "Gobierno de la Provincia de Formosa",
+  "type": "state_org",
+  "aliases": [
+   "Gobierno de Formosa",
+   "Provincia de Formosa"
+  ]
+ },
+ {
+  "id": "el-destape",
+  "name": "El Destape (Talar Producciones S.A.)",
+  "type": "media",
+  "aliases": [
+   "Talar Producciones S.A.",
+   "El Destape",
+   "El Destape Web"
+  ]
+ },
+ {
+  "id": "agea-clarin",
+  "name": "AGEA / Grupo Clarín",
+  "type": "media",
+  "aliases": [
+   "ARTE GRAFICO EDITORIAL ARGENTINO S.A.",
+   "ARTE GRAFICO EDITORIAL ARGENTINO S A",
+   "AGEA",
+   "Clarín",
+   "Diario Clarín"
+  ]
+ },
+ {
+  "id": "el-litoral",
+  "name": "El Litoral S.R.L.",
+  "type": "media",
+  "aliases": [
+   "El Litoral",
+   "El Litoral S.R.L.",
+   "Diario El Litoral"
+  ]
+ },
+ {
+  "id": "artear",
+  "name": "Artear (TN / El Trece)",
+  "type": "media",
+  "aliases": [
+   "Arte Radiotelevisivo Argentino S.A.",
+   "Artear",
+   "TN",
+   "Todo Noticias",
+   "El Trece"
+  ]
+ },
+ {
+  "id": "la-nacion",
+  "name": "S.A. La Nación",
+  "type": "media",
+  "aliases": [
+   "La Nación",
+   "LN+",
+   "S.A. La Nación"
+  ]
+ },
+ {
+  "id": "infobae",
+  "name": "Infobae (THX Medios S.A.)",
+  "type": "media",
+  "aliases": [
+   "Infobae",
+   "THX Medios"
+  ]
+ },
+ {
+  "id": "pagina-12",
+  "name": "Página/12",
+  "type": "media",
+  "aliases": [
+   "Página 12",
+   "Página/12",
+   "Editorial La Página"
+  ]
+ },
+ {
+  "id": "persona-media-srl",
+  "name": "Persona Media SRL",
+  "type": "agency",
+  "aliases": [
+   "Persona Media SRL",
+   "Persona Media"
+  ]
+ }
+]
