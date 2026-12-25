@@ -48,7 +48,7 @@ async function exportStances(): Promise<number> {
         AND c.metadata->>'modelVersion' LIKE 'anthropic/%'
         AND (c.stance <> 'neutral' OR c.entity_id IS NOT NULL)
     )
-    SELECT * FROM classified WHERE stance <> 'neutral' OR n <= ${NEUTRAL_SAMPLE} ORDER BY md5(id)
+    SELECT * FROM classified WHERE stance <> 'neutral' OR n <= ${NEUTRAL_SAMPLE} ORDER BY md5(id || ':orden')
   `)) as unknown as Array<{
     id: string; name: string; title_text: string | null; body_text: string; entity_id: string | null;
     stance: string; unlisted_targets_json: unknown; model: string;
