@@ -1,0 +1,13 @@
+{
+ "modelo": "deepseek/deepseek-v4.1-flash",
+ "tam": 40,
+ "local": false,
+ "lotes": "1-3",
+ "avisos": 120,
+ "sin_respuesta": 0,
+ "citas_malas": 8,
+ "usd": 0.0088,
+ "entrada": 24171,
+ "salida": 11386,
+ "segundos": 15
+}

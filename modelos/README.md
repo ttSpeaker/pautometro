@@ -1,0 +1,27 @@
+# Comparar modelos
+
+Corre los mismos avisos de la tarea 5 (`gemini/TAREA-5-enfoque.md`) con distintos modelos y los compara. Solo necesita Node 20 o superior.
+
+## En una Mac, con LM Studio
+
+1. En LM Studio, descargar **Gemma 4 26B A4B** en 4 bits (el más liviano) o **Gemma 4 31B** en 4 bits (más preciso y más lento). Cargarlo con un contexto de 16.000 tokens o más.
+2. En la pestaña Developer, iniciar el servidor (queda en `http://localhost:1234`). Si el modelo ofrece "thinking", desactivarlo.
+3. Desde la carpeta del repo:
+
+       node modelos/clasificar.mjs --url http://localhost:1234/v1
+       node modelos/comparar.mjs
+
+Usa el primer modelo descargado; para elegir otro, `--modelo "nombre que muestra LM Studio"`. Para una prueba corta, `--lotes 1-1`. Si se corta, el mismo comando sigue en el lote que falta.
+
+## Con OpenRouter
+
+    node modelos/clasificar.mjs --modelo google/gemma-4-31b-it --paralelo 3
+
+Toma `LLM_API_KEY` del entorno o de `.env`. A un servidor local no le envía la clave.
+
+## Qué mide
+
+`referencia.json` tiene 148 decisiones de los lotes 1 a 3. No es una verdad absoluta: donde Haiku 5.5, DeepSeek V4.1 Flash y Gemini 3.8 Flash coincidieron, vale ese resultado; donde no, la lectura de Claude Opus 5.6. Favorece un poco a esos tres modelos.
+
+- `al revés`: dijo favorable cuando era desfavorable, o al contrario. Es el error más grave.
+- `citas malas`: la frase citada no está textual en el aviso.

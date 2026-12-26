@@ -1,0 +1,13 @@
+{
+ "modelo": "google/gemma-4-31b-it",
+ "tam": 10,
+ "local": false,
+ "lotes": "1-3",
+ "avisos": 120,
+ "sin_respuesta": 0,
+ "citas_malas": 16,
+ "usd": 0.0078,
+ "entrada": 29097,
+ "salida": 11814,
+ "segundos": 23
+}

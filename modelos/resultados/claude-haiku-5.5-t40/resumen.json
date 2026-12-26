@@ -1,0 +1,13 @@
+{
+ "modelo": "anthropic/claude-haiku-5.5",
+ "tam": 40,
+ "local": false,
+ "lotes": "1-3",
+ "avisos": 120,
+ "sin_respuesta": 1,
+ "citas_malas": 0,
+ "usd": 0.0098,
+ "entrada": 39198,
+ "salida": 11699,
+ "segundos": 15
+}
