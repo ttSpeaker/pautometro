@@ -1,0 +1,40 @@
+{"id":"meta:4509018132680805","categoria":"news_coverage","temas":["gestion","obra_publica"],"actores":[],"dudoso":false}
+{"id":"meta:1008523105001491","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:969040095896302","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1435519154742081","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"a_favor","cita":"#Peronismo"}],"dudoso":false}
+{"id":"meta:1524297686205091","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:2203633950184436","categoria":"news_coverage","temas":["cultura","relaciones_exteriores"],"actores":[],"dudoso":false}
+{"id":"meta:1629404598744261","categoria":"institutional","temas":["cultura","gestion"],"actores":[{"entity_id":null,"nombre":"Julio Alak","postura":"a_favor","cita":"impulsado por el Intendente @julio_alak"}],"dudoso":false}
+{"id":"meta:1335663998715509","categoria":"news_coverage","temas":["cultura","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Mayra Mendoza","postura":"neutral","cita":"El proceso fue impulsado durante la gestión de Mayra Mendoza"},{"entity_id":null,"nombre":"Eva Mieri","postura":"neutral","cita":"y continúa con Eva Mieri"}],"dudoso":false}
+{"id":"meta:2185130688886722","categoria":"campaign","temas":["justicia","gestion"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"a_favor","cita":"Pullaro les cortó los privilegios"}],"dudoso":false}
+{"id":"meta:1035198042631026","categoria":"institutional","temas":["cultura","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:1029227643191223","categoria":"news_coverage","temas":["educacion","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1417454640214323","categoria":"news_coverage","temas":["educacion","gestion"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Ministerio de Capital Humano","postura":"neutral","cita":"El informe del Ministerio de Capital Humano de la Nación"}],"dudoso":false}
+{"id":"meta:1703003918136098","categoria":"attack","temas":["justicia","elecciones"],"actores":[{"entity_id":null,"nombre":"Rolando Figueroa","postura":"en_contra","cita":"LA INJUSTA JUSTICIA DE FIGUEROA"},{"entity_id":null,"nombre":"Jorge Sobisch","postura":"neutral","cita":"El juez electoral rechazó el amparo de Jorge Sobisch."}],"dudoso":false}
+{"id":"meta:1550915283307104","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2044994226428600","categoria":"institutional","temas":["cultura","produccion","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1668997421290012","categoria":"news_coverage","temas":["cultura","gestion"],"actores":[{"entity_id":null,"nombre":"Mayra Mendoza","postura":"neutral","cita":"Mayra Mendoza encabezó el acto de reconocimiento"}],"dudoso":false}
+{"id":"meta:1758084155479446","categoria":"other","temas":["encuesta","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:962787252809934","categoria":"campaign","temas":["economia","produccion","trabajo"],"actores":[],"dudoso":false}
+{"id":"meta:2290796172316495","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Gustavo Pulti","postura":"a_favor","cita":"#GustavoPulti"}],"dudoso":false}
+{"id":"meta:1316197420279879","categoria":"campaign","temas":["trabajo","produccion","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1829527541544594","categoria":"news_coverage","temas":["ambiente","seguridad","gestion"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"Luque decidió respaldar la gestión municipal.."}],"dudoso":false}
+{"id":"meta:3988311534637806","categoria":"news_coverage","temas":["obra_publica","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1382340226794244","categoria":"news_coverage","temas":["seguridad","derechos_humanos"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"contra las nuevas medidas de seguridad de Pullaro."}],"dudoso":false}
+{"id":"meta:1714804776341551","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Mariano Arcioni","postura":"neutral","cita":"Arcioni empieza a recuperar presencia"},{"entity_id":null,"nombre":"Federico Massoni","postura":"neutral","cita":"Con Massoni como aliado"}],"dudoso":false}
+{"id":"meta:2063540520895124","categoria":"news_coverage","temas":["justicia","derechos_humanos"],"actores":[{"entity_id":"cristina-kirchner","nombre":"Cristina Fernández de Kirchner","postura":"neutral","cita":"reclamaron la liberación de Cristina Kirchner"},{"entity_id":null,"nombre":"Caren Tepp","postura":"neutral","cita":"entre ellos Caren Tepp"},{"entity_id":null,"nombre":"Agustín Rossi","postura":"neutral","cita":"y Agustín Rossi"}],"dudoso":false}
+{"id":"meta:3134057783444678","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"Luque confirmó el trabajo conjunto con Arcioni"},{"entity_id":null,"nombre":"Mariano Arcioni","postura":"neutral","cita":"el trabajo conjunto con Arcioni"},{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"neutral","cita":"El peronismo chubutense empieza a mover sus fichas"}],"dudoso":false}
+{"id":"meta:1322686000076420","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"se quejan de los controles de Pullaro."}],"dudoso":false}
+{"id":"meta:28854245650865440","categoria":"news_coverage","temas":["justicia","corrupcion"],"actores":[{"entity_id":null,"nombre":"Claudio Tapia","postura":"neutral","cita":"SECRETO FISCAL Y BANCARIO DE CHIQUI TAPIA POR UNA CAUSA DE PRESUNTO ENRIQUECIMIENTO ILÍCITO"}],"dudoso":false}
+{"id":"meta:1654117449575158","categoria":"other","temas":["otro"],"actores":[],"dudoso":false}
+{"id":"meta:1899787221400998","categoria":"news_coverage","temas":["relaciones_exteriores","derechos_humanos","seguridad"],"actores":[],"dudoso":false}
+{"id":"meta:1297522539203495","categoria":"institutional","temas":["produccion","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1314963703905537","categoria":"news_coverage","temas":["obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Mariano Gaido","postura":"neutral","cita":"El intendente Mariano Gaido destacó el avance de la Gran Avenida"}],"dudoso":false}
+{"id":"meta:2841438696189431","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2286327748873517","categoria":"institutional","temas":["cultura","ambiente"],"actores":[],"dudoso":false}
+{"id":"meta:1362336825802208","categoria":"campaign","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1777195376968817","categoria":"news_coverage","temas":["economia","gestion"],"actores":[{"entity_id":null,"nombre":"Ignacio Torres","postura":"neutral","cita":"El gobernador Torres encabezó la apertura de la nueva sede bancaria"}],"dudoso":false}
+{"id":"meta:2240852849979983","categoria":"institutional","temas":["politica_social","justicia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1476272804696507","categoria":"attack","temas":["ambiente","gestion"],"actores":[{"entity_id":"jorge-macri","nombre":"Jorge Macri","postura":"en_contra","cita":"Macri, los vecinos del sur merecen la misma atención que los del norte."}],"dudoso":false}
+{"id":"meta:2541897319599772","categoria":"institutional","temas":["tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1101968765578646","categoria":"campaign","temas":["produccion","relaciones_exteriores","gestion"],"actores":[],"dudoso":false}

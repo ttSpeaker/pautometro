@@ -1,0 +1,40 @@
+{"id":"meta:1114544357794711","categoria":"institutional","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1627350989093177","categoria":"attack","temas":["politica_social","salud"],"actores":[{"entity_id":"la-libertad-avanza","nombre":"Oficialismo","postura":"en_contra","cita":"el proyecto “superador” que presentó el oficialismo es una vergüenza."}],"dudoso":false}
+{"id":"meta:2316955642401739","categoria":"news_coverage","temas":["produccion","trabajo","economia"],"actores":[],"dudoso":false}
+{"id":"meta:2404071323461502","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Rolando Figueroa","postura":"neutral","cita":"Rolando Figueroa dejó abierta la posibilidad de votar en agosto"},{"entity_id":null,"nombre":"Mariano Gaido","postura":"neutral","cita":"mientras Mariano Gaido expresó públicamente su preferencia"}],"dudoso":false}
+{"id":"meta:2167164077536812","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Julián Álvarez","postura":"a_favor","cita":"el intendente @ajulianalvarez"}],"dudoso":false}
+{"id":"meta:1046423424895440","categoria":"news_coverage","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1076326148123334","categoria":"news_coverage","temas":["obra_publica","cultura"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"Pullaro inauguró el Estadio Multipropósito"}],"dudoso":false}
+{"id":"meta:1423736656402536","categoria":"institutional","temas":["produccion","economia","relaciones_exteriores"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Valdés","postura":"a_favor","cita":"acompañamos al gobernador @juanpablovaldesok"}],"dudoso":false}
+{"id":"meta:2128474244374049","categoria":"institutional","temas":["seguridad","tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2018446812148120","categoria":"institutional","temas":["trabajo","produccion","gestion"],"actores":[{"entity_id":null,"nombre":"Mariano Cascallares","postura":"a_favor","cita":"junto a Mariano Cascallares"},{"entity_id":null,"nombre":"Juan Fabiani","postura":"a_favor","cita":"Juan Fabiani"}],"dudoso":false}
+{"id":"meta:1052562824366397","categoria":"news_coverage","temas":["salud","tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1746085066547894","categoria":"attack","temas":["obra_publica","justicia"],"actores":[{"entity_id":null,"nombre":"Juan Monteverde","postura":"en_contra","cita":"Monteverde intentó judicializar el avance del Parque Acuático"}],"dudoso":false}
+{"id":"meta:2559452794531091","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1783843352650073","categoria":"other","temas":["elecciones"],"actores":[],"dudoso":false}
+{"id":"meta:1133907896164133","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1491237496226226","categoria":"institutional","temas":["ambiente","trabajo","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1667791591690582","categoria":"institutional","temas":["obra_publica","cultura","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1842810526731735","categoria":"institutional","temas":["salud","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2177146623234280","categoria":"institutional","temas":["politica_social","derechos_humanos","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:916674171378186","categoria":"institutional","temas":["ambiente","trabajo","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:947526378416187","categoria":"institutional","temas":["produccion","economia","trabajo"],"actores":[],"dudoso":false}
+{"id":"meta:1146842447669253","categoria":"campaign","temas":["salud","gestion"],"actores":[{"entity_id":null,"nombre":"Claudia Negri","postura":"a_favor","cita":"Gracias, @negriclaudia, por abrirme las puertas"}],"dudoso":false}
+{"id":"meta:1992886575449958","categoria":"news_coverage","temas":["economia","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"María Pasqualini","postura":"neutral","cita":"#MaríaPasqualini"}],"dudoso":false}
+{"id":"meta:2204550773728696","categoria":"other","temas":["encuesta","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1561630682375675","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1587567703165748","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:4443594989237346","categoria":"campaign","temas":["elecciones","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1337458478457931","categoria":"campaign","temas":["obra_publica","politica_social"],"actores":[{"entity_id":"fuerza-patria","nombre":"Kirchnerismo","postura":"en_contra","cita":"Durante años, el kirchnerismo dejó obras paralizadas"},{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:2521202571624795","categoria":"news_coverage","temas":["salud","tecnologia"],"actores":[{"entity_id":null,"nombre":"Emmanuel González Santalla","postura":"neutral","cita":"Santalla habló sobre salud mental"}],"dudoso":false}
+{"id":"meta:4443078459241973","categoria":"institutional","temas":["obra_publica","seguridad","gestion"],"actores":[{"entity_id":"martin-llaryora","nombre":"Martín Llaryora","postura":"neutral","cita":"El gobernador Martín Llaryora y el intendente Daniel Passerini supervisaron los trabajos"},{"entity_id":null,"nombre":"Daniel Passerini","postura":"neutral","cita":"y el intendente Daniel Passerini supervisaron los trabajos"}],"dudoso":false}
+{"id":"meta:915208791468972","categoria":"institutional","temas":["cultura","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Julio Alak","postura":"a_favor","cita":"el acompañamiento del intendente Julio Alak."}],"dudoso":false}
+{"id":"meta:1016346814732223","categoria":"news_coverage","temas":["energia","obra_publica"],"actores":[],"dudoso":false}
+{"id":"meta:1357761669668352","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1434264638351974","categoria":"news_coverage","temas":["gestion"],"actores":[{"entity_id":null,"nombre":"Julio Zamora","postura":"neutral","cita":"el intendente de Tigre, Julio Zamora, resaltó el presente del distrito"}],"dudoso":false}
+{"id":"meta:1074552141992127","categoria":"news_coverage","temas":["obra_publica","politica_social"],"actores":[{"entity_id":null,"nombre":"Ignacio Torres","postura":"neutral","cita":"Torres confirmó lotes con servicios"}],"dudoso":false}
+{"id":"meta:1598173042316867","categoria":"institutional","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:981670014933871","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":"myriam-bregman","nombre":"Myriam Bregman","postura":"a_favor","cita":"Si bancás a Myriam Bregman"}],"dudoso":false}
+{"id":"meta:1284552237170241","categoria":"campaign","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:2179506682612884","categoria":"news_coverage","temas":["justicia","politica_social"],"actores":[{"entity_id":null,"nombre":"Eduardo Spuler","postura":"neutral","cita":"Eduardo Spuler cobra alrededor de $23 millones"}],"dudoso":false}
+{"id":"meta:1112400041393901","categoria":"other","temas":["encuesta"],"actores":[{"entity_id":"patricia-bullrich","nombre":"Patricia Bullrich","postura":"neutral","cita":"¿Cree que Bullrich se diferencia de Milei?"},{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"neutral","cita":"se diferencia de Milei?"}],"dudoso":false}

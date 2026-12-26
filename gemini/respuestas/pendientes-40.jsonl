@@ -1,0 +1,40 @@
+{"id":"meta:1671082940623621","categoria":"news_coverage","temas":["cultura","gestion"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Valdés","postura":"neutral","cita":"encabezado por Juan Pablo Valdés"},{"entity_id":null,"nombre":"Emilio Nicolás","postura":"neutral","cita":"junto al intendente Emilio Nicolás"}],"dudoso":false}
+{"id":"meta:1685995339343811","categoria":"news_coverage","temas":["politica_social","economia","gestion"],"actores":[{"entity_id":null,"nombre":"Martín Marinucci","postura":"neutral","cita":"El ministro de Transporte bonaerense, Martín Marinucci, cuestionó la decisión del Gobierno nacional"},{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"cuestionó la decisión del Gobierno nacional"}],"dudoso":false}
+{"id":"meta:1079074731665423","categoria":"news_coverage","temas":["cultura","elecciones"],"actores":[],"dudoso":false}
+{"id":"meta:1068700212317655","categoria":"news_coverage","temas":["cultura","politica_social"],"actores":[{"entity_id":"jorge-macri","nombre":"Jorge Macri","postura":"neutral","cita":"También estuvo presente Jorge Macri"}],"dudoso":false}
+{"id":"meta:1602319177927994","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Movimiento Popular Neuquino","postura":"neutral","cita":"El MPN sella la unidad"}],"dudoso":false}
+{"id":"meta:4081968815433411","categoria":"campaign","temas":["produccion","elecciones"],"actores":[{"entity_id":null,"nombre":"Mariel Fernández","postura":"a_favor","cita":"Mariel Fernández visitó Pergamino."}],"dudoso":false}
+{"id":"meta:2369490546915442","categoria":"institutional","temas":["gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2352880218859517","categoria":"campaign","temas":["justicia","elecciones"],"actores":[],"dudoso":false}
+{"id":"meta:1780176616666225","categoria":"institutional","temas":["obra_publica","cultura","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1063275326057681","categoria":"news_coverage","temas":["educacion","tecnologia","gestion"],"actores":[{"entity_id":null,"nombre":"Fernando Espinoza","postura":"neutral","cita":"El intendente de La Matanza, Fernando Espinoza, destacó el rol del CUDI"}],"dudoso":false}
+{"id":"meta:1383324623254783","categoria":"attack","temas":["seguridad","justicia"],"actores":[{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"en_contra","cita":"Mientras el peronismo da vueltas"}],"dudoso":false}
+{"id":"meta:949284044200315","categoria":"institutional","temas":["seguridad","salud","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1982524985779064","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Mariano Arcioni","postura":"neutral","cita":"Arcioni proyecta su regreso a la Gobernación"},{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"Luque aparece como candidato"},{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"neutral","cita":"dentro del peronismo chubutense."}],"dudoso":false}
+{"id":"meta:933307579783122","categoria":"news_coverage","temas":["justicia","corrupcion"],"actores":[],"dudoso":false}
+{"id":"meta:1566857578196590","categoria":"campaign","temas":["produccion","economia","obra_publica"],"actores":[{"entity_id":null,"nombre":"Gisela Scaglia","postura":"a_favor","cita":"Retenciones Cero por Ley."}],"dudoso":false}
+{"id":"meta:2098526354431890","categoria":"attack","temas":["corrupcion","seguridad","gestion"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"en_contra","cita":"Es muy gravedad que el gobernador Pullaro, utilizando la Agencia Provincial de Seguridad Vial, monte un sistema de recaudación clandestino"}],"dudoso":false}
+{"id":"meta:996227413290436","categoria":"campaign","temas":["elecciones","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Gerardo Zamora","postura":"a_favor","cita":"Conducción Gerardo Zamora"}],"dudoso":false}
+{"id":"meta:1426359246208892","categoria":"institutional","temas":["produccion","trabajo","gestion"],"actores":[{"entity_id":null,"nombre":"Juan Fabiani","postura":"a_favor","cita":"el laburo que venimos haciendo en todos los barrios desde hace 10 años"}],"dudoso":false}
+{"id":"meta:1017270541129308","categoria":"other","temas":["salud"],"actores":[],"dudoso":false}
+{"id":"meta:913329474628026","categoria":"institutional","temas":["educacion","tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2054843279241047","categoria":"news_coverage","temas":["gestion","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1137043045435734","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1135603755779469","categoria":"news_coverage","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1830559918122578","categoria":"news_coverage","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1314953230674272","categoria":"news_coverage","temas":["produccion","economia"],"actores":[{"entity_id":null,"nombre":"Jorge Brito","postura":"neutral","cita":"#JorgeBrito"}],"dudoso":false}
+{"id":"meta:1064382306552230","categoria":"institutional","temas":["cultura","politica_social"],"actores":[{"entity_id":"claudio-poggi","nombre":"Claudio Poggi","postura":"a_favor","cita":"acompañar al gobernador Claudio Poggi"}],"dudoso":false}
+{"id":"meta:1145275314702678","categoria":"news_coverage","temas":["obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Rosario Romero","postura":"neutral","cita":"La intendenta Romero de Paraná se hace cargo de una obra"},{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"que tenía que hacer la Nación."}],"dudoso":false}
+{"id":"meta:1614248883388334","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1674568426991839","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1777093219968313","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:27488731837405206","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2951785021823150","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:4428186014060263","categoria":"news_coverage","temas":["tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1028429832977741","categoria":"news_coverage","temas":["tecnologia","gestion"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"El gobernador Pullaro destacó el inicio de la gestión digital"}],"dudoso":false}
+{"id":"meta:1717154989471870","categoria":"news_coverage","temas":["tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:26979100968439784","categoria":"news_coverage","temas":["tecnologia","gestion"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"Pullaro y un cambio histórico"}],"dudoso":false}
+{"id":"meta:994166883251141","categoria":"news_coverage","temas":["tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2616511272112941","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":"martin-llaryora","nombre":"Martín Llaryora","postura":"neutral","cita":"Llaryora recorrió la puesta en valor de dos plazas"}],"dudoso":false}
+{"id":"meta:1396856892255063","categoria":"news_coverage","temas":["salud"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"pancarta dirigida al diputado provincial Juan Pablo Luque."}],"dudoso":false}
+{"id":"meta:1556022589558816","categoria":"news_coverage","temas":["cultura","gestion"],"actores":[{"entity_id":null,"nombre":"Federico Otermín","postura":"neutral","cita":"Federico Otermín y Juan Pablo García firmaron un convenio"},{"entity_id":null,"nombre":"Juan Pablo García","postura":"neutral","cita":"y Juan Pablo García firmaron un convenio"}],"dudoso":false}

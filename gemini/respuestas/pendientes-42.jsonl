@@ -1,0 +1,40 @@
+{"id":"meta:1744817247313526","categoria":"news_coverage","temas":["educacion","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1769220240954990","categoria":"news_coverage","temas":["cultura","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1664617188393142","categoria":"campaign","temas":["ambiente","trabajo","cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1700858904541748","categoria":"news_coverage","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2059530445444023","categoria":"institutional","temas":["economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:28639968242364943","categoria":"institutional","temas":["seguridad","justicia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1786431239160871","categoria":"campaign","temas":["energia","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1675328177317202","categoria":"news_coverage","temas":["economia","justicia"],"actores":[{"entity_id":null,"nombre":"Víctor Moriñigo","postura":"neutral","cita":"#VictorMoriñigo"}],"dudoso":false}
+{"id":"meta:991878683956751","categoria":"campaign","temas":["ambiente","energia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1016684967613534","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1317721417207493","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1749216946100666","categoria":"news_coverage","temas":["cultura","elecciones"],"actores":[{"entity_id":null,"nombre":"Cristian Ritondo","postura":"neutral","cita":"Ritondo y Seoane buscan retener Independiente"},{"entity_id":null,"nombre":"Gastón Gaudio","postura":"neutral","cita":"el nombre de Gastón Gaudio comenzó a tomar fuerza como posible candidato a presidente"},{"entity_id":null,"nombre":"Néstor Grindetti","postura":"neutral","cita":"Mientras Néstor Grindetti evalúa conformar un espacio propio"}],"dudoso":false}
+{"id":"meta:1526794182825908","categoria":"campaign","temas":["gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2095214554432261","categoria":"institutional","temas":["salud","obra_publica","gestion"],"actores":[{"entity_id":"axel-kicillof","nombre":"Axel Kicillof","postura":"a_favor","cita":"Junto a @KicillofOk, Mariano Cascallares, Gabriel Katopodis"}],"dudoso":false}
+{"id":"meta:1607232747266480","categoria":"institutional","temas":["salud","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1692862442360419","categoria":"institutional","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2559834441202806","categoria":"news_coverage","temas":["politica_social"],"actores":[{"entity_id":"martin-lousteau","nombre":"Martín Lousteau","postura":"neutral","cita":"Martín Lousteau recuperó una definición de Nación"}],"dudoso":false}
+{"id":"meta:1104362202217641","categoria":"campaign","temas":["derechos_humanos","salud"],"actores":[],"dudoso":false}
+{"id":"meta:1019452051139592","categoria":"other","temas":["encuesta","elecciones"],"actores":[],"dudoso":false}
+{"id":"meta:1522013922729624","categoria":"other","temas":["encuesta","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1707575087551382","categoria":"institutional","temas":["produccion","economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2203852210479300","categoria":"news_coverage","temas":["seguridad","justicia","energia"],"actores":[],"dudoso":false}
+{"id":"meta:1030742229557129","categoria":"attack","temas":["corrupcion","obra_publica","gestion"],"actores":[{"entity_id":"fuerza-patria","nombre":"Kirchnerismo","postura":"en_contra","cita":"es el resultado de más de 30 años de kirchnerismo: promesas, improvisación, corrupción y obras que tendrían que haberse hecho hace mucho y nunca aparecieron."},{"entity_id":null,"nombre":"Claudio Vidal","postura":"a_favor","cita":"#GobernadorClaudioVidal"}],"dudoso":false}
+{"id":"meta:2462934027569834","categoria":"campaign","temas":["elecciones"],"actores":[],"dudoso":false}
+{"id":"meta:1120347470866704","categoria":"campaign","temas":["educacion"],"actores":[],"dudoso":false}
+{"id":"meta:2189465131928222","categoria":"institutional","temas":["seguridad","tecnologia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1444765417475807","categoria":"institutional","temas":["seguridad","salud","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1150501920758219","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[{"entity_id":null,"nombre":"Magdalena Sierra","postura":"neutral","cita":"La polémica apunta a la gestión de la intendenta Magdalena Sierra"}],"dudoso":false}
+{"id":"meta:1381951894008706","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Jorge Capitanich","postura":"neutral","cita":"Capitanich plantea una nueva etapa para el peronismo"},{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"neutral","cita":"una nueva etapa para el peronismo"}],"dudoso":false}
+{"id":"meta:1617649833188948","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"neutral","cita":"del bloque peronista"}],"dudoso":false}
+{"id":"meta:1703651834299829","categoria":"attack","temas":["seguridad","justicia"],"actores":[{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"en_contra","cita":"Peronismo cómplice"}],"dudoso":false}
+{"id":"meta:1844981190150442","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":"fuerza-patria","nombre":"Partido Justicialista","postura":"neutral","cita":"FUERTES CRÍTICAS AL PJ DE FITA Y LUQUE"},{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"FUERTES CRÍTICAS AL PJ DE FITA Y LUQUE"},{"entity_id":null,"nombre":"Sebastián Balochi","postura":"neutral","cita":"El intendente de Sarmiento, Sebastián Balochi, tomó distancia del PJ"}],"dudoso":false}
+{"id":"meta:1567451855103994","categoria":"campaign","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1523543989605524","categoria":"institutional","temas":["gestion"],"actores":[{"entity_id":null,"nombre":"Carlos Balor","postura":"a_favor","cita":"la gestión del intendente Carlos Balor."},{"entity_id":null,"nombre":"Juan José Mussi","postura":"a_favor","cita":"#JuanJoséMussiSiempre"}],"dudoso":false}
+{"id":"meta:1885601326130432","categoria":"institutional","temas":["gestion"],"actores":[{"entity_id":null,"nombre":"Carlos Balor","postura":"a_favor","cita":"la gestión del intendente Carlos Balor."},{"entity_id":null,"nombre":"Juan José Mussi","postura":"a_favor","cita":"#JuanJoséMussiSiempre"}],"dudoso":false}
+{"id":"meta:1816241762838998","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Juan Zabaleta","postura":"neutral","cita":"El exintendente de Hurlingham y ministro de Alberto Fernández"},{"entity_id":"cristina-kirchner","nombre":"Cristina Fernández de Kirchner","postura":"neutral","cita":"descalificar el respaldo electoral a Cristina Kirchner"}],"dudoso":false}
+{"id":"meta:997901653074039","categoria":"news_coverage","temas":["obra_publica","ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:4288858828044396","categoria":"news_coverage","temas":["ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2664128417361087","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Eva Mieri","postura":"neutral","cita":"La intendenta interina Eva Mieri destacó la incorporación de nueva maquinaria"}],"dudoso":false}
+{"id":"meta:4244508205846709","categoria":"campaign","temas":["justicia","elecciones"],"actores":[],"dudoso":false}

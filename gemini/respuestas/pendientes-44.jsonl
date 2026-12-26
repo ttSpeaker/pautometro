@@ -1,0 +1,40 @@
+{"id":"meta:1926587141371190","categoria":"news_coverage","temas":["justicia","corrupcion"],"actores":[],"dudoso":false}
+{"id":"meta:1768938087604854","categoria":"campaign","temas":["salud","ambiente"],"actores":[],"dudoso":false}
+{"id":"meta:994488253228963","categoria":"campaign","temas":["gestion","economia"],"actores":[{"entity_id":"la-libertad-avanza","nombre":"La Libertad Avanza","postura":"a_favor","cita":"Con el proyecto de @lalibertadavanzacaba"}],"dudoso":false}
+{"id":"meta:1808166473859844","categoria":"attack","temas":["ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1032330532818289","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"Luque y Arcioni se volvieron a mostrar juntos"},{"entity_id":null,"nombre":"Mariano Arcioni","postura":"neutral","cita":"Luque y Arcioni se volvieron a mostrar juntos"}],"dudoso":false}
+{"id":"meta:896476100149090","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Mariano Arcioni","postura":"neutral","cita":"Arcioni busca hacer pie en Comodoro"},{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"de la mano de Juan Pablo Luque."}],"dudoso":false}
+{"id":"meta:1657556039366574","categoria":"news_coverage","temas":["relaciones_exteriores","energia","economia"],"actores":[{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"neutral","cita":"si Javier Milei es reelegido en 2027."}],"dudoso":false}
+{"id":"meta:2067568310502163","categoria":"news_coverage","temas":["obra_publica","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1655983189470152","categoria":"news_coverage","temas":["produccion","trabajo","economia"],"actores":[],"dudoso":false}
+{"id":"meta:2013678029550630","categoria":"institutional","temas":["economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:27693906520198441","categoria":"institutional","temas":["economia","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2820113831665593","categoria":"institutional","temas":["economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:975820045407862","categoria":"institutional","temas":["economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1410447287578733","categoria":"news_coverage","temas":["relaciones_exteriores","seguridad"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Cancillería","postura":"neutral","cita":"Cancillería participa junto a 60 países"}],"dudoso":false}
+{"id":"meta:868538086319188","categoria":"news_coverage","temas":["salud","educacion","gestion"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"El vocero presidencial, Adrián Ravier, informó"}],"dudoso":false}
+{"id":"meta:921898327581622","categoria":"news_coverage","temas":["energia","trabajo","produccion"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"EL GOBIERNO ANUNCIÓ NUEVO PROYECTO RIGI EN NEUQUÉN"}],"dudoso":false}
+{"id":"meta:1577111673835786","categoria":"institutional","temas":["cultura","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1069636882579616","categoria":"news_coverage","temas":["encuesta","elecciones"],"actores":[{"entity_id":null,"nombre":"Jorge Capitanich","postura":"neutral","cita":"Jorge Capitanich volvió a quedar en último lugar."},{"entity_id":null,"nombre":"Alicia Kirchner","postura":"neutral","cita":"Seguido de Alicia Kirchner"},{"entity_id":null,"nombre":"Juliana Di Tullio","postura":"neutral","cita":"y Juliana Di Tullio."}],"dudoso":false}
+{"id":"meta:1502768481301419","categoria":"campaign","temas":["gestion"],"actores":[{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"a_favor","cita":"El presidente Milei fue el que más ayudó a los porteños"}],"dudoso":false}
+{"id":"meta:1599888368710920","categoria":"news_coverage","temas":["obra_publica","ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2108377060084458","categoria":"news_coverage","temas":["obra_publica","ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1678125853461381","categoria":"other","temas":["educacion","relaciones_exteriores","energia"],"actores":[],"dudoso":false}
+{"id":"meta:2453378081828045","categoria":"news_coverage","temas":["energia","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1052167581009476","categoria":"attack","temas":["politica_social","cultura"],"actores":[{"entity_id":null,"nombre":"Jorge Capitanich","postura":"en_contra","cita":"el bloque de Capitanich"}],"dudoso":false}
+{"id":"meta:1002361918925534","categoria":"campaign","temas":["gestion","corrupcion"],"actores":[],"dudoso":false}
+{"id":"meta:1743251146767937","categoria":"news_coverage","temas":["elecciones","gestion"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Luque","postura":"neutral","cita":"Luque y Othar volvieron a compartir una recorrida"},{"entity_id":null,"nombre":"Othar Macharashvili","postura":"neutral","cita":"halagar la gestión de Othar al frente del municipio"}],"dudoso":false}
+{"id":"meta:2087099912202841","categoria":"institutional","temas":["produccion","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1304293601687043","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":"fuerza-patria","nombre":"Kirchnerismo","postura":"neutral","cita":"Los dirigentes kirchneristas de Comodoro Rivadavia acordaron trabajar juntos"}],"dudoso":false}
+{"id":"meta:2157533234819308","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Mariano Arcioni","postura":"neutral","cita":"Arcioni busca volver a Trelew"},{"entity_id":null,"nombre":"Federico Massoni","postura":"neutral","cita":"con su ex Ministro de Seguridad, Federico Massoni."}],"dudoso":false}
+{"id":"meta:2017426862473306","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Gerardo Zamora","postura":"a_favor","cita":"Conducción Gerardo Zamora"}],"dudoso":false}
+{"id":"meta:1346423380248272","categoria":"news_coverage","temas":["energia","produccion","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1015525928099567","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1392109506068697","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1561497162083104","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1090510933398301","categoria":"news_coverage","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1012156891700479","categoria":"news_coverage","temas":["ambiente","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2026964498024379","categoria":"campaign","temas":["elecciones","educacion"],"actores":[{"entity_id":null,"nombre":"Manuela Castañeira","postura":"a_favor","cita":"Sumate al 2do plenario nacional del ¡Ya Basta!"}],"dudoso":false}
+{"id":"meta:1356880516384702","categoria":"news_coverage","temas":["seguridad","tecnologia","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:2194585254717657","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:26933356519694401","categoria":"other","temas":["encuesta"],"actores":[],"dudoso":false}

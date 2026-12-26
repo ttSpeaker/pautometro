@@ -1,0 +1,40 @@
+{"id":"meta:1739594583956610","categoria":"news_coverage","temas":["economia","cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1044217971325385","categoria":"news_coverage","temas":["cultura","politica_social"],"actores":[{"entity_id":null,"nombre":"Emmanuel González Santalla","postura":"neutral","cita":"una propuesta impulsada por el senador bonaerense Emmanuel González Santalla"}],"dudoso":false}
+{"id":"meta:1277844447493565","categoria":"campaign","temas":["elecciones","trabajo","produccion"],"actores":[{"entity_id":"fuerza-patria","nombre":"Peronismo","postura":"a_favor","cita":"EL AMOR POR EL PERONISMO NO SE APAGA"},{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"en_contra","cita":"Del dolor que hoy provoca el gobierno de Milei"}],"dudoso":false}
+{"id":"meta:1372495118120348","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1524058412511977","categoria":"news_coverage","temas":["produccion","economia","trabajo"],"actores":[],"dudoso":false}
+{"id":"meta:1765948267904319","categoria":"news_coverage","temas":["produccion","economia","trabajo"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"EL GOBIERNO APROBÓ EL RIGI PARA EL MAYOR PROYECTO MINERO DEL PAÍS"}],"dudoso":false}
+{"id":"meta:2410641296109330","categoria":"news_coverage","temas":["produccion","economia","trabajo"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"neutral","cita":"El Gobierno nacional dio un paso clave para el desarrollo de la minería argentina"}],"dudoso":false}
+{"id":"meta:2526268657810140","categoria":"news_coverage","temas":["produccion","economia","obra_publica"],"actores":[],"dudoso":false}
+{"id":"meta:27185258124478268","categoria":"news_coverage","temas":["economia","produccion","trabajo"],"actores":[],"dudoso":false}
+{"id":"meta:1698381651268235","categoria":"news_coverage","temas":["tecnologia","produccion","trabajo"],"actores":[{"entity_id":"axel-kicillof","nombre":"Axel Kicillof","postura":"neutral","cita":"Kicillof eligió a Sujarchuk para conducir el COPEC"},{"entity_id":null,"nombre":"Ariel Sujarchuk","postura":"neutral","cita":"eligió a Sujarchuk para conducir el COPEC"}],"dudoso":false}
+{"id":"meta:1000202863143679","categoria":"news_coverage","temas":["seguridad","produccion"],"actores":[],"dudoso":false}
+{"id":"meta:1052778970842186","categoria":"news_coverage","temas":["produccion","obra_publica","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1499616641365919","categoria":"institutional","temas":["politica_social","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1478410177389542","categoria":"news_coverage","temas":["trabajo","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1510160280568982","categoria":"campaign","temas":["ambiente","gestion","energia"],"actores":[],"dudoso":false}
+{"id":"meta:1800749390892972","categoria":"news_coverage","temas":["economia","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:28386424734368174","categoria":"news_coverage","temas":["justicia","politica_social"],"actores":[{"entity_id":"cristina-kirchner","nombre":"Cristina Fernández de Kirchner","postura":"neutral","cita":"que cobra Cristina Kirchner."},{"entity_id":null,"nombre":"Eduardo Spuler","postura":"neutral","cita":"Spuler protesta el tope jubilatorio"}],"dudoso":false}
+{"id":"meta:1158766570155711","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Agustín Rossi","postura":"neutral","cita":"Agustín Rossi brindó su respaldo a Juan Monteverde"},{"entity_id":null,"nombre":"Juan Monteverde","postura":"neutral","cita":"su respaldo a Juan Monteverde"}],"dudoso":false}
+{"id":"meta:1111058644752193","categoria":"campaign","temas":["cultura","obra_publica"],"actores":[],"dudoso":false}
+{"id":"meta:1305853391257761","categoria":"attack","temas":["corrupcion"],"actores":[{"entity_id":"fuerza-patria","nombre":"Kirchnerismo","postura":"en_contra","cita":"El kirchnerismo hablando de corrupción"}],"dudoso":false}
+{"id":"meta:1420727646265473","categoria":"campaign","temas":["gestion"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"a_favor","cita":"vamos Pullaro!!!!"}],"dudoso":false}
+{"id":"meta:2075154953095040","categoria":"news_coverage","temas":["tecnologia","produccion","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1402775371700472","categoria":"news_coverage","temas":["obra_publica","economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2903364260003227","categoria":"news_coverage","temas":["obra_publica","seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1032781565899599","categoria":"other","temas":["educacion","tecnologia"],"actores":[],"dudoso":false}
+{"id":"meta:1352325420178618","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":"rodrigo-de-loredo","nombre":"Rodrigo de Loredo","postura":"a_favor","cita":"De Loredo convoca a Equipo Tecnicos para la gobernación."}],"dudoso":false}
+{"id":"meta:1085249480945758","categoria":"news_coverage","temas":["seguridad","justicia","gestion"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"Pullaro defendió las leyes de seguridad"}],"dudoso":false}
+{"id":"meta:1701907337681304","categoria":"news_coverage","temas":["energia","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1038697518536455","categoria":"institutional","temas":["obra_publica","ambiente","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1068388022606347","categoria":"news_coverage","temas":["seguridad","derechos_humanos"],"actores":[{"entity_id":"maximiliano-pullaro","nombre":"Maximiliano Pullaro","postura":"neutral","cita":"contra las nuevas medidas de seguridad de Pullaro."}],"dudoso":false}
+{"id":"meta:2050919515855670","categoria":"campaign","temas":["cultura","trabajo","energia"],"actores":[{"entity_id":null,"nombre":"Armando Traferri","postura":"a_favor","cita":"del senador provincial, Armando Traferri"}],"dudoso":false}
+{"id":"meta:1796005285053779","categoria":"other","temas":["elecciones"],"actores":[],"dudoso":false}
+{"id":"meta:2199527267628999","categoria":"other","temas":["politica_social","educacion"],"actores":[{"entity_id":null,"nombre":"Jorge Brito","postura":"neutral","cita":"Para Jorge Brito, ese desafío cotidiano"}],"dudoso":false}
+{"id":"meta:1736176790791082","categoria":"institutional","temas":["politica_social","justicia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1720119519239332","categoria":"institutional","temas":["obra_publica","trabajo","produccion"],"actores":[],"dudoso":false}
+{"id":"meta:1731745057856004","categoria":"news_coverage","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1014334917641240","categoria":"news_coverage","temas":["seguridad","justicia","gestion"],"actores":[{"entity_id":"martin-llaryora","nombre":"Martín Llaryora","postura":"neutral","cita":"El gobernador de Córdoba, Martín Llaryora, firmó el proyecto"}],"dudoso":false}
+{"id":"meta:1394879269127533","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":"axel-kicillof","nombre":"Axel Kicillof","postura":"a_favor","cita":"Con el gobernador Axel Kicillof inauguramos"},{"entity_id":null,"nombre":"Juan José Mussi","postura":"a_favor","cita":"#JuanJoséMussiSiempre"}],"dudoso":false}
+{"id":"meta:1551251743037971","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":"myriam-bregman","nombre":"Myriam Bregman","postura":"a_favor","cita":"Si bancás a Myriam Bregman"}],"dudoso":false}
+{"id":"meta:4107731376025472","categoria":"other","temas":["encuesta"],"actores":[],"dudoso":false}

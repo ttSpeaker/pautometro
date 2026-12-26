@@ -1,0 +1,40 @@
+{"id":"meta:4219119098395771","categoria":"attack","temas":["gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1542187467567053","categoria":"news_coverage","temas":["seguridad","gestion"],"actores":[{"entity_id":null,"nombre":"Martín Marinucci","postura":"neutral","cita":"MARINUCCI ENCABEZÓ EL CONGRESO NACIONAL DE SEGURIDAD VIAL"}],"dudoso":false}
+{"id":"meta:1475362543905346","categoria":"campaign","temas":["obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Leandro Zdero","postura":"a_favor","cita":"Zdero inició la pavimentación de la Ruta Provincial 9"},{"entity_id":null,"nombre":"Jorge Capitanich","postura":"en_contra","cita":"una obra que Capitanich no hizo en 16 años."}],"dudoso":false}
+{"id":"meta:1511701496868459","categoria":"institutional","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1408849267719347","categoria":"news_coverage","temas":["energia","ambiente","gestion"],"actores":[{"entity_id":null,"nombre":"Ignacio Torres","postura":"neutral","cita":"Torres y municipios unifican una estrategia para defender los recursos de Futaleufú"}],"dudoso":false}
+{"id":"meta:1007283718971870","categoria":"other","temas":["tecnologia","educacion"],"actores":[],"dudoso":false}
+{"id":"meta:1390271589817602","categoria":"news_coverage","temas":["trabajo","economia"],"actores":[{"entity_id":null,"nombre":"Emmanuel González Santalla","postura":"neutral","cita":"El senador provincial Emmanuel González Santalla se reunió con trabajadores papeleros"}],"dudoso":false}
+{"id":"meta:27643637915230532","categoria":"news_coverage","temas":["economia","trabajo"],"actores":[{"entity_id":null,"nombre":"Emmanuel González Santalla","postura":"neutral","cita":"SANTALLA: “HOY CON MILEI NO SE PUEDE NI ALQUILAR”"},{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"neutral","cita":"SANTALLA: “HOY CON MILEI NO SE PUEDE NI ALQUILAR”"}],"dudoso":false}
+{"id":"meta:1331245462318018","categoria":"institutional","temas":["salud","seguridad"],"actores":[],"dudoso":false}
+{"id":"meta:1033676016189096","categoria":"news_coverage","temas":["obra_publica","economia","gestion"],"actores":[{"entity_id":null,"nombre":"Ignacio Torres","postura":"neutral","cita":"El gobernador Torres y el ministro de Economía de la Nación firmaron la finalización"}],"dudoso":false}
+{"id":"meta:3543231082525676","categoria":"news_coverage","temas":["produccion","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1526752182156869","categoria":"campaign","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1002354132660070","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1352507183410654","categoria":"campaign","temas":["gestion"],"actores":[{"entity_id":null,"nombre":"Jorge Magnaghi","postura":"a_favor","cita":"Concejal de Godoy Cruz"}],"dudoso":true}
+{"id":"meta:1508907074253867","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[{"entity_id":"gobierno-santa-fe","nombre":"Gobierno de la Provincia de Santa Fe","postura":"neutral","cita":"La política penitenciaria de Santa Fe y el modelo de gestión para presos de alto perfil"}],"dudoso":false}
+{"id":"meta:1744164603291927","categoria":"institutional","temas":["cultura","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2566756890431391","categoria":"news_coverage","temas":["obra_publica","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1578568520415148","categoria":"institutional","temas":["obra_publica","seguridad"],"actores":[],"dudoso":false}
+{"id":"meta:1724769428789465","categoria":"institutional","temas":["ambiente","seguridad"],"actores":[],"dudoso":false}
+{"id":"meta:1569099094586815","categoria":"news_coverage","temas":["economia","produccion","trabajo"],"actores":[],"dudoso":false}
+{"id":"meta:994000846949085","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":"martin-llaryora","nombre":"Martín Llaryora","postura":"neutral","cita":"El gobernador Martín Llaryora supervisó el inicio del asfaltado"}],"dudoso":false}
+{"id":"meta:1517253733495599","categoria":"campaign","temas":["gestion"],"actores":[{"entity_id":null,"nombre":"Agustin Puyou","postura":"a_favor","cita":"Concejal del Partido de Azul"}],"dudoso":true}
+{"id":"meta:1862487281379183","categoria":"institutional","temas":["gestion","tecnologia"],"actores":[],"dudoso":false}
+{"id":"meta:1451556436780694","categoria":"news_coverage","temas":["obra_publica","economia","gestion"],"actores":[{"entity_id":null,"nombre":"Ignacio Torres","postura":"neutral","cita":"Torres aseguró que Chubut licitará la semana próxima la autovía Trelew-Rawson"}],"dudoso":false}
+{"id":"meta:1078531811500248","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":"martin-llaryora","nombre":"Martín Llaryora","postura":"neutral","cita":"El gobernador Martín Llaryora inauguró la iluminación"}],"dudoso":false}
+{"id":"meta:1694945388382969","categoria":"institutional","temas":["gestion","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1468536711909888","categoria":"institutional","temas":["economia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1036085605576651","categoria":"institutional","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1350832649919313","categoria":"institutional","temas":["produccion","economia","trabajo"],"actores":[{"entity_id":null,"nombre":"Gustavo Valdés","postura":"a_favor","cita":"Siguiendo los ejes del gobernador @juanpablovaldesok"}],"dudoso":false}
+{"id":"meta:1860440744971990","categoria":"news_coverage","temas":["cultura","gestion","politica_social"],"actores":[{"entity_id":null,"nombre":"Mayra Mendoza","postura":"neutral","cita":"la gestión de la diputada provincial Mayra Mendoza"},{"entity_id":null,"nombre":"Eva Mieri","postura":"neutral","cita":"continuadas por la intendenta interina Eva Mieri."}],"dudoso":false}
+{"id":"meta:915750757514086","categoria":"news_coverage","temas":["salud","obra_publica"],"actores":[{"entity_id":null,"nombre":"Martín Marinucci","postura":"neutral","cita":"MARINUCCI ACOMPAÑÓ LA INAUGURACIÓN DE UN NUEVO CENTRO DE SALUD EN MORÓN"}],"dudoso":false}
+{"id":"meta:1417276496906525","categoria":"news_coverage","temas":["corrupcion","justicia"],"actores":[{"entity_id":null,"nombre":"Martín Insaurralde","postura":"neutral","cita":"MARTÍN INSAURRALDE: SE DESCUBRIÓ QUE MANTIENE UNA OFICINA EN TRIBUNALES"}],"dudoso":false}
+{"id":"meta:1341224874838957","categoria":"institutional","temas":["ambiente","justicia","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1407233577930331","categoria":"institutional","temas":["seguridad","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2968380913505061","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1027764463321310","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1199902549873799","categoria":"institutional","temas":["produccion","trabajo","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1550254903218484","categoria":"news_coverage","temas":["politica_social","gestion"],"actores":[{"entity_id":null,"nombre":"Mariano Gaido","postura":"neutral","cita":"@marianogaidook"}],"dudoso":false}
+{"id":"meta:1526307898360713","categoria":"institutional","temas":["salud","gestion","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1232010962315768","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[{"entity_id":"gobierno-santa-fe","nombre":"Gobierno de la Provincia de Santa Fe","postura":"neutral","cita":"El Gobierno de Santa Fe llevó adelante el derribo del búnker número 78"}],"dudoso":false}

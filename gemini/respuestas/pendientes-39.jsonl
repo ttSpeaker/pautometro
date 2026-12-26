@@ -1,0 +1,40 @@
+{"id":"meta:1411071047676381","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1576450793859521","categoria":"attack","temas":["politica_social","cultura"],"actores":[{"entity_id":null,"nombre":"Jorge Capitanich","postura":"en_contra","cita":"La diputada de Capitanich"},{"entity_id":null,"nombre":"Teresa Cubells","postura":"en_contra","cita":"Teresa Cubells utilizó su tiempo en la Legislatura"}],"dudoso":false}
+{"id":"meta:1308158444845025","categoria":"news_coverage","temas":["salud","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1618997713567096","categoria":"news_coverage","temas":["produccion","relaciones_exteriores","obra_publica"],"actores":[{"entity_id":null,"nombre":"Juan Pablo Valdés","postura":"neutral","cita":"Valdés llevó a Paraguay la apuesta correntina"}],"dudoso":false}
+{"id":"meta:1023225203708552","categoria":"institutional","temas":["obra_publica","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1806948140487663","categoria":"institutional","temas":["produccion","cultura"],"actores":[{"entity_id":null,"nombre":"Gisela Scaglia","postura":"a_favor","cita":"mostramos nuestra identidad."}],"dudoso":false}
+{"id":"meta:1771913310483692","categoria":"other","temas":["encuesta"],"actores":[],"dudoso":false}
+{"id":"meta:2025352498077989","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":"axel-kicillof","nombre":"Axel Kicillof","postura":"a_favor","cita":"estuvimos con el gobernador Axel Kicillof inaugurando"},{"entity_id":null,"nombre":"Juan José Mussi","postura":"a_favor","cita":"que impulsó el Dr. Juan José Mussi."}],"dudoso":false}
+{"id":"meta:1423241686327994","categoria":"attack","temas":["ambiente","obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Juan Manuel García","postura":"en_contra","cita":"municipio encabezado por Juan Manuel García."}],"dudoso":false}
+{"id":"meta:1074156321602804","categoria":"news_coverage","temas":["corrupcion","justicia"],"actores":[{"entity_id":null,"nombre":"Martín Insaurralde","postura":"neutral","cita":"investiga a Martín Insaurralde por presunto enriquecimiento ilícito"},{"entity_id":null,"nombre":"Leonardo Raimundo","postura":"neutral","cita":"campaña electoral del intendente Leonardo Raimundo."}],"dudoso":false}
+{"id":"meta:2002614547046409","categoria":"other","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:2281157032628089","categoria":"other","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:26734840849525589","categoria":"institutional","temas":["cultura","educacion","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:3176131309238941","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1793324975143047","categoria":"campaign","temas":["energia","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1531605875169192","categoria":"institutional","temas":["produccion","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1717555449462437","categoria":"news_coverage","temas":["educacion","obra_publica","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1813971286421521","categoria":"news_coverage","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Juan Zabaleta","postura":"neutral","cita":"el ex intendente de Hurlingham y ministro de Alberto Fernández"},{"entity_id":null,"nombre":"Alberto Fernández","postura":"neutral","cita":"ministro de Alberto Fernández"},{"entity_id":null,"nombre":"Lucas Ghi","postura":"neutral","cita":"la reelección de Ghi."}],"dudoso":false}
+{"id":"meta:1110090055025634","categoria":"campaign","temas":["educacion","politica_social"],"actores":[{"entity_id":null,"nombre":"Leandro Zdero","postura":"a_favor","cita":"Zdero premia el esfuerzo de los estudiantes"}],"dudoso":false}
+{"id":"meta:1728335418431946","categoria":"campaign","temas":["educacion","politica_social"],"actores":[{"entity_id":null,"nombre":"Leandro Zdero","postura":"a_favor","cita":"Zdero acompaña a los mejores estudiantes"}],"dudoso":false}
+{"id":"meta:1035638279473520","categoria":"news_coverage","temas":["obra_publica","produccion","seguridad"],"actores":[],"dudoso":false}
+{"id":"meta:1483639936778871","categoria":"campaign","temas":["economia","politica_social","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1685006029263791","categoria":"news_coverage","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1385336906828472","categoria":"institutional","temas":["cultura","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:2190245604861812","categoria":"news_coverage","temas":["cultura"],"actores":[],"dudoso":false}
+{"id":"meta:1026427953508229","categoria":"campaign","temas":["educacion","politica_social"],"actores":[],"dudoso":false}
+{"id":"meta:1062500226492344","categoria":"news_coverage","temas":["seguridad","justicia"],"actores":[],"dudoso":false}
+{"id":"meta:1105458189121612","categoria":"news_coverage","temas":["educacion","trabajo","economia"],"actores":[],"dudoso":false}
+{"id":"meta:1060742139620714","categoria":"campaign","temas":["educacion","politica_social"],"actores":[{"entity_id":"gobierno-nacional","nombre":"Gobierno Nacional","postura":"en_contra","cita":"Frente a un Gobierno Nacional que propone oportunidades para pocos"}],"dudoso":false}
+{"id":"meta:1743384397109467","categoria":"campaign","temas":["economia","cultura"],"actores":[{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"a_favor","cita":"Como dice @javiermilei: menos carga fiscal significa más oportunidades."}],"dudoso":false}
+{"id":"meta:1534132744925534","categoria":"attack","temas":["trabajo","economia"],"actores":[{"entity_id":"javier-milei","nombre":"Javier Milei","postura":"en_contra","cita":"El plan de Milei para achicar el Estado"}],"dudoso":false}
+{"id":"meta:2149394765628926","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":"myriam-bregman","nombre":"Myriam Bregman","postura":"a_favor","cita":"Si bancás a Myriam Bregman"}],"dudoso":false}
+{"id":"meta:1652307262542306","categoria":"campaign","temas":["educacion","politica_social","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:1277095811041501","categoria":"institutional","temas":["obra_publica","gestion"],"actores":[{"entity_id":null,"nombre":"Juan José Mussi","postura":"a_favor","cita":"#JuanJoséMussiSiempre"}],"dudoso":false}
+{"id":"meta:1514898599946529","categoria":"news_coverage","temas":["elecciones","relaciones_exteriores"],"actores":[],"dudoso":false}
+{"id":"meta:2871595453192607","categoria":"campaign","temas":["elecciones"],"actores":[{"entity_id":null,"nombre":"Jorge Mussetti","postura":"a_favor","cita":"JORGE MUSSETTI INTENDENTE 2026"}],"dudoso":false}
+{"id":"meta:1563460741631807","categoria":"news_coverage","temas":["educacion","tecnologia"],"actores":[],"dudoso":false}
+{"id":"meta:1011865974552918","categoria":"news_coverage","temas":["energia","gestion"],"actores":[{"entity_id":null,"nombre":"Ignacio Torres","postura":"neutral","cita":"afirmó el mandatario Ignacio \"Nacho\" Torres."}],"dudoso":false}
+{"id":"meta:1337548661793594","categoria":"news_coverage","temas":["politica_social","salud","gestion"],"actores":[],"dudoso":false}
+{"id":"meta:854597780920566","categoria":"news_coverage","temas":["politica_social","salud","gestion"],"actores":[],"dudoso":false}
