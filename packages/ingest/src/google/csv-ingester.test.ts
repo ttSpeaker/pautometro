@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Readable } from 'node:stream';
 import {
+  parseGoogleCreativesStream,
   parseGoogleAdvertisersStream,
   isArgentinaAdvertiser,
   normalizeGoogleAdvertiser,
@@ -73,5 +74,15 @@ describe('Google CSV Ingester', () => {
     expect(results[0]?.name).toBe('Juntos por el Cambio');
     expect(results[0]?.spendArs).toBe(322410000);
     expect(results[1]?.name).toBe('Union por la Patria');
+  });
+
+  it('keeps an old ad that is still running inside the window', async () => {
+    const csv = [
+      'Ad_ID,Regions,Advertiser_ID,Advertiser_Name,Date_Range_Start,Date_Range_End,Spend_Range_Min_ARS,Spend_Range_Max_ARS',
+      'activo,AR,AR1,Uno,2026-10-01,2026-12-24,1000,2000',
+      'terminado,AR,AR1,Uno,2026-10-01,2026-11-01,1000,2000',
+    ].join('\n');
+    const ads = await parseGoogleCreativesStream(Readable.from([csv]), { regionFilter: 'AR', dateMin: '2026-12-20' });
+    expect(ads.map((a) => a.platformAdId)).toEqual(['activo']);
   });
 });

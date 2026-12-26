@@ -30,6 +30,7 @@ import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
 import { DolarApiProvider } from '../fx/dolar-api.js';
 import type { NormalizedAdvertiser, NormalizedAd } from '../types.js';
 import { upsertRawAdsInChunks } from '../upsert.js';
+import { reportProblem } from '../problems.js';
 import { getPlatformWatermark, formatWatermarkDate } from '../watermark.js';
 
 export interface IngestGoogleOptions {
@@ -102,7 +103,7 @@ export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Pro
     const watermark = await getPlatformWatermark('google', db);
     if (watermark) {
       dateMin = formatWatermarkDate(watermark);
-      console.log(`⏱️ Watermark incremental Google: avisos desde ${dateMin} (MAX(first_served) - 3 días)`);
+      console.log(`⏱️ Watermark incremental Google: avisos activos desde ${dateMin} (MAX(first_served) - 3 días)`);
     }
   }
 
@@ -183,6 +184,10 @@ export async function runGoogleIngestion(options: IngestGoogleOptions = {}): Pro
         dateMax: typeof dateMax === 'string' ? dateMax : dateMax?.toISOString().slice(0, 10),
       });
     }
+  }
+
+  if (creativesLimit !== null && normalizedAds.length >= creativesLimit) {
+    reportProblem(`Google: se alcanzó el tope de ${creativesLimit} avisos (GOOGLE_INGEST_LIMIT); pueden faltar los más antiguos.`);
   }
 
   // Persist into Neon database idempotently

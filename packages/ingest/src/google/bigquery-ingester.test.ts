@@ -26,7 +26,7 @@ describe('Google BigQuery Ingester', () => {
     expect(sqlNoLimit).toContain("regions LIKE '%AR%'");
 
     const sqlWithDates = ingester.buildCreativesQuery(undefined, 100, '2023-01-01', '2023-12-31');
-    expect(sqlWithDates).toContain("first_served_timestamp >= TIMESTAMP('2023-01-01')");
+    expect(sqlWithDates).toContain("last_served_timestamp >= TIMESTAMP('2023-01-01')");
     expect(sqlWithDates).toContain("first_served_timestamp <= TIMESTAMP('2023-12-31 23:59:59')");
   });
 

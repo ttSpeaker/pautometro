@@ -126,7 +126,8 @@ export class GoogleBigQueryIngester {
 
     if (dateMin) {
       const minStr = typeof dateMin === 'string' ? dateMin : dateMin.toISOString().slice(0, 10);
-      whereClause += ` AND first_served_timestamp >= TIMESTAMP('${minStr}')`;
+      // Por última entrega: un aviso viejo que sigue activo cambia de gasto y tiene que volver a leerse
+      whereClause += ` AND last_served_timestamp >= TIMESTAMP('${minStr}')`;
     }
     if (dateMax) {
       const maxStr = typeof dateMax === 'string' ? dateMax : dateMax.toISOString().slice(0, 10);

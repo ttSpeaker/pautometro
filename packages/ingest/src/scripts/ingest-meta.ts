@@ -28,6 +28,7 @@ import { FxService } from '../fx/fx-service.js';
 import { ArgentinaDatosProvider } from '../fx/argentina-datos.js';
 import { DolarApiProvider } from '../fx/dolar-api.js';
 import { upsertRawAdsInChunks, upsertAdvertisersInChunks } from '../upsert.js';
+import { reportProblem } from '../problems.js';
 import { getPlatformWatermarkDateString } from '../watermark.js';
 
 export interface IngestMetaOptions {
@@ -55,6 +56,18 @@ export function parseMetaLimit(envVal?: string): number | null {
 /** Gasto acumulado desde el que una cuenta ya conocida se consulta por su página (cubre el 99,9% del gasto). */
 const KNOWN_PAGE_MIN_USD = 10;
 
+/** Inicio de la cobertura regular de Meta: hasta acá se busca hacia atrás el historial de una cuenta nueva. */
+export const META_COVERAGE_START = '2026-06-17';
+
+/** Páginas inexistentes en una corrida desde las que se avisa. */
+const MISSING_PAGES_ALERT = 50;
+
+export interface PageFailure {
+  id: string;
+  /** Meta informa que la página no existe: volver a pedirla no sirve. */
+  missing: boolean;
+}
+
 /**
  * Recorre los avisos de varias páginas. Una sola página inexistente hace fallar el pedido entero,
  * así que ante un error se parte el lote hasta aislarla. Devuelve las páginas que no se pudieron leer.
@@ -65,7 +78,7 @@ export async function forEachAdsPage(
   params: MetaAdsSearchParams,
   maxPages: number,
   onItems: (items: MetaAdItem[]) => Promise<void>
-): Promise<string[]> {
+): Promise<PageFailure[]> {
   const pages = client.iterateAds({ ...params, searchPageIds: pageIds }, maxPages)[Symbol.asyncIterator]();
   for (;;) {
     let next: IteratorResult<MetaAdItem[], void>;
@@ -75,7 +88,8 @@ export async function forEachAdsPage(
       const message = err instanceof Error ? err.message : String(err);
       if (pageIds.length === 1 || /rate limit/i.test(message)) {
         console.warn(`[Meta Ingest] Sin respuesta para ${pageIds.length} páginas (${pageIds[0]}…): ${message}`);
-        return pageIds;
+        const missing = pageIds.length === 1 && /does not exist/i.test(message);
+        return pageIds.map((id) => ({ id, missing }));
       }
       const middle = Math.ceil(pageIds.length / 2);
       return [
@@ -188,7 +202,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
         (await db.execute(sql`
           SELECT a.platform_id AS id
           FROM advertisers a JOIN raw_ads r ON r.advertiser_id = a.id
-          WHERE a.platform = 'meta'
+          WHERE a.platform = 'meta' AND a.platform_id <> '0'
           GROUP BY 1
           HAVING sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) >= ${KNOWN_PAGE_MIN_USD}
           ORDER BY sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) DESC
@@ -253,51 +267,56 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     );
   }
 
+  const PAGE_BATCH = 10;
+  /** Pide todos los avisos de las páginas desde `since` y los guarda. Devuelve las que no respondieron. */
+  async function ingestPages(pageIds: string[], since: string | undefined, what: string): Promise<PageFailure[]> {
+    const failures: PageFailure[] = [];
+    for (let i = 0; i < pageIds.length; i += PAGE_BATCH) {
+      if (pagesLimit !== null && seenAdIds.size >= pagesLimit) break;
+      const label = `${what}, lote ${i / PAGE_BATCH + 1} de ${Math.ceil(pageIds.length / PAGE_BATCH)}`;
+      let pending: MetaAdItem[] = [];
+      failures.push(
+        ...(await forEachAdsPage(
+          client,
+          pageIds.slice(i, i + PAGE_BATCH),
+          {
+            adReachedCountries: ['AR'],
+            adType: 'POLITICAL_AND_ISSUE_ADS',
+            adActiveStatus: 'ALL',
+            fields: DEFAULT_META_FIELDS,
+            limit: 250,
+            adDeliveryDateMin: since,
+            adDeliveryDateMax: dateMax,
+          },
+          options.maxPagesPerQuery ?? 1000,
+          async (items) => {
+            for (const item of items) {
+              if (seenAdIds.has(item.id)) continue;
+              seenAdIds.add(item.id);
+              pending.push(item);
+            }
+            if (pending.length >= 500) {
+              await persistBatch(pending, label);
+              pending = [];
+            }
+          }
+        ))
+      );
+      await persistBatch(pending, label);
+    }
+    return failures;
+  }
+
   // 3. Páginas del catálogo y cuentas ya conocidas, en lotes de 10
   console.log(
     `Consultando ${metaPageIds.length} páginas de Meta (${officialPageIds.length} del catálogo) en lotes de 10...`
   );
-  const failedPageIds: string[] = [];
-  const PAGE_BATCH = 10;
-  for (let i = 0; i < metaPageIds.length; i += PAGE_BATCH) {
-    if (pagesLimit !== null && seenAdIds.size >= pagesLimit) break;
-    const label = `páginas, lote ${i / PAGE_BATCH + 1} de ${Math.ceil(metaPageIds.length / PAGE_BATCH)}`;
-    let pending: MetaAdItem[] = [];
-    failedPageIds.push(
-      ...(await forEachAdsPage(
-        client,
-        metaPageIds.slice(i, i + PAGE_BATCH),
-        {
-          adReachedCountries: ['AR'],
-          adType: 'POLITICAL_AND_ISSUE_ADS',
-          adActiveStatus: 'ALL',
-          fields: DEFAULT_META_FIELDS,
-          limit: 250,
-          adDeliveryDateMin: dateMin,
-          adDeliveryDateMax: dateMax,
-        },
-        options.maxPagesPerQuery ?? 1000,
-        async (items) => {
-          for (const item of items) {
-            if (seenAdIds.has(item.id)) continue;
-            seenAdIds.add(item.id);
-            pending.push(item);
-          }
-          if (pending.length >= 500) {
-            await persistBatch(pending, label);
-            pending = [];
-          }
-        }
-      ))
-    );
-    await persistBatch(pending, label);
-  }
-  if (failedPageIds.length > 0) {
-    console.warn(`⚠️ ${failedPageIds.length} páginas sin respuesta de Meta: ${failedPageIds.join(', ')}`);
-  }
+  const failures = await ingestPages(metaPageIds, dateMin, 'páginas');
   const knownAds = seenAdIds.size;
 
   // 4. Barrido general de Argentina iterando sobre términos amplios en español (limit=250)
+  const discoveredPageIds = new Set<string>();
+  const knownPages = new Set(metaPageIds);
   const broadTerms = options.broadSearchTerms ?? DEFAULT_BROAD_SEARCH_TERMS;
   if (!onlyOfficial && (limit === null || limit > 0)) {
     console.log(
@@ -328,6 +347,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
             if (!seenAdIds.has(item.id)) {
               seenAdIds.add(item.id);
               termItems.push(item);
+              if (!knownPages.has(item.page_id)) discoveredPageIds.add(item.page_id);
               if (limit !== null && seenAdIds.size - knownAds >= limit) break;
             }
           }
@@ -338,10 +358,8 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
           if (limit !== null && seenAdIds.size - knownAds >= limit) break;
         }
       } catch (err) {
-        console.warn(
-          `[Meta Ingest] Error consultando término amplio "${term}":`,
-          err instanceof Error ? err.message : err
-        );
+        const message = err instanceof Error ? err.message : String(err);
+        reportProblem(`Meta: la búsqueda de cuentas nuevas con "${term}" quedó incompleta (${message}).`);
       }
 
       if (termItems.length > 0) {
@@ -352,9 +370,37 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     }
   }
 
+  if (limit !== null && !onlyOfficial && limit > 0 && seenAdIds.size - knownAds >= limit) {
+    reportProblem(`Meta: la búsqueda de cuentas nuevas llegó al tope de ${limit} avisos (META_INGEST_LIMIT).`);
+  }
+
+  // 5. Una cuenta recién descubierta solo mostró sus avisos de la ventana: se trae también lo anterior
+  if (discoveredPageIds.size > 0 && dateMin && dateMin > META_COVERAGE_START && !dateMax) {
+    console.log(`Buscando avisos anteriores de ${discoveredPageIds.size} cuentas fuera de la lista conocida...`);
+    const newFailures = await ingestPages([...discoveredPageIds], META_COVERAGE_START, 'historial');
+    // Se reintentan aparte: necesitan todo el historial, no solo la ventana
+    const pendingHistory = newFailures.filter((f) => !f.missing).map((f) => f.id);
+    if (pendingHistory.length > 0) failures.push(...(await ingestPages(pendingHistory, META_COVERAGE_START, 'reintento')));
+  }
+
+  // 6. Segundo intento para las páginas que fallaron por un motivo pasajero
+  const missingCount = failures.filter((f) => f.missing).length;
+  // Meta responde lo mismo ante una página borrada y ante un permiso perdido: muchas juntas no son páginas borradas
+  if (missingCount > MISSING_PAGES_ALERT) {
+    reportProblem(`Meta: ${missingCount} páginas figuran como inexistentes; revisar los permisos del token.`);
+  }
+  const retryIds = failures.filter((f) => !f.missing).map((f) => f.id);
+  if (retryIds.length > 0) {
+    console.log(`Reintentando ${retryIds.length} páginas sin respuesta...`);
+    const still = (await ingestPages(retryIds, dateMin, 'reintento')).filter((f) => !f.missing);
+    if (still.length > 0) {
+      reportProblem(`Meta: ${still.length} páginas sin respuesta tras el reintento: ${still.slice(0, 50).map((f) => f.id).join(', ')}.`);
+    }
+  }
+
   console.log(`✅ Total de anuncios únicos recopilados de Meta: ${seenAdIds.size}`);
 
-  // 5. Recalcular agregados de anunciantes de Meta
+  // 7. Recalcular agregados de anunciantes de Meta
   if (totalAdsSaved > 0 || totalAdvertisersSaved > 0) {
     console.log('Recalculando agregados de anunciantes de Meta en Neon...');
     await db.execute(sql`

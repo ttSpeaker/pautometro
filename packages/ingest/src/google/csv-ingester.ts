@@ -251,7 +251,8 @@ export async function parseGoogleCreativesStream(
     if (isAr) {
       const servedDate = toRawString(row.First_Served_Timestamp) || toRawString(row.Date_Range_Start);
       const servedDateStr = servedDate ? servedDate.slice(0, 10) : undefined;
-      if (options.dateMin && servedDateStr && servedDateStr < options.dateMin) {
+      const lastServed = toRawString(row.Last_Served_Timestamp) || toRawString(row.Date_Range_End) || servedDate;
+      if (options.dateMin && lastServed && lastServed.slice(0, 10) < options.dateMin) {
         continue;
       }
       if (options.dateMax && servedDateStr && servedDateStr > options.dateMax) {

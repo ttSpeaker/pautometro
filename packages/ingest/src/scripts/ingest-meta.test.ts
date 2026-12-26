@@ -113,7 +113,7 @@ describe('Meta Ingestion Script Logic', () => {
     const failed = await forEachAdsPage(client, ['a', 'b', 'borrada', 'c'], {}, 10, async (items) => {
       seen.push(...items.map((x) => x.page_id));
     });
-    expect(failed).toEqual(['borrada']);
+    expect(failed).toEqual([{ id: 'borrada', missing: true }]);
     expect(seen).toEqual(['a', 'b', 'c']);
     expect(calls).toHaveLength(5);
   });
@@ -127,7 +127,10 @@ describe('Meta Ingestion Script Logic', () => {
         throw new Error('Meta API request failed after 3 retries due to rate limit.');
       },
     };
-    expect(await forEachAdsPage(client, ['a', 'b'], {}, 10, async () => {})).toEqual(['a', 'b']);
+    expect(await forEachAdsPage(client, ['a', 'b'], {}, 10, async () => {})).toEqual([
+      { id: 'a', missing: false },
+      { id: 'b', missing: false },
+    ]);
     expect(calls).toBe(1);
   });
 });
