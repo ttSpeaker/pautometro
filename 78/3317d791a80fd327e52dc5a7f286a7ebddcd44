@@ -1,0 +1,27 @@
+gemini/respuestas/cuentas-02.jsonl
+  s_9a11a11f918391::t_8a6f2a786cca34 1-10
+gemini/respuestas/cuentas-03.jsonl
+  s_9a11a11f918391::t_f8a44fe8e96e23 1-10
+gemini/respuestas/cuentas-01.jsonl
+  s_9a11a11f918391::t_3e4da6d4cb172a 1-10
+gemini/respuestas/cuentas-05.jsonl
+  s_9a11a11f918391::t_5c3bb3077ce8c3 1-10
+gemini/respuestas/cuentas-04.jsonl
+  s_9a11a11f918391::t_3c8aaec125d911 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "783317d791a80fd327e52dc5a7f286a7ebddcd44",
+  "prompts": {},
+  "sessions": {
+    "s_9a11a11f918391": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "773e6850-c6b0-4864-b0ff-f96465a6ac0d",
+        "model": "gemini-3.8-flash"
+      },
+      "human_author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
