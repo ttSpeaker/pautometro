@@ -65,8 +65,25 @@ function checkCuenta(r) {
   return e;
 }
 
+const ENFOQUES = ['favorable', 'desfavorable', 'otro'];
+
+function checkEnfoque(r, input) {
+  if (!Array.isArray(r.actores)) return ['falta la lista actores'];
+  const e = typeof r.dudoso === 'boolean' ? [] : ['dudoso debe ser true o false'];
+  const expected = input.actores.map((a) => a.entity_id).join(', ');
+  if (r.actores.map((a) => a.entity_id).join(', ') !== expected) e.push(`actores: se esperaban, en este orden, ${expected}`);
+  const fields = [norm(input.titulo), norm(input.texto)];
+  for (const a of r.actores) {
+    if (!ENFOQUES.includes(a.enfoque)) e.push(`enfoque inválido: ${a.enfoque}`);
+    const quote = norm(a.cita);
+    if (!quote || !fields.some((f) => f.includes(quote))) e.push(`la cita no es textual: "${a.cita}"`);
+    else if (a.cita.length > 180) e.push('cita de más de 180 caracteres');
+  }
+  return e;
+}
+
 let failed = false;
-for (const [prefix, check] of [['anunciantes', checkAnunciante], ['posturas', checkPostura], ['pendientes', checkPendiente], ['cuentas', checkCuenta]]) {
+for (const [prefix, check] of [['anunciantes', checkAnunciante], ['posturas', checkPostura], ['pendientes', checkPendiente], ['cuentas', checkCuenta], ['enfoque', checkEnfoque]]) {
   const files = fs.readdirSync(IN).filter((f) => f.startsWith(`${prefix}-`)).sort();
   const pending = [];
   let ok = 0;

@@ -27,6 +27,7 @@
     "import:gemini": "pnpm --filter @gastos/classify run import:gemini",
     "export:review": "pnpm --filter @gastos/db run export:review",
     "export:pending": "pnpm --filter @gastos/db run export:pending",
+    "export:focus": "pnpm --filter @gastos/db run export:focus",
     "export:accounts": "pnpm --filter @gastos/db run export:accounts",
     "report:triage": "pnpm --filter @gastos/db run report:triage",
     "check:meta-token": "tsx ./scripts/check-meta-token.ts",
