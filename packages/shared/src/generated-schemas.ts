@@ -40,6 +40,13 @@ export const ThirdPartyActorSchema = z.object({
   against: StanceSpendSchema,
   for: StanceSpendSchema,
   neutral: StanceSpendSchema,
+  /** Reparto de `neutral` según si la noticia deja bien o mal parado al actor. `unread`: sin analizar o sin acuerdo entre modelos. */
+  neutral_focus: z.object({
+    favourable: StanceSpendSchema,
+    unfavourable: StanceSpendSchema,
+    other: StanceSpendSchema,
+    unread: StanceSpendSchema,
+  }),
 });
 
 export type ThirdPartyActor = z.infer<typeof ThirdPartyActorSchema>;

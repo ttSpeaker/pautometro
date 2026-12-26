@@ -9,6 +9,7 @@ import {
   isSamePoliticalSpace,
   isThirdPartySpend,
   computeThirdPartyActors,
+  readNeutralFocus,
   sanitizePublicAdUrl,
   stringifyPublicJson,
   generateDescriptiveClusterLabel,
@@ -686,6 +687,34 @@ describe('computeThirdPartyActors', () => {
     expect(rows[0]!.against).toMatchObject({ usd_min: 15, usd_max: 45, usd_midpoint: 30, ad_count: 2 });
     expect(rows[0]!.neutral.usd_midpoint).toBe(100);
     expect(rows[1]!.for.usd_midpoint).toBe(40);
+  });
+
+  it('splits the neutral spend by the effect of the news without touching the stances', () => {
+    const news = (focus: 'favourable' | 'unfavourable' | null, usd: number) => ({ ...ad('milei', 'neutral', usd), focus });
+    const [row] = computeThirdPartyActors(
+      [news('favourable', 10), news('unfavourable', 5), news(null, 1), { ...ad('milei', 'for', 7), focus: 'favourable' }],
+      entities
+    );
+    expect(row!.neutral.usd_midpoint).toBe(32);
+    expect(row!.for.usd_midpoint).toBe(14);
+    expect(row!.neutral_focus).toMatchObject({
+      favourable: { usd_midpoint: 20 },
+      unfavourable: { usd_midpoint: 10 },
+      other: { usd_midpoint: 0 },
+      unread: { usd_midpoint: 2 },
+    });
+  });
+
+  it('reads the focus of the main actor only', () => {
+    const metadata = {
+      targets: [
+        { entity_id: 'milei', stance: 'neutral', focus: { value: 'favourable' } },
+        { entity_id: 'cristina', stance: 'for', focus: { value: 'favourable' } },
+      ],
+    };
+    expect(readNeutralFocus(metadata, 'milei')).toBe('favourable');
+    expect(readNeutralFocus(metadata, 'cristina')).toBeNull();
+    expect(readNeutralFocus(null, 'milei')).toBeNull();
   });
 
   it('excludes spend by the actor, its space and the government it heads', () => {

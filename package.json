@@ -25,6 +25,7 @@
     "classify:eval": "pnpm --filter @gastos/classify run classify:eval",
     "classify:cluster": "pnpm --filter @gastos/classify run classify:cluster",
     "import:gemini": "pnpm --filter @gastos/classify run import:gemini",
+    "import:focus": "pnpm --filter @gastos/classify run import:focus",
     "export:review": "pnpm --filter @gastos/db run export:review",
     "export:pending": "pnpm --filter @gastos/db run export:pending",
     "export:focus": "pnpm --filter @gastos/db run export:focus",

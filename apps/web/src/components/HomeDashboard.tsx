@@ -18,6 +18,13 @@ const STANCES: Array<{ id: Stance; label: string; bar: string; text: string }> =
   { id: 'neutral', label: 'Neutral', bar: 'bg-slate-400', text: 'text-slate-700' },
 ];
 
+const FOCUS: Array<{ id: keyof ThirdPartyActor['neutral_focus']; label: string; bar: string }> = [
+  { id: 'unfavourable', label: 'Lo deja mal parado', bar: 'bg-red-200' },
+  { id: 'favourable', label: 'Lo deja bien parado', bar: 'bg-emerald-200' },
+  { id: 'other', label: 'Ni una cosa ni la otra', bar: 'bg-slate-400' },
+  { id: 'unread', label: 'Sin analizar', bar: 'bg-slate-300' },
+];
+
 interface MonthlyDataPoint {
   month: string;
   official_usd: number;
@@ -100,6 +107,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
 
   const actorMid = (actor: ThirdPartyActor, stance: Stance) =>
     currency === 'usd' ? actor[stance].usd_midpoint : actor[stance].ars_midpoint;
+
+  const focusMid = (actor: ThirdPartyActor, focus: keyof ThirdPartyActor['neutral_focus']) =>
+    currency === 'usd' ? actor.neutral_focus[focus].usd_midpoint : actor.neutral_focus[focus].ars_midpoint;
 
   const thirdPartyActors = useMemo(() => {
     const stances: Stance[] = actorSort === 'total' ? ['against', 'for', 'neutral'] : [actorSort];
@@ -693,7 +703,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
               Sobre quién pautan los terceros
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-              Gasto en avisos de Meta que tienen a cada actor como protagonista, según la postura del anunciante. Neutral reúne cobertura periodística y menciones sin elogio ni crítica explícitos. No incluye la pauta del propio actor, de su espacio ni del gobierno que encabeza. Quien gobierna y su gobierno se muestran juntos.
+              Gasto en avisos de Meta que tienen a cada actor como protagonista, según la postura del anunciante. Neutral reúne cobertura periodística y menciones sin elogio ni crítica explícitos; se divide según si lo que el aviso cuenta deja bien o mal parado al actor, algo que no equivale a una postura del anunciante. No incluye la pauta del propio actor, de su espacio ni del gobierno que encabeza. Quien gobierna y su gobierno se muestran juntos.
             </p>
             {coverageNote && <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">{coverageNote}</p>}
           </div>
@@ -743,8 +753,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                     </span>
                   </div>
                   <div className="h-3 flex bg-slate-100 rounded-sm overflow-hidden">
-                    {STANCES.map((s) => (
+                    {STANCES.filter((s) => s.id !== 'neutral').map((s) => (
                       <div key={s.id} className={s.bar} style={{ width: `${(actorMid(actor, s.id) / maxActorTotal) * 100}%` }} />
+                    ))}
+                    {FOCUS.map((f) => (
+                      <div key={f.id} className={f.bar} style={{ width: `${(focusMid(actor, f.id) / maxActorTotal) * 100}%` }} />
                     ))}
                   </div>
                   <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs font-mono">
@@ -762,6 +775,29 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                       );
                     })}
                   </dl>
+                  {actorMid(actor, 'neutral') > 0 && (
+                    <div className="border-l border-slate-200 pl-3 text-xs">
+                      <p className="text-slate-500">Dentro de lo neutral, cómo queda el actor en lo que el aviso cuenta:</p>
+                      <dl className="mt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-1 font-mono">
+                        {FOCUS.map((f) => {
+                          const v = actor.neutral_focus[f.id];
+                          const [min, max] = currency === 'usd' ? [v.usd_min, v.usd_max] : [v.ars_min, v.ars_max];
+                          return (
+                            <div key={f.id}>
+                              <dt className="text-slate-600">
+                                <span className={`inline-block w-2 h-2 mr-1.5 ${f.bar}`} aria-hidden="true" />
+                                {f.label}
+                              </dt>
+                              <dd className="font-bold text-slate-900 tabular-nums">{formatMoney(focusMid(actor, f.id))}</dd>
+                              <dd className="text-[11px] text-slate-500 tabular-nums">
+                                Rango: {formatMoney(min)} – {formatMoney(max)}
+                              </dd>
+                            </div>
+                          );
+                        })}
+                      </dl>
+                    </div>
+                  )}
                 </li>
               );
             })}

@@ -221,6 +221,21 @@ export interface ThirdPartyAd extends SpendTotals {
   entity_id: string;
   advertiser_entity_id: string | null;
   stance: string | null;
+  /** Efecto de la noticia sobre el actor, cuando el anunciante no toma postura. */
+  focus?: NeutralFocus | null;
+}
+
+const NEUTRAL_FOCUS = ['favourable', 'unfavourable', 'other'] as const;
+export type NeutralFocus = (typeof NEUTRAL_FOCUS)[number];
+
+/** Lee el enfoque guardado para un actor en `metadata.targets`. */
+export function readNeutralFocus(metadata: unknown, entityId: string): NeutralFocus | null {
+  const targets = (metadata as { targets?: unknown } | null)?.targets;
+  if (!Array.isArray(targets)) return null;
+  const target = (targets as Array<{ entity_id?: string; stance?: string; focus?: { value?: string } }>).find(
+    (t) => t.entity_id === entityId && t.stance === 'neutral'
+  );
+  return NEUTRAL_FOCUS.find((f) => f === target?.focus?.value) ?? null;
 }
 
 /** Suma la pauta de terceros por actor y postura; ordena por el total de las tres posturas. */
@@ -232,17 +247,30 @@ export function computeThirdPartyActors(
   for (const [id, e] of entities) if (e.governs_entity_id) governorOf.set(e.governs_entity_id, id);
 
   const newStance = () => ({ ...NO_SPEND, ad_count: 0 });
-  const rows = new Map<string, Record<'against' | 'for' | 'neutral', SpendTotals & { ad_count: number }>>();
+  type Bucket = 'against' | 'for' | 'neutral' | NeutralFocus | 'unread';
+  const rows = new Map<string, Record<Bucket, SpendTotals & { ad_count: number }>>();
   for (const ad of ads) {
     if (!isThirdPartySpend(ad.advertiser_entity_id, ad.entity_id, (id) => entities.get(id))) continue;
     const key = entities.get(ad.entity_id)?.governs_entity_id ?? ad.entity_id;
-    const row = rows.get(key) ?? { against: newStance(), for: newStance(), neutral: newStance() };
-    const bucket = row[ad.stance === 'for' || ad.stance === 'against' ? ad.stance : 'neutral'];
-    bucket.ars_min += ad.ars_min;
-    bucket.ars_max += ad.ars_max;
-    bucket.usd_min += ad.usd_min;
-    bucket.usd_max += ad.usd_max;
-    bucket.ad_count += 1;
+    const row = rows.get(key) ?? {
+      against: newStance(),
+      for: newStance(),
+      neutral: newStance(),
+      favourable: newStance(),
+      unfavourable: newStance(),
+      other: newStance(),
+      unread: newStance(),
+    };
+    const buckets: Bucket[] =
+      ad.stance === 'for' || ad.stance === 'against' ? [ad.stance] : ['neutral', ad.focus ?? 'unread'];
+    for (const name of buckets) {
+      const bucket = row[name];
+      bucket.ars_min += ad.ars_min;
+      bucket.ars_max += ad.ars_max;
+      bucket.usd_min += ad.usd_min;
+      bucket.usd_max += ad.usd_max;
+      bucket.ad_count += 1;
+    }
     rows.set(key, row);
   }
 
@@ -261,6 +289,12 @@ export function computeThirdPartyActors(
       against: finish(row.against),
       for: finish(row.for),
       neutral: finish(row.neutral),
+      neutral_focus: {
+        favourable: finish(row.favourable),
+        unfavourable: finish(row.unfavourable),
+        other: finish(row.other),
+        unread: finish(row.unread),
+      },
     };
   }).sort((a, b) => total(b) - total(a));
 }
@@ -1988,6 +2022,7 @@ export async function buildData() {
         entity_id: c.entityId,
         advertiser_entity_id: advMap.get(ad.advertiserId)?.entityId ?? null,
         stance: c.stance,
+        focus: readNeutralFocus(c.metadata, c.entityId),
         ...adSpend(ad),
       });
     }
