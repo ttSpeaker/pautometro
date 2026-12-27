@@ -27,6 +27,15 @@ import {
   isPlatformBoilerplateText,
   publishedAdsSql,
 } from '@gastos/shared';
+import {
+  ACCOUNT_PAGE_MIN_USD,
+  ACCOUNT_TOP_ADS,
+  buildAccounts,
+  findAccountProblems,
+  type AccountAdRow,
+  type AccountFunderRow,
+  type AccountMonthRow,
+} from './account-builder.js';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
   ? path.resolve(process.cwd(), '../..')
@@ -300,7 +309,7 @@ export function computeThirdPartyActors(
   }).sort((a, b) => total(b) - total(a));
 }
 
-function toRangeValues(t: SpendTotals): SpendRangeValues {
+export function toRangeValues(t: SpendTotals): SpendRangeValues {
   return {
     ars_min: Math.round(t.ars_min),
     ars_max: Math.round(t.ars_max),
@@ -1397,6 +1406,9 @@ export async function buildData() {
   const provinceSpendRows: ProvinceSpendRow[] = [];
   const funderRows: FunderRow[] = [];
   const advertiserWindowSpend = new Map<string, AdvertiserWindowSpend>();
+  const accountMonthRows: AccountMonthRow[] = [];
+  const accountFunderRows: AccountFunderRow[] = [];
+  const accountAdRows: AccountAdRow[] = [];
 
   try {
     advertisers = await db.select().from(schema.advertisers);
@@ -1735,6 +1747,55 @@ export async function buildData() {
         spendUsd: String(t ? (t.usd_min + t.usd_max) / 2 : 0),
       };
     });
+
+    // Fichas por cuenta: serie mensual, financiadores declarados y avisos de mayor gasto
+    const spendSums = sql.raw(`
+        count(*)::int AS ad_count,
+        sum(coalesce(r.spend_range_min_ars, 0))::float8 AS ars_min,
+        sum(coalesce(r.spend_range_max_ars, r.spend_range_min_ars, 0))::float8 AS ars_max,
+        sum(coalesce(r.spend_range_min_usd_historical, 0))::float8 AS usd_min,
+        sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0))::float8 AS usd_max`);
+    const accountIds = JSON.stringify(
+      advertisers.filter((a) => parseFloat(a.spendUsd ?? '0') >= ACCOUNT_PAGE_MIN_USD).map((a) => a.id)
+    );
+    const accountFilter = sql`r.advertiser_id IN (SELECT jsonb_array_elements_text(${accountIds}::jsonb))`;
+    accountMonthRows.push(
+      ...((await db.execute(sql`
+        SELECT r.advertiser_id, to_char(coalesce(r.first_served, r.created_at), 'YYYY-MM') AS month,
+          min(r.first_served)::date::text AS first_ad, max(r.first_served)::date::text AS last_ad, ${spendSums}
+        FROM ${LOCAL_ADS} r
+        WHERE ${accountFilter}
+        GROUP BY 1, 2
+      `)) as unknown as AccountMonthRow[])
+    );
+    accountFunderRows.push(
+      ...((await db.execute(sql`
+        SELECT r.advertiser_id, nullif(trim(r.raw_payload->>'bylines'), '') AS name, ${spendSums}
+        FROM ${LOCAL_ADS} r
+        WHERE r.platform = 'meta' AND ${accountFilter}
+        GROUP BY 1, 2
+      `)) as unknown as AccountFunderRow[])
+    );
+    accountAdRows.push(
+      ...((await db.execute(sql`
+        WITH grouped AS (
+          -- Los avisos con el mismo texto cuentan como uno, representado por el de mayor gasto
+          SELECT r.advertiser_id,
+            (array_agg(r.id ORDER BY coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0) DESC, r.id))[1] AS id,
+            min(r.first_served)::date::text AS date, ${spendSums}
+          FROM ${LOCAL_ADS} r
+          WHERE ${accountFilter}
+          GROUP BY r.advertiser_id, coalesce(r.creative_hash, r.id)
+        ), ranked AS (
+          SELECT *, row_number() OVER (PARTITION BY advertiser_id ORDER BY usd_min + usd_max DESC, id) AS position
+          FROM grouped
+        )
+        SELECT k.id, k.advertiser_id, k.date, k.ad_count, k.ars_min, k.ars_max, k.usd_min, k.usd_max,
+          r.platform_ad_id, r.ad_url, left(coalesce(nullif(trim(r.body_text), ''), r.title_text), 280) AS text
+        FROM ranked k JOIN raw_ads r ON r.id = k.id
+        WHERE k.position <= ${ACCOUNT_TOP_ADS}
+      `)) as unknown as AccountAdRow[])
+    );
 
     // Gasto por provincia ponderado; lo que no se puede asignar queda con province_id null
     const provinceSpendRes = await db.execute(sql`
@@ -2357,6 +2418,51 @@ export async function buildData() {
     path.join(GENERATED_DIR, 'meta.json'),
     stringifyPublicJson(MetaStatsSchema.parse(metaStatsData))
   );
+
+  // Fichas por cuenta anunciante
+  const accountDetails = buildAccounts({
+    accounts: advertisers.map((a) => ({
+      id: a.id,
+      platform: a.platform === 'google' ? 'google' : 'meta',
+      platformId: a.platformId,
+      name: a.name,
+      entityId: a.entityId,
+      verified: a.isOfficial || a.matchSource === 'verified',
+    })),
+    entityNames: new Map(rawEntities.map((e) => [e.id, e.name])),
+    months: accountMonthRows,
+    funders: accountFunderRows,
+    ads: accountAdRows,
+    readings: classifications.flatMap((c) => {
+      const ad = rawAdMap.get(c.rawAdId);
+      if (!ad) return [];
+      const metadata = c.metadata as {
+        evidenceQuote?: string;
+        modelVersion?: string;
+        targets?: Array<{ entity_id?: string; stance?: string; focus?: { evidence?: string; modelVersion?: string } }>;
+      } | null;
+      const focus = c.entityId ? readNeutralFocus(c.metadata, c.entityId) : null;
+      const focusDetail = focus
+        ? metadata?.targets?.find((t) => t.entity_id === c.entityId && t.stance === 'neutral')?.focus
+        : undefined;
+      return [{
+        ad_id: c.rawAdId,
+        advertiser_id: ad.advertiserId,
+        entity_id: c.entityId,
+        stance: c.stance,
+        focus,
+        quote: focusDetail?.evidence ?? metadata?.evidenceQuote ?? null,
+        model_version: focusDetail?.modelVersion ?? metadata?.modelVersion ?? null,
+        ...adSpend(ad),
+      }];
+    }),
+  });
+  const accountProblems = findAccountProblems(accountDetails);
+  if (accountProblems.length > 0) {
+    throw new Error(`No se publica, las fichas de cuentas se contradicen:\n- ${accountProblems.slice(0, 20).join('\n- ')}`);
+  }
+  await fs.writeFile(path.join(GENERATED_DIR, 'accounts.json'), stringifyPublicJson(accountDetails));
+  console.log(`Generadas ${accountDetails.length} fichas de cuentas (desde USD ${ACCOUNT_PAGE_MIN_USD}).`);
 
   // 9. Entity Detail JSONs with by_window support and linked third-party activity
   console.log(`Generando fichas para ${rawEntities.length} entidades con soporte multi-ventana y multi-moneda...`);

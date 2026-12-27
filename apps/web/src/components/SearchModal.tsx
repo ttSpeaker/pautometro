@@ -12,12 +12,19 @@ export interface SearchAccount {
   platform: 'google' | 'meta';
   platformId: string;
   name: string;
+  /** Entidad del catálogo a la que está vinculada con una fuente. */
+  entity: string | null;
+  /** Tiene ficha propia en el sitio. */
+  page: boolean;
 }
 
-interface Props {
+interface SearchIndex {
   entities: SearchEntity[];
   accounts: SearchAccount[];
 }
+
+const EMPTY_INDEX: SearchIndex = { entities: [], accounts: [] };
+type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface SearchResult {
   key: string;
@@ -60,7 +67,10 @@ function isEditable(target: EventTarget | null): boolean {
   );
 }
 
-export const SearchModal: React.FC<Props> = ({ entities, accounts }) => {
+export const SearchModal: React.FC = () => {
+  const [{ entities, accounts }, setIndex] = useState<SearchIndex>(EMPTY_INDEX);
+  const [status, setStatus] = useState<LoadStatus>('idle');
+  const statusRef = useRef<LoadStatus>('idle');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
@@ -68,7 +78,25 @@ export const SearchModal: React.FC<Props> = ({ entities, accounts }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
+    // El índice se descarga la primera vez que se abre el buscador
+    const load = async () => {
+      if (statusRef.current === 'loading' || statusRef.current === 'ready') return;
+      const update = (next: LoadStatus) => {
+        statusRef.current = next;
+        setStatus(next);
+      };
+      update('loading');
+      try {
+        const response = await fetch('/buscador.json');
+        if (!response.ok) throw new Error(String(response.status));
+        setIndex((await response.json()) as SearchIndex);
+        update('ready');
+      } catch {
+        update('error');
+      }
+    };
     const open = () => {
+      void load();
       const dialog = dialogRef.current;
       if (!dialog || dialog.open) return;
       setQuery('');
@@ -170,10 +198,10 @@ export const SearchModal: React.FC<Props> = ({ entities, accounts }) => {
           score,
           result: {
             key: `${account.platform}:${account.platformId}`,
-            href: getLibraryUrl(account),
-            external: true,
+            href: account.page ? `/cuenta/${account.platform}-${account.platformId}` : getLibraryUrl(account),
+            external: !account.page,
             name: account.name,
-            detail: `Sin verificar · ${account.platform === 'meta' ? 'Meta Ads' : 'Google Ads'}`,
+            detail: `${account.entity ? `Vinculada a ${account.entity}` : 'Sin afiliación verificada'} · ${account.platform === 'meta' ? 'Meta Ads' : 'Google Ads'}`,
           },
         });
       }
@@ -308,13 +336,17 @@ export const SearchModal: React.FC<Props> = ({ entities, accounts }) => {
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2"
         >
           {renderGroup('Entidades oficiales', entityResults, 0)}
-          {renderGroup('Cuentas sin afiliación verificada', accountResults, entityResults.length)}
+          {renderGroup('Cuentas anunciantes', accountResults, entityResults.length)}
         </div>
 
         <p role="status" className={total > 0 ? 'sr-only' : 'px-4 pb-6 pt-4 text-sm text-slate-600'}>
           {total > 0
             ? `${total} resultados`
-            : 'Sin coincidencias en el catálogo de entidades ni en las cuentas sin verificar publicadas en el sitio.'}
+            : status === 'ready'
+              ? 'Sin coincidencias en el catálogo de entidades ni en las cuentas publicadas en el sitio.'
+              : status === 'error'
+                ? 'No se pudo descargar el índice del buscador. Cerrar y volver a abrir para reintentar.'
+                : 'Cargando el índice del buscador.'}
         </p>
       </div>
     </dialog>

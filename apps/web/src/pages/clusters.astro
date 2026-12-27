@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import clustersData from '../../../../data/generated/clusters.json';
+import { accountPagesIn } from '../lib/accounts';
 import { ClustersDashboard } from '../components/ClustersDashboard';
 ---
 
@@ -15,6 +16,6 @@ import { ClustersDashboard } from '../components/ClustersDashboard';
 			</p>
 		</header>
 
-		<ClustersDashboard client:load initialData={clustersData} />
+		<ClustersDashboard client:load initialData={clustersData} accountPages={accountPagesIn(clustersData)} />
 	</div>
 </Layout>

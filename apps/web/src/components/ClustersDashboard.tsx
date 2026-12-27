@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AccountName } from './AccountName';
 import { useStore } from '@nanostores/react';
 import { $currency, $window, type TimeWindow } from '../stores/filterStore';
 import type { ClustersData } from '@gastos/shared';
@@ -6,6 +7,7 @@ import { ExportButton, type ExportRow } from './ExportButton';
 
 interface Props {
   initialData: ClustersData;
+  accountPages: string[];
 }
 
 export interface CommercialIntermediaryItem {
@@ -69,7 +71,8 @@ const WINDOW_LABELS: Record<TimeWindow, string> = {
   all: 'Histórico',
 };
 
-export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
+export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }) => {
+  const pages = useMemo(() => new Set(accountPages), [accountPages]);
   const currency = useStore($currency, { ssr: 'initial' });
   const activeWindow = useStore($window, { ssr: 'initial' });
 
@@ -381,7 +384,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
           {sortedMembers.map((m) => (
             <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
               <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
-                {m.name}
+                <AccountName id={m.advertiser_id} name={m.name} pages={pages} />
                 {m.is_official && (
                   <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
                     Oficial
@@ -550,7 +553,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                     </span>
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900 text-sm leading-tight break-words">
-                        {item.name}
+                        <AccountName id={item.advertiser_id} name={item.name} pages={pages} />
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-mono text-slate-500">
                         <span className="uppercase font-semibold text-slate-700">
@@ -638,7 +641,9 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                   <tr key={item.advertiser_id} className="hover:bg-slate-50 transition-colors">
                     <td className="py-3.5 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-900">{item.name}</div>
+                      <div className="font-semibold text-slate-900">
+                        <AccountName id={item.advertiser_id} name={item.name} pages={pages} />
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 text-center font-mono text-xs uppercase text-slate-600">
                       {item.platform}
@@ -728,7 +733,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                     </span>
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900 text-sm leading-tight break-words">
-                        {adv.name}
+                        <AccountName id={adv.id} name={adv.name} pages={pages} />
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
@@ -804,7 +809,9 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                   <tr key={adv.id} className="hover:bg-slate-50 transition-colors">
                     <td className="py-3.5 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-900">{adv.name}</div>
+                      <div className="font-semibold text-slate-900">
+                        <AccountName id={adv.id} name={adv.name} pages={pages} />
+                      </div>
                       {adv.official_url && (
                         <a
                           href={adv.official_url}
@@ -989,7 +996,9 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData }) => {
                     <tr key={pollster.advertiser_id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-3 px-3 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">{pollster.name}</div>
+                        <div className="font-semibold text-slate-900">
+                          <AccountName id={pollster.advertiser_id} name={pollster.name} pages={pages} />
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-center font-mono text-xs uppercase text-slate-600">
                         {pollster.platform}

@@ -297,3 +297,58 @@ export const MetaStatsSchema = z.object({
 });
 
 export type MetaStatsData = z.infer<typeof MetaStatsSchema>;
+
+/** Posición de un aviso frente al actor del que habla; las neutrales se abren según cómo lo deja la noticia. */
+export const ACCOUNT_STANCES = ['for', 'against', 'favourable', 'unfavourable', 'other', 'unread'] as const;
+export type AccountStance = (typeof ACCOUNT_STANCES)[number];
+
+export const AccountAdSchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  text: z.string().nullable(),
+  /** Primer aviso con este texto. */
+  date: z.string().nullable(),
+  ad_count: z.number(),
+  spend: SpendRangeValuesSchema,
+  /** Lectura automática del aviso. null: sin analizar, o no nombra a un actor del catálogo. */
+  reading: z
+    .object({
+      entity_id: z.string(),
+      entity_name: z.string(),
+      stance: z.enum(ACCOUNT_STANCES),
+      quote: z.string().nullable(),
+      model_version: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+/** Ficha pública de una cuenta anunciante. */
+export const AccountDetailSchema = z.object({
+  id: z.string(),
+  platform: z.enum(['google', 'meta']),
+  platform_id: z.string(),
+  name: z.string(),
+  official_url: z.string(),
+  entity: z.object({ id: z.string(), name: z.string() }).nullable(),
+  spend: SpendRangeValuesSchema,
+  ad_count: z.number(),
+  first_ad: z.string().nullable(),
+  last_ad: z.string().nullable(),
+  /** Financiadores que declaran sus avisos. name null: el aviso no lo informa. Solo Meta. */
+  funders: z.array(SpendRangeValuesSchema.extend({ name: z.string().nullable(), ad_count: z.number() })),
+  months: z.array(SpendRangeValuesSchema.extend({ month: z.string(), ad_count: z.number() })),
+  /** Avisos analizados, nombren o no a un actor del catálogo. */
+  analysed: SpendRangeValuesSchema.extend({ ad_count: z.number() }),
+  actors: z.array(
+    SpendRangeValuesSchema.extend({
+      entity_id: z.string(),
+      name: z.string(),
+      ad_count: z.number(),
+      stances: z.array(SpendRangeValuesSchema.extend({ stance: z.enum(ACCOUNT_STANCES), ad_count: z.number() })),
+    })
+  ),
+  top_ads: z.array(AccountAdSchema),
+});
+
+export type AccountAd = z.infer<typeof AccountAdSchema>;
+export type AccountDetail = z.infer<typeof AccountDetailSchema>;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { AccountName } from './AccountName';
 import { useStore } from '@nanostores/react';
 import * as echarts from 'echarts';
 import { $currency, $window } from '../stores/filterStore';
@@ -6,6 +7,7 @@ import type { OverviewData, TopAdvertiser, ThirdPartyActor, FunderKind } from '@
 
 interface Props {
   initialData: OverviewData;
+  accountPages: string[];
 }
 
 type TabType = 'political' | 'media' | 'state_org' | 'unverified';
@@ -64,7 +66,8 @@ const ELECTORAL_MILESTONES = [
   { month: '2025-10', label: '26 Oct · Legislativas Nacionales', short: 'Nacionales', level: 1 },
 ];
 
-export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
+export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) => {
+  const pages = useMemo(() => new Set(accountPages), [accountPages]);
   const currency = useStore($currency, { ssr: 'initial' });
   const activeWindow = useStore($window, { ssr: 'initial' });
   const [activeTab, setActiveTab] = useState<TabType>('political');
@@ -618,7 +621,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData }) => {
                               <span className="text-slate-400 text-xs font-normal">→</span>
                             </a>
                           ) : (
-                            <span className="font-semibold text-slate-900">{item.name}</span>
+                            <span className="font-semibold text-slate-900">
+                              <AccountName id={item.id} name={item.name} pages={pages} />
+                            </span>
                           )}
                           {item.official_url && (
                             <a

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import overviewData from '../../../../data/generated/overview.json';
+import { accountPagesIn } from '../lib/accounts';
 import { HomeDashboard } from '../components/HomeDashboard';
 ---
 
@@ -15,6 +16,6 @@ import { HomeDashboard } from '../components/HomeDashboard';
 			</p>
 		</header>
 
-		<HomeDashboard client:load initialData={overviewData} />
+		<HomeDashboard client:load initialData={overviewData} accountPages={accountPagesIn(overviewData)} />
 	</div>
 </Layout>

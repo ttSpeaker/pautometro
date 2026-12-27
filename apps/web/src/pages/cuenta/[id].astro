@@ -1,0 +1,28 @@
+---
+import type { AccountDetail } from '@gastos/shared';
+import Layout from '../../layouts/Layout.astro';
+import { AccountDashboard } from '../../components/AccountDashboard';
+import { loadAccounts } from '../../lib/accounts';
+
+export function getStaticPaths() {
+	return loadAccounts().map((account) => ({
+		params: { id: account.id.replace(':', '-') },
+		props: { account },
+	}));
+}
+
+interface Props {
+	account: AccountDetail;
+}
+
+const { account } = Astro.props;
+const number = new Intl.NumberFormat('es-AR');
+const platform = account.platform === 'meta' ? 'Meta' : 'Google';
+const description = `${account.name} en ${platform}: ${number.format(account.ad_count)} avisos políticos, entre USD ${number.format(account.spend.usd_min)} y USD ${number.format(account.spend.usd_max)} según los rangos oficiales.`;
+---
+
+<Layout title={`${account.name} | Cuenta anunciante | Pautómetro`} description={description}>
+	<div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+		<AccountDashboard client:load account={account} />
+	</div>
+</Layout>
