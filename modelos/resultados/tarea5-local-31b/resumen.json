@@ -1,0 +1,14 @@
+{
+ "modelo": "google/gemma-4-31b-qat",
+ "tam": 10,
+ "local": true,
+ "lotes": "60",
+ "avisos": 10,
+ "sin_respuesta": 0,
+ "citas_malas": 0,
+ "bucles": 0,
+ "usd": 0,
+ "entrada": 2939,
+ "salida": 762,
+ "segundos": 175
+}
