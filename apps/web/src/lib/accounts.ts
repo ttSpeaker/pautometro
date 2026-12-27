@@ -4,11 +4,14 @@ import type { AccountDetail } from '@gastos/shared';
 
 let cache: AccountDetail[] | null = null;
 
+/** Lee un JSON de data/generated. Por archivo y no con import: el chequeo de tipos corre sin esos datos. */
+export function readGenerated(name: string): unknown {
+	return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), '../../data/generated', name), 'utf-8'));
+}
+
 /** Fichas de cuentas generadas por build-data. Solo se usa en build. */
 export function loadAccounts(): AccountDetail[] {
-	cache ??= JSON.parse(
-		fs.readFileSync(path.resolve(process.cwd(), '../../data/generated/accounts.json'), 'utf-8')
-	) as AccountDetail[];
+	cache ??= readGenerated('accounts.json') as AccountDetail[];
 	return cache;
 }
 

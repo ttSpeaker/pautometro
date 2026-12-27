@@ -2,10 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { ClustersData, EntityData, OverviewData, TopAdvertiser } from '@gastos/shared';
 import type { SearchAccount, SearchEntity } from '../components/SearchModal';
-import { loadAccounts } from '../lib/accounts';
+import { loadAccounts, readGenerated } from '../lib/accounts';
 import catalog from '../../../../data/entities.json';
-import overviewJson from '../../../../data/generated/overview.json';
-import clustersJson from '../../../../data/generated/clusters.json';
 
 // Índice del buscador global: se arma en build con los mismos JSON del sitio y se descarga al abrirlo
 const TYPE_LABELS: Record<EntityData['type'], string> = {
@@ -29,8 +27,8 @@ const getJurisdiction = ({ id, name, type }: EntityData): string | null => {
 };
 
 const catalogEntities = catalog.entities as unknown as EntityData[];
-const overview = overviewJson as unknown as OverviewData;
-const clusters = clustersJson as unknown as ClustersData & {
+const overview = readGenerated('overview.json') as OverviewData;
+const clusters = readGenerated('clusters.json') as ClustersData & {
 	commercial_intermediaries?: Array<{ advertiser_id: string; name: string }>;
 };
 
