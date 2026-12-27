@@ -1,0 +1,20 @@
+modelos/resultados/prueba-a/enfoque-01.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/prueba-a/resumen.json
+  h_56caba9aebbab5 1-14
+modelos/resultados/prueba-b/enfoque-51.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/prueba-b/resumen.json
+  h_56caba9aebbab5 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a547a65c4cf0fd934c7c18e27595d581c8863286",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
