@@ -2,13 +2,13 @@
  "modelo": "google/gemma-4-26b-a4b-qat",
  "tam": 10,
  "local": true,
- "lotes": "60",
+ "lotes": "70",
  "avisos": 40,
- "sin_respuesta": 1,
- "citas_malas": 4,
+ "sin_respuesta": 0,
+ "citas_malas": 2,
  "bucles": 0,
  "usd": 0,
- "entrada": 15953,
- "salida": 3186,
- "segundos": 117
+ "entrada": 9769,
+ "salida": 2576,
+ "segundos": 85
 }
