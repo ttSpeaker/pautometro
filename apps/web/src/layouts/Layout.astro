@@ -20,10 +20,18 @@ const isStaticTimeWindow =
 	pathname.startsWith('/metodologia/');
 const showWindowControls = !isStaticTimeWindow;
 
+const NAV = [
+	{ href: '/', label: 'Portada' },
+	{ href: '/mapa', label: 'Mapa' },
+	{ href: '/clusters', label: 'Redes y cuentas' },
+	{ href: '/metodologia', label: 'Metodología' },
+];
+const isCurrent = (href: string) => pathname === href;
+
 ---
 
 <!doctype html>
-<html lang="es" class="scroll-smooth overflow-x-hidden">
+<html lang="es" class="scroll-smooth overflow-x-clip">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,7 +47,7 @@ const showWindowControls = !isStaticTimeWindow;
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={new URL(STATIC_OG_IMAGE, Astro.site || Astro.url.origin)} />
 	</head>
-	<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col selection:bg-[#111827] selection:text-white tabular-nums overflow-x-hidden">
+	<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col selection:bg-[#111827] selection:text-white tabular-nums overflow-x-clip">
 		<!-- Desktop Header (lg+) -->
 		<header class="hidden lg:block sticky top-0 z-50 bg-white border-b border-slate-200">
 			<div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -48,10 +56,9 @@ const showWindowControls = !isStaticTimeWindow;
 						Pautómetro
 					</a>
 					<nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
-						<a href="/" class="hover:text-slate-900 transition-colors">Portada</a>
-						<a href="/mapa" class="hover:text-slate-900 transition-colors">Mapa</a>
-						<a href="/clusters" class="hover:text-slate-900 transition-colors">Redes y Cuentas</a>
-						<a href="/metodologia" class="hover:text-slate-900 transition-colors">Metodología</a>
+						{NAV.map((item) => (
+							<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} class="hover:text-slate-900 transition-colors aria-[current=page]:font-bold aria-[current=page]:text-slate-900">{item.label}</a>
+						))}
 					</nav>
 				</div>
 				<div class="flex items-center gap-3">
@@ -71,46 +78,41 @@ const showWindowControls = !isStaticTimeWindow;
 			</div>
 		</header>
 
-		<!-- Mobile Header (< lg): 2 clean rows -->
-		<header class="lg:hidden bg-white border-b border-slate-200">
-			<!-- Row 1: Brand + horizontal scrollable nav links -->
-			<div class="px-4 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100">
-				<a href="/" class="font-extrabold text-base tracking-tight text-slate-900 whitespace-nowrap flex-shrink-0">
-					Pautómetro
-				</a>
-				<nav class="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-semibold text-slate-600 py-1">
-					<a href="/" class="hover:text-slate-900 transition-colors">Portada</a>
-					<a href="/mapa" class="hover:text-slate-900 transition-colors">Mapa</a>
-					<a href="/clusters" class="hover:text-slate-900 transition-colors">Redes y Cuentas</a>
-					<a href="/metodologia" class="hover:text-slate-900 transition-colors">Metodología</a>
-				</nav>
+		<!-- Celular: marca y buscador, navegación, y filtros que quedan fijos al bajar -->
+		<header class="lg:hidden bg-white border-b border-slate-200 px-4">
+			<div class="h-14 flex items-center justify-between gap-3">
+				<a href="/" class="font-extrabold text-lg tracking-tight text-slate-900">Pautómetro</a>
 				<button
 					type="button"
 					data-search-open
 					aria-haspopup="dialog"
-					class="flex-shrink-0 min-h-[40px] px-2.5 rounded border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+					class="min-h-[40px] px-3 rounded border border-slate-200 bg-white text-xs font-semibold text-slate-700"
 				>
 					Buscar
 				</button>
 			</div>
-			<!-- Row 2: Sticky full-width filter bar -->
-			<div class="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-1.5 flex items-center justify-between">
-				<HeaderControls client:load showWindowControls={showWindowControls} />
-			</div>
+			<nav class="flex justify-between text-[13px] font-medium text-slate-600">
+				{NAV.map((item) => (
+					<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} class="min-h-[40px] inline-flex items-center border-b-2 border-transparent aria-[current=page]:border-slate-900 aria-[current=page]:font-bold aria-[current=page]:text-slate-900">{item.label}</a>
+				))}
+			</nav>
 		</header>
-		
-		<main class="flex-grow w-full max-w-full overflow-x-hidden">
+		<div class="lg:hidden sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-1.5">
+			<HeaderControls client:load showWindowControls={showWindowControls} />
+		</div>
+
+		<main class="flex-grow w-full max-w-full overflow-x-clip">
 			<slot />
 		</main>
 
-		<footer class="border-t border-slate-200 bg-white mt-20">
+		<footer class="border-t border-slate-200 bg-white mt-12 sm:mt-20">
 			<div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 text-sm text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
 				<div>
 					<p class="font-semibold text-slate-900">Pautómetro · Argentina</p>
-					<p class="text-xs text-slate-500 mt-1">Plataforma cívica open-source basada en reportes oficiales de Meta y Google Ads.</p>
+					<p class="text-xs text-slate-500 mt-1">Proyecto cívico de código abierto, con datos oficiales de Meta y Google.</p>
 				</div>
 				<div class="flex items-center gap-4 text-xs">
-					<a href="/metodologia" class="underline hover:text-slate-900">Metodología y Fuentes</a>
+					<a href="/metodologia" class="underline hover:text-slate-900">Metodología y fuentes</a>
 					<span>•</span>
 					<a href="https://github.com/ttSpeaker/pautometro" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">GitHub</a>
 				</div>

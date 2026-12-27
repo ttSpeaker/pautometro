@@ -66,6 +66,9 @@ const ELECTORAL_MILESTONES = [
   { month: '2025-10', label: '26 Oct · Legislativas Nacionales', short: 'Nacionales', level: 1 },
 ];
 
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const formatMonth = (month: string) => `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(2, 4)}`;
+
 export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) => {
   const pages = useMemo(() => new Set(accountPages), [accountPages]);
   const currency = useStore($currency, { ssr: 'initial' });
@@ -73,9 +76,6 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
   const [activeTab, setActiveTab] = useState<TabType>('political');
   const [actorSort, setActorSort] = useState<Stance | 'total'>('total');
   const [isMobile, setIsMobile] = useState<boolean>(false);
-
-  const topChartRef = useRef<HTMLDivElement>(null);
-  const topChartInstance = useRef<echarts.ECharts | null>(null);
 
   const monthlyChartRef = useRef<HTMLDivElement>(null);
   const monthlyChartInstance = useRef<echarts.ECharts | null>(null);
@@ -148,6 +148,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
     return `ARS ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(Math.round(val))}`;
   };
 
+  const spendRange = (v: { usd_min: number; usd_max: number; ars_min: number; ars_max: number }) =>
+    currency === 'usd' ? `${formatMoney(v.usd_min)} – ${formatMoney(v.usd_max)}` : `${formatMoney(v.ars_min)} – ${formatMoney(v.ars_max)}`;
+
   const formatShort = (val: number) => {
     if (currency === 'usd') {
       if (val >= 1_000_000) return `USD ${(val / 1_000_000).toFixed(1)}M`;
@@ -175,7 +178,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
     const milestoneMarks = ELECTORAL_MILESTONES.filter((m) => months.includes(m.month)).map((m) => ({
       xAxis: m.month,
       label: {
-        formatter: isMobile ? m.short : m.label,
+        formatter: m.short,
         position: 'insideEndTop',
         distance: m.level === 2 ? (isMobile ? 28 : 36) : (isMobile ? 6 : 8),
         fontSize: isMobile ? 9 : 11,
@@ -200,7 +203,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
           const milestone = ELECTORAL_MILESTONES.find((m) => m.month === monthKey);
 
           let html = `<div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">`;
-          html += `<div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">Período: ${monthKey}</div>`;
+          html += `<div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">${formatMonth(monthKey)}</div>`;
           if (milestone) {
             html += `<div style="color: #64748B; font-weight: 600; margin-bottom: 6px;">Hito: ${milestone.label}</div>`;
           }
@@ -215,16 +218,18 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
         },
       },
       legend: {
-        data: ['Gasto Oficial Verificado', 'Pauta Sin Verificar'],
+        data: ['Cuentas verificadas', 'Cuentas sin verificar'],
         top: 0,
-        right: '4%',
-        textStyle: { color: '#334155', fontSize: 12, fontWeight: 'bold' },
+        left: 0,
+        itemWidth: 12,
+        itemHeight: 12,
+        textStyle: { color: '#334155', fontSize: 12 },
       },
       grid: {
         left: isMobile ? '2%' : '4%',
         right: isMobile ? '2%' : '4%',
         bottom: isMobile ? '12%' : '8%',
-        top: isMobile ? '24%' : '16%',
+        top: 56,
         containLabel: true,
       },
       xAxis: {
@@ -234,8 +239,8 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
         axisLabel: {
           color: '#64748B',
           fontSize: 11,
-          fontFamily: 'monospace',
-          rotate: isMobile ? 45 : 0,
+          formatter: formatMonth,
+          hideOverlap: true,
         },
       },
       yAxis: {
@@ -246,13 +251,12 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
         axisLabel: {
           color: '#64748B',
           fontSize: 11,
-          fontFamily: 'monospace',
           formatter: (v: number) => formatShort(v),
         },
       },
       series: [
         {
-          name: 'Gasto Oficial Verificado',
+          name: 'Cuentas verificadas',
           type: 'bar',
           stack: 'total',
           data: officialVals,
@@ -274,7 +278,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
             : {}),
         },
         {
-          name: 'Pauta Sin Verificar',
+          name: 'Cuentas sin verificar',
           type: 'bar',
           stack: 'total',
           data: unverifiedVals,
@@ -293,121 +297,6 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
     return () => window.removeEventListener('resize', handleResize);
   }, [monthlySeries, currency, isMobile]);
 
-  // 2. Renderizar Gráfico Horizontal Top 10 (Color Institucional #0F172A)
-  useEffect(() => {
-    if (!topChartRef.current) return;
-
-    if (!topChartInstance.current) {
-      topChartInstance.current = echarts.init(topChartRef.current);
-    }
-
-    const items = [...currentTabList].slice(0, 10).reverse();
-    const categories = items.map((item) =>
-      item.name.length > 34 ? `${item.name.slice(0, 32)}...` : item.name
-    );
-    const values = items.map((item) =>
-      currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint
-    );
-
-    const option: echarts.EChartsOption = {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        formatter: (params: any) => {
-          const p = Array.isArray(params) ? params[0] : params;
-          const idx = items.length - 1 - p.dataIndex;
-          const targetItem = currentTabList[idx];
-          if (!targetItem) return '';
-
-          const mid = currency === 'usd' ? targetItem.spend_usd_midpoint : targetItem.spend_ars_midpoint;
-          const min = currency === 'usd' ? targetItem.spend_usd_min : targetItem.spend_ars_min;
-          const max = currency === 'usd' ? targetItem.spend_usd_max : targetItem.spend_ars_max;
-
-          return `
-            <div style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 4px;">
-              <div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">${targetItem.name}</div>
-              <div style="color: #475569;">Estimado medio: <b>${formatMoney(mid)}</b></div>
-              <div style="color: #64748B; font-size: 11px;">Rango oficial: ${formatMoney(min)} – ${formatMoney(max)}</div>
-              <div style="color: #94A3B8; font-size: 11px; margin-top: 2px;">${new Intl.NumberFormat('es-AR').format(targetItem.ad_count)} anuncios registrados</div>
-            </div>
-          `;
-        },
-      },
-      grid: {
-        left: isMobile ? '2%' : '4%',
-        right: '4%',
-        bottom: '3%',
-        top: isMobile ? '4%' : '3%',
-        containLabel: !isMobile,
-      },
-      xAxis: {
-        type: 'value',
-        min: 0,
-        axisLine: { show: true, lineStyle: { color: '#E2E8F0' } },
-        splitLine: { lineStyle: { color: '#F1F5F9' } },
-        axisLabel: {
-          color: '#64748B',
-          fontSize: 11,
-          fontFamily: 'monospace',
-          formatter: (v: number) => formatShort(v),
-        },
-      },
-      yAxis: {
-        type: 'category',
-        data: categories,
-        show: !isMobile,
-        axisLine: { lineStyle: { color: '#E2E8F0' } },
-        axisTick: { show: false },
-        axisLabel: {
-          color: '#0F172A',
-          fontSize: 12,
-          fontWeight: 500,
-          width: 240,
-          overflow: 'truncate',
-        },
-      },
-      series: [
-        {
-          type: 'bar',
-          data: values,
-          barMaxWidth: isMobile ? 18 : 24,
-          itemStyle: {
-            color: '#0F172A', // Color institucional neutro único
-            borderRadius: 0,
-          },
-          emphasis: {
-            itemStyle: {
-              color: '#334155',
-            },
-          },
-          label: isMobile
-            ? {
-                show: true,
-                position: 'insideBottomLeft',
-                offset: [0, -14],
-                formatter: (p: any) => {
-                  const idx = items.length - 1 - p.dataIndex;
-                  return items[idx]?.name || '';
-                },
-                color: '#0F172A',
-                fontSize: 11,
-                fontWeight: 'bold',
-              }
-            : { show: false },
-        },
-      ],
-    };
-
-    topChartInstance.current.setOption(option);
-
-    const handleResize = () => {
-      topChartInstance.current?.resize();
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [currentTabList, currency, isMobile]);
-
   // Cálculos de KPIs
   const totalMid = currency === 'usd' ? stats.spend_usd_midpoint : stats.spend_ars_midpoint;
   const totalMin = currency === 'usd' ? stats.spend_usd_min : stats.spend_ars_min;
@@ -425,6 +314,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
   }));
   const fundersTotal = funders.reduce((sum, f) => sum + f.mid, 0);
 
+  const maxTabSpend = Math.max(...currentTabList.map((a) => (currency === 'usd' ? a.spend_usd_midpoint : a.spend_ars_midpoint)), 1);
   const maxActorTotal = Math.max(
     ...thirdPartyActors.map((a) => STANCES.reduce((sum, s) => sum + actorMid(a, s.id), 0)),
     1
@@ -434,46 +324,46 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
     <div className="space-y-12 sm:space-y-16">
       {/* 1. Franja de KPIs Unificada estilo Financial Times */}
       <section>
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 border-y border-slate-200 py-6 bg-white">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 border-y border-slate-200 py-2 md:py-5 bg-white">
           {/* KPI 1: Gasto Total */}
           <div className="px-4 sm:px-6 py-4 md:py-2">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              Gasto Total Estimado
+            <h3 className="text-xs font-semibold text-slate-500 mb-1">
+              Gasto total estimado
             </h3>
             <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight tabular-nums">
               {formatMoney(totalMid)}
             </p>
-            <p className="text-xs text-slate-500 mt-2 font-mono whitespace-nowrap">
+            <p className="text-xs text-slate-500 mt-2 whitespace-nowrap">
               Rango oficial: {formatMoney(totalMin)} – {formatMoney(totalMax)}
             </p>
           </div>
 
           {/* KPI 2: Anuncios Auditados */}
           <div className="px-4 sm:px-6 py-4 md:py-2">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              Anuncios Auditados
+            <h3 className="text-xs font-semibold text-slate-500 mb-1">
+              Avisos relevados
             </h3>
             <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight tabular-nums">
-              {new Intl.NumberFormat('es-AR').format(stats.total_creatives)}
+              {new Intl.NumberFormat('es-AR').format(stats.total_ads)}
             </p>
-            <p className="text-xs text-slate-500 mt-2 font-mono">
-              Sobre {new Intl.NumberFormat('es-AR').format(stats.total_ads)} anuncios reportados en plataformas
+            <p className="text-xs text-slate-500 mt-2">
+              Publicados en Meta y Google
             </p>
           </div>
 
-          {/* KPI 3: Pauta Sin Verificar */}
+          {/* KPI 3: Cuentas sin verificar */}
           <div className="px-4 sm:px-6 py-4 md:py-2">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-xs font-semibold text-amber-700 uppercase tracking-wider">
-                Pauta Sin Verificar
+              <h3 className="text-xs font-semibold text-amber-700">
+                Cuentas sin verificar
               </h3>
-              <span className="text-xs text-amber-700 font-bold font-mono">{unverifiedPct}% del total</span>
+              <span className="text-xs text-amber-700 font-bold">{unverifiedPct}% del total</span>
             </div>
             <p className="text-3xl sm:text-4xl font-extrabold text-amber-700 tracking-tight tabular-nums">
               {formatMoney(unverifiedMid)}
             </p>
-            <p className="text-xs text-slate-500 mt-2 font-mono">
-              Cuentas sin partido oficial registrado
+            <p className="text-xs text-slate-500 mt-2">
+              Cuentas sin vínculo probado con un partido, medio u organismo
             </p>
           </div>
         </div>
@@ -484,22 +374,22 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
             <div
               className="bg-slate-800 transition-all duration-300"
               style={{ width: `${verifiedPct}%` }}
-              title={`Gasto Oficial Verificado: ${verifiedPct}%`}
+              title={`Cuentas verificadas: ${verifiedPct}%`}
             />
             <div
               className="bg-amber-600 transition-all duration-300"
               style={{ width: `${unverifiedPct}%` }}
-              title={`Pauta Sin Verificar: ${unverifiedPct}%`}
+              title={`Cuentas sin verificar: ${unverifiedPct}%`}
             />
           </div>
           <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 mt-2 font-medium">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-slate-800 inline-block" />
-              Gasto Oficial Verificado: <b className="text-slate-800">{verifiedPct}%</b>
+              Cuentas verificadas: <b className="text-slate-800">{verifiedPct}%</b>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
-              Pauta Sin Verificar: <b className="text-amber-700">{unverifiedPct}%</b>
+              Cuentas sin verificar: <b className="text-amber-700">{unverifiedPct}%</b>
             </span>
           </div>
         </div>
@@ -510,10 +400,10 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
         <div className="border-b border-slate-100 pb-4 mb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Evolución Mensual de Inversión y Calendario Electoral
+              Gasto por mes y elecciones
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Inversión acumulada mensual oficial verificada vs. pauta sin afiliación, con los comicios clave de 2025.
+              Las líneas verticales marcan las elecciones de 2025.
             </p>
             {platformStart.google && platformStart.meta && (
               <p className="text-xs text-slate-500 mt-1">
@@ -521,9 +411,6 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
               </p>
             )}
           </div>
-          <span className="text-xs font-mono text-slate-400">
-            Líneas verticales: Hitos electorales
-          </span>
         </div>
 
         <div ref={monthlyChartRef} style={{ width: '100%', height: '340px' }} />
@@ -535,27 +422,27 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                Top 10 Inversión en Publicidad Digital
+                Quiénes más gastaron
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                {activeTab === 'political' && 'Espacios y candidatos consolidados por fuerza política.'}
-                {activeTab === 'media' && 'Medios periodísticos y editoriales con cobertura patrocinada.'}
-                {activeTab === 'state_org' && 'Organismos públicos nacionales, provinciales y municipales.'}
-                {activeTab === 'unverified' && 'Organizaciones, agencias y páginas sin afiliación partidaria oficial.'}
+                {activeTab === 'political' && 'Los diez espacios y candidatos con más gasto.'}
+                {activeTab === 'media' && 'Los diez medios con más gasto.'}
+                {activeTab === 'state_org' && 'Los diez organismos públicos con más gasto.'}
+                {activeTab === 'unverified' && 'Las diez organizaciones, agencias y páginas sin vínculo probado con más gasto.'}
               </p>
             </div>
 
             {/* Selector de Pestañas con scroll horizontal táctil */}
             <div
-              className="inline-flex rounded border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold overflow-x-auto max-w-full"
+              className="grid grid-cols-2 sm:flex rounded border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold"
               role="tablist"
             >
               {(
                 [
-                  { id: 'political', label: 'Espacios y Candidatos' },
+                  { id: 'political', label: 'Espacios y candidatos' },
                   { id: 'media', label: 'Medios' },
                   { id: 'state_org', label: 'Estado' },
-                  { id: 'unverified', label: 'Otros y Sin Verificar' },
+                  { id: 'unverified', label: 'Sin verificar' },
                 ] as Array<{ id: TabType; label: string }>
               ).map((tab) => (
                 <button
@@ -564,7 +451,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`min-h-[36px] px-3 py-1.5 rounded transition-all whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[40px] px-2 sm:px-3 py-1.5 rounded transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === tab.id ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -575,85 +462,46 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
           </div>
         </div>
 
-        {/* ECharts Chart Container */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 bg-[#FCFCFD]">
-          <div ref={topChartRef} style={{ width: '100%', height: '360px' }} />
-        </div>
-
-        {/* Tabla Detallada */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
-              <tr>
-                <th className="py-3 px-4 w-12 text-center">#</th>
-                <th className="py-3 px-4">Anunciante / Espacio</th>
-                <th className="py-3 px-4 text-center">Anuncios</th>
-                <th className="py-3 px-4 text-right">Inversión Estimada</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {currentTabList.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="py-8 text-center text-slate-500 text-sm">
-                    No se registraron anunciantes en este período.
-                  </td>
-                </tr>
-              ) : (
-                currentTabList.map((item, idx) => {
-                  const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
-                  const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
-                  const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
-
-                  const isLinkableEntity =
-                    item.entity_id && (activeTab === 'political' || activeTab === 'state_org' || activeTab === 'media');
-
-                  return (
-                    <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2">
-                          {isLinkableEntity ? (
-                            <a
-                              href={`/entidad/${item.entity_id}`}
-                              className="font-bold text-slate-900 hover:underline flex items-center gap-1"
-                            >
-                              {item.name}
-                              <span className="text-slate-400 text-xs font-normal">→</span>
-                            </a>
-                          ) : (
-                            <span className="font-semibold text-slate-900">
-                              <AccountName id={item.id} name={item.name} pages={pages} />
-                            </span>
-                          )}
-                          {item.official_url && (
-                            <a
-                              href={item.official_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
-                              title="Ver en centro de transparencia oficial"
-                            >
-                              Oficial
-                            </a>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-center text-slate-600 font-mono text-xs tabular-nums">
-                        {new Intl.NumberFormat('es-AR').format(item.ad_count)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="font-bold text-slate-900 text-base font-mono tabular-nums">{formatMoney(mid)}</div>
-                        <div className="text-xs text-slate-500 font-mono whitespace-nowrap">
-                          Rango oficial: {formatMoney(min)} – {formatMoney(max)}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+        {currentTabList.length === 0 ? (
+          <p className="py-8 text-center text-slate-500 text-sm">No se registraron anunciantes en este período.</p>
+        ) : (
+          <ol className="divide-y divide-slate-100">
+            {currentTabList.map((item, idx) => {
+              const mid = currency === 'usd' ? item.spend_usd_midpoint : item.spend_ars_midpoint;
+              const min = currency === 'usd' ? item.spend_usd_min : item.spend_ars_min;
+              const max = currency === 'usd' ? item.spend_usd_max : item.spend_ars_max;
+              return (
+                <li key={item.id} className="px-4 sm:px-6 py-3.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 flex items-baseline text-sm font-bold text-slate-900">
+                      <span className="w-6 flex-shrink-0 text-xs text-slate-500">{idx + 1}</span>
+                      {item.entity_id && activeTab !== 'unverified' ? (
+                        <a href={`/entidad/${item.entity_id}`} className="hover:underline">
+                          {item.name}
+                        </a>
+                      ) : (
+                        <AccountName id={item.id} name={item.name} pages={pages} />
+                      )}
+                    </span>
+                    <span className="text-sm font-bold text-slate-900 whitespace-nowrap">{formatMoney(mid)}</span>
+                  </div>
+                  <div className="ml-6 mt-1.5 h-2 bg-slate-100">
+                    <div className="h-full bg-slate-900" style={{ width: `${(mid / maxTabSpend) * 100}%` }} />
+                  </div>
+                  <div className="ml-6 mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500">
+                    <span>Rango oficial: {formatMoney(min)} – {formatMoney(max)}</span>
+                    <span>{item.ad_count.toLocaleString('es-AR')} avisos</span>
+                    {item.official_url && (
+                      <a href={item.official_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
+                        Ver en biblioteca oficial
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </section>
 
       {/* 4. Quién declara pagar los avisos de Meta */}
@@ -685,11 +533,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
                   <dd className="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">
                     {(f.mid / fundersTotal).toLocaleString('es-AR', { style: 'percent', maximumFractionDigits: 0 })}
                   </dd>
-                  <dd className="text-xs font-mono text-slate-700 tabular-nums">{formatMoney(f.mid)}</dd>
-                  <dd className="text-[11px] font-mono text-slate-500 tabular-nums">
+                  <dd className="text-xs text-slate-700 tabular-nums">{formatMoney(f.mid)}</dd>
+                  <dd className="text-xs text-slate-500 tabular-nums">
                     Rango oficial: {formatMoney(f.min)} – {formatMoney(f.max)}
                   </dd>
-                  <dd className="text-[11px] font-mono text-slate-500 tabular-nums">
+                  <dd className="text-xs text-slate-500 tabular-nums">
                     {f.account_count.toLocaleString('es-AR')} cuentas · {f.ad_count.toLocaleString('es-AR')} avisos
                   </dd>
                   <dd className="text-xs text-slate-500 mt-2 leading-relaxed">{FUNDERS[f.kind].detail}</dd>
@@ -708,9 +556,12 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
               Sobre quién pautan los terceros
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-              Gasto en avisos de Meta que tienen a cada actor como protagonista, según la postura del anunciante. Neutral reúne cobertura periodística y menciones sin elogio ni crítica explícitos; se divide según si lo que el aviso cuenta deja bien o mal parado al actor, algo que no equivale a una postura del anunciante. No incluye la pauta del propio actor, de su espacio ni del gobierno que encabeza. Quien gobierna y su gobierno se muestran juntos.
-            </p>
-            {coverageNote && <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">{coverageNote}</p>}
+              Gasto en avisos de Meta que tienen a cada actor como protagonista, según la postura del anunciante. Los montos son el punto medio del rango oficial.</p>
+            <details className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+              <summary className="cursor-pointer py-1 font-medium text-blue-700 hover:underline">Cómo se calcula</summary>
+              <p>Neutral reúne cobertura periodística y menciones sin elogio ni crítica explícitos; se divide según si lo que el aviso cuenta deja bien o mal parado al actor, algo que no equivale a una postura del anunciante. No incluye la pauta del propio actor, de su espacio ni del gobierno que encabeza. Quien gobierna y su gobierno se muestran juntos.</p>
+              {coverageNote && <p className="mt-1">{coverageNote}</p>}
+            </details>
           </div>
           <div className="inline-flex self-start rounded border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold max-w-full overflow-x-auto flex-shrink-0" role="group" aria-label="Ordenar por">
             {[{ id: 'total' as const, label: 'Total' }, ...STANCES].map((option) => (
@@ -741,7 +592,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
                 <li key={actor.id} className="py-4 space-y-2">
                   <div className="flex items-baseline justify-between gap-3">
                     <div className="flex items-baseline gap-2.5 min-w-0">
-                      <span className="font-mono text-xs font-bold text-slate-400 w-5 flex-shrink-0">{idx + 1}</span>
+                      <span className="text-xs font-bold text-slate-500 w-5 flex-shrink-0">{idx + 1}</span>
                       <span className="text-sm text-slate-500">
                         {actor.members.map((member, i) => (
                           <React.Fragment key={member.entity_id}>
@@ -753,7 +604,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
                         ))}
                       </span>
                     </div>
-                    <span className="font-mono font-bold text-sm text-slate-900 tabular-nums whitespace-nowrap">
+                    <span className="font-bold text-sm text-slate-900 tabular-nums whitespace-nowrap">
                       {formatMoney(total)}
                     </span>
                   </div>
@@ -765,44 +616,48 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
                       <div key={f.id} className={f.bar} style={{ width: `${(focusMid(actor, f.id) / maxActorTotal) * 100}%` }} />
                     ))}
                   </div>
-                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs font-mono">
-                    {STANCES.map((s) => {
-                      const v = actor[s.id];
-                      const [min, max] = currency === 'usd' ? [v.usd_min, v.usd_max] : [v.ars_min, v.ars_max];
-                      return (
-                        <div key={s.id}>
-                          <dt className={`inline ${s.text}`}>{s.label}: </dt>
-                          <dd className="inline font-bold text-slate-900 tabular-nums">{formatMoney(actorMid(actor, s.id))}</dd>
-                          <dd className="text-[11px] text-slate-500 tabular-nums">
-                            Rango: {formatMoney(min)} – {formatMoney(max)} · {v.ad_count.toLocaleString('es-AR')} {v.ad_count === 1 ? 'aviso' : 'avisos'}
-                          </dd>
-                        </div>
-                      );
-                    })}
+                  <dl className="grid grid-cols-3 gap-x-3 text-xs">
+                    {STANCES.map((s) => (
+                      <div key={s.id}>
+                        <dt className={s.text}>{s.label}</dt>
+                        <dd className="font-bold text-slate-900">{formatMoney(actorMid(actor, s.id))}</dd>
+                      </div>
+                    ))}
                   </dl>
-                  {actorMid(actor, 'neutral') > 0 && (
-                    <div className="border-l border-slate-200 pl-3 text-xs">
-                      <p className="text-slate-500">Dentro de lo neutral, cómo queda el actor en lo que el aviso cuenta:</p>
-                      <dl className="mt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-1 font-mono">
-                        {FOCUS.map((f) => {
-                          const v = actor.neutral_focus[f.id];
-                          const [min, max] = currency === 'usd' ? [v.usd_min, v.usd_max] : [v.ars_min, v.ars_max];
-                          return (
+                  <details className="text-xs text-slate-500">
+                    <summary className="cursor-pointer py-2 font-medium text-blue-700 hover:underline">Rangos oficiales y detalle de lo neutral</summary>
+                    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1">
+                      {STANCES.map((s) => {
+                        const v = actor[s.id];
+                        return (
+                          <div key={s.id}>
+                            <dt className={`inline ${s.text}`}>{s.label}: </dt>
+                            <dd className="inline">
+                              {spendRange(v)} · {v.ad_count.toLocaleString('es-AR')} {v.ad_count === 1 ? 'aviso' : 'avisos'}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                    {actorMid(actor, 'neutral') > 0 && (
+                      <>
+                        <p className="mt-3">Dentro de lo neutral, cómo queda el actor en lo que el aviso cuenta:</p>
+                        <dl className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                          {FOCUS.map((f) => (
                             <div key={f.id}>
-                              <dt className="text-slate-600">
-                                <span className={`inline-block w-2 h-2 mr-1.5 ${f.bar}`} aria-hidden="true" />
-                                {f.label}
+                              <dt className="inline text-slate-700">
+                                <span className={`inline-block w-2.5 h-2.5 mr-1.5 ${f.bar}`} aria-hidden="true" />
+                                {f.label}:{' '}
                               </dt>
-                              <dd className="font-bold text-slate-900 tabular-nums">{formatMoney(focusMid(actor, f.id))}</dd>
-                              <dd className="text-[11px] text-slate-500 tabular-nums">
-                                Rango: {formatMoney(min)} – {formatMoney(max)}
+                              <dd className="inline">
+                                <b className="text-slate-900">{formatMoney(focusMid(actor, f.id))}</b> ({spendRange(actor.neutral_focus[f.id])})
                               </dd>
                             </div>
-                          );
-                        })}
-                      </dl>
-                    </div>
-                  )}
+                          ))}
+                        </dl>
+                      </>
+                    )}
+                  </details>
                 </li>
               );
             })}

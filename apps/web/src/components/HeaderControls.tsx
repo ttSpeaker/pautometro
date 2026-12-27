@@ -34,30 +34,30 @@ export const HeaderControls: React.FC<HeaderControlsProps> = ({
 
   return (
     <div className="flex items-center justify-between w-full md:w-auto gap-2 sm:gap-3 text-xs">
-      {/* Selector de Moneda */}
+      {/* Moneda */}
       <div
         className="inline-flex rounded border border-slate-200 bg-slate-100 p-0.5 font-semibold tabular-nums"
         role="group"
-        aria-label="Selector de Moneda"
+        aria-label="Moneda"
       >
         <button
           type="button"
           onClick={() => handleCurrencySelect('usd')}
           aria-pressed={currency === 'usd'}
-          className={`min-h-[40px] px-2.5 py-1.5 rounded transition-all cursor-pointer ${
+          className={`min-h-[40px] px-2 sm:px-2.5 py-1.5 whitespace-nowrap rounded transition-all cursor-pointer ${
             currency === 'usd'
               ? 'bg-white text-slate-900 shadow-xs font-bold'
               : 'text-slate-600 hover:text-slate-900 font-medium'
           }`}
           title="Dólar MEP histórico en fecha del aviso"
         >
-          USD MEP
+          USD
         </button>
         <button
           type="button"
           onClick={() => handleCurrencySelect('ars')}
           aria-pressed={currency === 'ars'}
-          className={`min-h-[40px] px-2.5 py-1.5 rounded transition-all cursor-pointer ${
+          className={`min-h-[40px] px-2 sm:px-2.5 py-1.5 whitespace-nowrap rounded transition-all cursor-pointer ${
             currency === 'ars'
               ? 'bg-white text-slate-900 shadow-xs font-bold'
               : 'text-slate-600 hover:text-slate-900 font-medium'
@@ -77,10 +77,10 @@ export const HeaderControls: React.FC<HeaderControlsProps> = ({
         >
           {(
             [
-              { id: '7d', label: '7d' },
-              { id: '30d', label: '30d' },
-              { id: '90d', label: '90d' },
-              { id: 'all', label: 'Histórico' },
+              { id: '7d', label: '7 días' },
+              { id: '30d', label: '30 días' },
+              { id: '90d', label: '90 días' },
+              { id: 'all', label: 'Todo' },
             ] as Array<{ id: TimeWindow; label: string }>
           ).map((item) => {
             const isActive = activeWindow === item.id;
@@ -90,7 +90,7 @@ export const HeaderControls: React.FC<HeaderControlsProps> = ({
                 type="button"
                 onClick={() => handleWindowSelect(item.id)}
                 aria-pressed={isActive}
-                className={`min-h-[40px] px-2.5 py-1.5 rounded transition-all cursor-pointer whitespace-nowrap ${
+                className={`min-h-[40px] px-2 sm:px-2.5 py-1.5 whitespace-nowrap rounded transition-all cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'text-slate-600 hover:text-slate-900 font-medium'

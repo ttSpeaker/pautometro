@@ -245,7 +245,7 @@ export const SearchModal: React.FC = () => {
       <div role="group" aria-label={title}>
         <div
           aria-hidden="true"
-          className="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+          className="px-4 pt-3 pb-1 text-xs font-semibold text-slate-500"
         >
           {title}
         </div>

@@ -80,7 +80,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
     return (
       <ul className="mt-4 space-y-2">
         {periods.map((p) => (
-          <li key={p.label} className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[4.5rem_1fr_24rem] items-center gap-x-3 text-xs font-mono">
+          <li key={p.label} className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[4.5rem_1fr_24rem] items-center gap-x-3 text-xs">
             <span className="text-slate-600">{p.label}</span>
             <span className="h-3 bg-slate-100">
               <span className="block h-3 bg-slate-800" style={{ width: `${(pick(p).mid / max) * 100}%` }} />
@@ -100,9 +100,9 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span>
           <a href={`/entidad/${actor.entity_id}`} className="font-bold text-sm text-slate-900 hover:underline">{actor.name}</a>
-          <span className="text-xs font-mono text-slate-500 ml-2">{countAds(actor.ad_count)}</span>
+          <span className="text-xs text-slate-500 ml-2">{countAds(actor.ad_count)}</span>
         </span>
-        <span className="text-xs font-mono text-slate-500">
+        <span className="text-xs text-slate-500">
           <b className="text-sm text-slate-900">{money(pick(actor).mid)}</b> ({range(actor)})
         </span>
       </div>
@@ -120,7 +120,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
         {actor.stances.map((s) => (
           <li key={s.stance} className="inline-flex items-center gap-1.5">
             <span className={`w-2.5 h-2.5 ${STANCES[s.stance].bar}`} />
-            {STANCES[s.stance].label}: <b className="font-mono text-slate-900">{money(pick(s).mid)}</b>
+            {STANCES[s.stance].label}: <b className="text-slate-900">{money(pick(s).mid)}</b>
           </li>
         ))}
       </ul>
@@ -149,7 +149,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
   return (
     <div className="space-y-10">
       <header>
-        <p className="text-xs font-mono text-slate-500 mb-2">Cuenta anunciante · {isMeta ? 'Meta Ads' : 'Google Ads'}</p>
+        <p className="text-xs text-slate-500 mb-2">Cuenta anunciante · {isMeta ? 'Meta Ads' : 'Google Ads'}</p>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 break-words">{account.name}</h1>
         <p className="text-sm text-slate-700 mt-2">
           {account.entity ? (
@@ -175,19 +175,19 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
 
       <section className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-y border-slate-200 bg-white">
         <div className="px-4 sm:px-6 py-4">
-          <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Gasto estimado</h2>
+          <h2 className="text-xs font-semibold text-slate-500 mb-1">Gasto estimado</h2>
           <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{money(total)}</p>
-          <p className="text-xs text-slate-500 mt-1 font-mono">Rango oficial: {range(account.spend)}</p>
+          <p className="text-xs text-slate-500 mt-1">Rango oficial: {range(account.spend)}</p>
         </div>
         <div className="px-4 sm:px-6 py-4">
-          <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Avisos</h2>
+          <h2 className="text-xs font-semibold text-slate-500 mb-1">Avisos</h2>
           <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{integer.format(account.ad_count)}</p>
-          <p className="text-xs text-slate-500 mt-1 font-mono">
+          <p className="text-xs text-slate-500 mt-1">
             Iniciados del {formatDate(account.first_ad)} al {formatDate(account.last_ad)}
           </p>
         </div>
         <div className="px-4 sm:px-6 py-4">
-          <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Gasto analizado</h2>
+          <h2 className="text-xs font-semibold text-slate-500 mb-1">Gasto analizado</h2>
           <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{isMeta ? percent(share(account.analysed)) : 'No disponible'}</p>
           <p className="text-xs text-slate-500 mt-1">
             {isMeta ? `${countAds(account.analysed.ad_count)} leídos de manera automática` : 'Google no publica el texto de los avisos'}
@@ -204,9 +204,9 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
               <li key={funder.name ?? ''} className="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <span className="text-sm font-semibold text-slate-900 break-words min-w-0">
                   {funder.name ?? 'Sin financiador informado'}
-                  <span className="text-xs font-normal font-mono text-slate-500 ml-2">{countAds(funder.ad_count)}</span>
+                  <span className="text-xs font-normal text-slate-500 ml-2">{countAds(funder.ad_count)}</span>
                 </span>
-                <span className="text-xs font-mono text-slate-500 sm:text-right flex-shrink-0">
+                <span className="text-xs text-slate-500 sm:text-right flex-shrink-0">
                   <b className="text-sm text-slate-900">{money(pick(funder).mid)}</b> ({range(funder)})
                 </span>
               </li>
@@ -276,7 +276,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
         <ul className="divide-y divide-slate-100">
           {account.top_ads.map((ad) => (
             <li key={ad.id} className="py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs font-mono text-slate-500">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-500">
                 <span>
                   {ad.ad_count > 1 ? `${countAds(ad.ad_count)}, el primero del ${formatDate(ad.date)}` : formatDate(ad.date)}
                 </span>
@@ -297,7 +297,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
                     <span className={`font-semibold ${STANCES[ad.reading.stance].text}`}>{STANCES[ad.reading.stance].label}</span>
                   </p>
                   {ad.reading.quote && <p>Cita: “{ad.reading.quote}”</p>}
-                  {ad.reading.model_version && <p className="font-mono text-slate-500">Modelo: {ad.reading.model_version}</p>}
+                  {ad.reading.model_version && <p className="text-slate-500">Modelo: {ad.reading.model_version}</p>}
                 </div>
               )}
               <a href={ad.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-blue-700 hover:underline">

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export type ExportValue = string | number | boolean | null | undefined;
 export type ExportRow = Record<string, ExportValue>;
@@ -36,7 +36,13 @@ function downloadFile(content: string, mimeType: string, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const FORMATS = [
+  { id: 'csv', label: 'Planilla para Excel (CSV)' },
+  { id: 'json', label: 'Datos para programar (JSON)' },
+] as const;
+
 export const ExportButton: React.FC<Props> = ({ dataset, getRows, disabled = false }) => {
+  const [open, setOpen] = useState(false);
   const handleExport = (format: 'csv' | 'json') => {
     const rows = getRows();
     // en-CA produce YYYY-MM-DD
@@ -57,23 +63,39 @@ export const ExportButton: React.FC<Props> = ({ dataset, getRows, disabled = fal
 
   return (
     <div
-      role="group"
-      aria-label="Descargar datos"
-      className="inline-flex flex-shrink-0 divide-x divide-slate-200 rounded border border-slate-200 bg-white text-[11px] font-mono font-medium text-slate-600"
+      className="relative inline-block flex-shrink-0"
+      onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
     >
-      {(['csv', 'json'] as const).map((format) => (
-        <button
-          key={format}
-          type="button"
-          disabled={disabled}
-          onClick={() => handleExport(format)}
-          aria-label={`Descargar en ${format.toUpperCase()}`}
-          title={`Descargar en ${format.toUpperCase()}`}
-          className="min-h-[40px] md:min-h-[28px] px-2.5 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {format.toUpperCase()}
-        </button>
-      ))}
+      <button
+        type="button"
+        disabled={disabled}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="inline-flex min-h-[40px] md:min-h-[32px] items-center gap-1.5 rounded border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+      >
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11" />
+        </svg>
+        Descargar datos
+      </button>
+      {open && (
+        <div className="absolute left-0 sm:left-auto sm:right-0 z-20 mt-1 w-52 rounded border border-slate-300 bg-white py-1 text-xs">
+          {FORMATS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                handleExport(id);
+                setOpen(false);
+              }}
+              className="block min-h-[40px] w-full px-3 text-left text-slate-700 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { AccountName } from './AccountName';
 import { useStore } from '@nanostores/react';
 import { $currency, $window, type TimeWindow } from '../stores/filterStore';
 import type { ClustersData } from '@gastos/shared';
+import { useShowMore } from './useShowMore';
 import { ExportButton, type ExportRow } from './ExportButton';
 
 interface Props {
@@ -50,18 +51,18 @@ export interface PaidPollsterItem {
 
 export function classifyUnverifiedSubtype(name: string): string {
   if (/\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa|Greenpeace|AMET)\b/i.test(name)) {
-    return 'ONG / Sindicato / Coop';
+    return 'ONG, sindicato o cooperativa';
   }
   if (/\b(Municipalidad|Municipio|Comuna|Concejo)\b/i.test(name)) {
-    return 'Municipio / Estado local';
+    return 'Municipio';
   }
   if (/(\bA\.?\s*P\.?\b|\b(Alianza|Partido|Frente|Uni[oó]n)\b)/i.test(name)) {
-    return 'Alianza / Partido sin mapear';
+    return 'Partido fuera del catálogo';
   }
   if (/(\bS\.?R\.?L\.?\b|\bS\.?A\.?S\.?\b|\bS\.?A\.?\b|\b(Media|Consult|Iprospect|25WATTS)\b)/i.test(name)) {
-    return 'Agencia / Empresa';
+    return 'Agencia o empresa';
   }
-  return 'Página / Operador opaco';
+  return 'Página sin datos del titular';
 }
 
 const WINDOW_LABELS: Record<TimeWindow, string> = {
@@ -70,6 +71,41 @@ const WINDOW_LABELS: Record<TimeWindow, string> = {
   '90d': 'Últimos 90 días',
   all: 'Histórico',
 };
+
+const MemberList: React.FC<{
+  members: ClustersData['layer_a'][0]['members'];
+  currency: 'usd' | 'ars';
+  pages: Set<string>;
+  formatMoney: (val: number) => string;
+}> = ({ members, currency, pages, formatMoney }) => {
+  const [visible, showMore] = useShowMore(members, 5, ['cuenta', 'cuentas']);
+  return (
+    <>
+      <ul className="text-xs divide-y divide-slate-100 border-t border-slate-100">
+        {visible.map((m) => (
+          <li key={m.advertiser_id} className="py-2 flex justify-between items-baseline gap-3">
+            <span className="min-w-0 font-medium text-slate-800">
+              <AccountName id={m.advertiser_id} name={m.name} pages={pages} />
+              {m.is_official && <span className="ml-1.5 text-slate-500">(oficial)</span>}
+            </span>
+            <span className="text-slate-700 whitespace-nowrap">
+              {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {showMore && <div className="mt-2">{showMore}</div>}
+    </>
+  );
+};
+
+const SECTIONS = [
+  { id: 'redes', label: 'Redes' },
+  { id: 'agencias', label: 'Agencias' },
+  { id: 'sin-verificar', label: 'Sin verificar' },
+  { id: 'nombrados', label: 'Más nombrados' },
+  { id: 'encuestas', label: 'Encuestas' },
+];
 
 export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }) => {
   const pages = useMemo(() => new Set(accountPages), [accountPages]);
@@ -133,6 +169,12 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
   }, [totalGroupSpend, totalGroupAds]);
 
   // Sin monto en ARS de origen se exporta vacío, no la conversión aproximada de la vista
+  const [visibleA, moreA] = useShowMore(initialData.layer_a, 6, ['red', 'redes']);
+  const [visibleC, moreC] = useShowMore(initialData.layer_c, 6, ['grupo', 'grupos']);
+  const [visibleFirms, moreFirms] = useShowMore(commercialIntermediaries, 10, ['firma', 'firmas']);
+  const [visibleUnverified, moreUnverified] = useShowMore(currentUnverified, 10, ['cuenta', 'cuentas']);
+  const [visibleTargets, moreTargets] = useShowMore(emergingTargets, 6, ['nombre', 'nombres']);
+
   const getIntermediaryRows = (): ExportRow[] =>
     commercialIntermediaries.map((item, idx) => ({
       posicion: idx + 1,
@@ -368,11 +410,11 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               {renderClusterLabel(cl, layer)}
             </div>
             <div className="text-right flex-shrink-0">
-              <div className="font-bold text-sm font-mono text-slate-900 tabular-nums">
+              <div className="font-bold text-sm text-slate-900 tabular-nums">
                 {formatMoney(totalSpend)}
               </div>
-              <div className="text-[10px] text-slate-500 font-mono">
-                Monto total acumulado
+              <div className="text-xs text-slate-500">
+                Suma del grupo
               </div>
             </div>
           </div>
@@ -380,37 +422,28 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
             {relationText}
           </div>
         </div>
-        <ul className="mt-4 text-xs space-y-1.5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
-          {sortedMembers.map((m) => (
-            <li key={m.advertiser_id} className="pt-1.5 flex justify-between items-center">
-              <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
-                <AccountName id={m.advertiser_id} name={m.name} pages={pages} />
-                {m.is_official && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
-                    Oficial
-                  </span>
-                )}
-              </span>
-              <span className="font-mono text-slate-600 tabular-nums">
-                {formatMoney(currency === 'usd' ? m.spend_usd_midpoint : m.spend_ars_midpoint)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <MemberList members={sortedMembers} currency={currency} pages={pages} formatMoney={formatMoney} />
       </div>
     );
   };
 
   return (
-    <div className="space-y-12 sm:space-y-16">
+    <div className="space-y-10 sm:space-y-14">
+      <nav aria-label="Secciones de la página" className="flex flex-wrap gap-2">
+        {SECTIONS.map((section) => (
+          <a key={section.id} href={`#${section.id}`} className="inline-flex min-h-[40px] items-center rounded border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-400">
+            {section.label}
+          </a>
+        ))}
+      </nav>
       {/* 1. SECCIÓN SUPERIOR: Redes y coincidencias entre cuentas */}
-      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+      <section id="redes" className="scroll-mt-20 bg-white border border-slate-200 rounded p-4 sm:p-6">
         <div className="border-b border-slate-200 pb-4 mb-6">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Redes y Coincidencias entre Cuentas
+            Cuentas que coinciden entre sí
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Agrupaciones algorítmicas de anunciantes según dos capas complementarias: <b>Redes por Vínculo Directo</b> (mismo financiador declarado o textos idénticos con hasta 14 días de diferencia) y <b>Cuentas con Postura Similar</b> (pautan sobre los mismos actores con la misma postura). La segunda describe una coincidencia de contenido: no prueba coordinación ni financiamiento común.
+            Grupos armados de manera automática según lo que declaran y publican las cuentas. Hay dos tipos: con vínculo directo y con postura similar.
           </p>
         </div>
 
@@ -420,25 +453,26 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               Sin redes automáticas en la muestra actual
             </p>
             <p className="text-xs text-slate-500 max-w-2xl mx-auto">
-              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan financiador declarado, anuncios idénticos en una ventana de 14 días (Vínculo Directo), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Cuentas con Postura Similar).
+              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan financiador declarado, anuncios idénticos en una ventana de 14 días (vínculo directo), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Con postura similar).
             </p>
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Capa A: Redes por Vínculo Directo */}
+            {/* Capa A: Con vínculo directo */}
             {initialData.layer_a.length > 0 && (
               <div>
                 <div className="mb-3">
                   <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                    Redes por Vínculo Directo
+                    Con vínculo directo
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Cuentas con el mismo financiador declarado en Meta o con textos idénticos publicados con hasta 14 días de diferencia.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {initialData.layer_a.map((cl) => renderClusterCard(cl, 'a'))}
+                  {visibleA.map((cl) => renderClusterCard(cl, 'a'))}
                 </div>
+                {moreA && <div className="mt-4">{moreA}</div>}
               </div>
             )}
 
@@ -447,35 +481,36 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               <div>
                 <div className="mb-3">
                   <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                    Cuentas con Postura Similar
+                    Con postura similar
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Cuentas no oficiales cuyo gasto analizado se dirige a los mismos actores con la misma postura (mínimo 3 textos distintos por cuenta). No se conoce vínculo entre ellas.
+                    Cuentas no oficiales cuyo gasto analizado se dirige a los mismos actores con la misma postura (mínimo 3 textos distintos por cuenta). Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {initialData.layer_c.map((cl) => renderClusterCard(cl, 'c'))}
+                  {visibleC.map((cl) => renderClusterCard(cl, 'c'))}
                 </div>
+                {moreC && <div className="mt-4">{moreC}</div>}
               </div>
             )}
           </div>
         )}
       </section>
 
-      {/* 2. SECCIÓN INTERMEDIA: Dossier de Agencias e Intermediarios Comerciales */}
-      <section className="bg-white border border-slate-200 rounded overflow-hidden">
+      {/* 2. SECCIÓN INTERMEDIA: Dossier de Agencias y empresas que compran avisos */}
+      <section id="agencias" className="scroll-mt-20 bg-white border border-slate-200 rounded overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                Agencias e Intermediarios Comerciales
+                Agencias y empresas que compran avisos
               </h2>
               <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
                 Consultoras, productoras y agencias de medios (SRL, SAS, S.A.) que compran publicidad política a nombre propio en plataformas digitales.
               </p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
-              <span className="text-xs text-slate-400 font-mono">
+              <span className="text-xs text-slate-500">
                 Top {commercialIntermediaries.length} firmas comerciales
               </span>
               <ExportButton
@@ -490,35 +525,35 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
         {/* Franja de KPIs resumida del grupo */}
         <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-b border-slate-200 py-4 bg-slate-50/50">
           <div className="px-4 sm:px-6 py-2">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              Inversión Acumulada
+            <h3 className="text-xs font-semibold text-slate-500 mb-1">
+              Gasto estimado
             </h3>
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
               {formatMoney(totalGroupSpend)}
             </p>
-            <p className="text-xs text-slate-500 mt-1 font-mono">
-              Invertido por intermediarios comerciales
+            <p className="text-xs text-slate-500 mt-1">
+              Punto medio de los rangos oficiales
             </p>
           </div>
           <div className="px-4 sm:px-6 py-2">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              Firmas Detectadas
+            <h3 className="text-xs font-semibold text-slate-500 mb-1">
+              Firmas
             </h3>
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
               {commercialIntermediaries.length}
             </p>
-            <p className="text-xs text-slate-500 mt-1 font-mono">
+            <p className="text-xs text-slate-500 mt-1">
               Empresas registradas como compradores
             </p>
           </div>
           <div className="px-4 sm:px-6 py-2">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 whitespace-nowrap">
-              Ticket Promedio
+            <h3 className="text-xs font-semibold text-slate-500 mb-1 whitespace-nowrap">
+              Promedio por aviso
             </h3>
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
               {formatMoney(avgTicketGroup)} <span className="text-xs font-normal text-slate-500">/ aviso</span>
             </p>
-            <p className="text-xs text-slate-500 mt-1 font-mono">
+            <p className="text-xs text-slate-500 mt-1">
               Sobre {new Intl.NumberFormat('es-AR').format(totalGroupAds)} anuncios totales
             </p>
           </div>
@@ -526,7 +561,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
 
         {/* Vista Móvil (< 768px): Filas apiladas sin scroll horizontal */}
         <div className="md:hidden divide-y divide-slate-100">
-          {commercialIntermediaries.map((item, idx) => {
+          {visibleFirms.map((item, idx) => {
             const mid =
               currency === 'usd'
                 ? item.total_spend_usd
@@ -548,15 +583,15 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               <div key={item.advertiser_id} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="font-mono text-xs font-bold text-slate-400 mt-0.5 w-5 flex-shrink-0">
+                    <span className="text-xs font-bold text-slate-500 mt-0.5 w-5 flex-shrink-0">
                       #{idx + 1}
                     </span>
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900 text-sm leading-tight break-words">
                         <AccountName id={item.advertiser_id} name={item.name} pages={pages} />
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-mono text-slate-500">
-                        <span className="uppercase font-semibold text-slate-700">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs text-slate-500">
+                        <span className="capitalize font-semibold text-slate-700">
                           {item.platform}
                         </span>
                         <span>· {new Intl.NumberFormat('es-AR').format(item.ads_count)} avisos</span>
@@ -566,22 +601,20 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                   </div>
 
                   <div className="text-right flex-shrink-0">
-                    <div className="font-bold text-slate-900 font-mono text-sm tabular-nums">
+                    <div className="font-bold text-slate-900 text-sm tabular-nums">
                       {formatMoney(mid)}
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-mono whitespace-nowrap">
-                      Rango: {formatMoney(min)} – {formatMoney(max)}
                     </div>
                   </div>
                 </div>
+                <p className="pl-[30px] text-xs text-slate-500">Rango oficial: {formatMoney(min)} – {formatMoney(max)}</p>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
                   <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-[11px] text-slate-400 font-mono mr-0.5">Jurisdicciones:</span>
+                    <span className="text-xs text-slate-500 mr-0.5">Provincias:</span>
                     {item.top_regions.map((r) => (
                       <span
                         key={r}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"
                       >
                         {r}
                       </span>
@@ -606,20 +639,20 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
         {/* Vista Desktop (>= 768px): Tabla editorial completa */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
               <tr>
                 <th className="py-3 px-4 w-12 text-center">#</th>
-                <th className="py-3 px-4">Firma / Razón Social</th>
+                <th className="py-3 px-4">Firma</th>
                 <th className="py-3 px-4 text-center">Plataforma</th>
                 <th className="py-3 px-4 text-center">Anuncios</th>
-                <th className="py-3 px-4 text-right">Inversión Total</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">Ticket Promedio</th>
-                <th className="py-3 px-4">Jurisdicciones Principales</th>
-                <th className="py-3 px-4 text-center">Registro Oficial</th>
+                <th className="py-3 px-4 text-right">Gasto estimado</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">Promedio por aviso</th>
+                <th className="py-3 px-4">Provincias principales</th>
+                <th className="py-3 px-4 text-center">Registro oficial</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {commercialIntermediaries.map((item, idx) => {
+              {visibleFirms.map((item, idx) => {
                 const mid =
                   currency === 'usd'
                     ? item.total_spend_usd
@@ -639,27 +672,27 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
 
                 return (
                   <tr key={item.advertiser_id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3.5 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
+                    <td className="py-3.5 px-4 text-center text-slate-500 font-bold">{idx + 1}</td>
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-slate-900">
                         <AccountName id={item.advertiser_id} name={item.name} pages={pages} />
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-center font-mono text-xs uppercase text-slate-600">
+                    <td className="py-3.5 px-4 text-center text-xs capitalize text-slate-600">
                       {item.platform}
                     </td>
-                    <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600 tabular-nums">
+                    <td className="py-3.5 px-4 text-center text-xs text-slate-600 tabular-nums">
                       {new Intl.NumberFormat('es-AR').format(item.ads_count)}
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="font-bold text-slate-900 font-mono text-base tabular-nums">{formatMoney(mid)}</div>
-                      <div className="text-xs text-slate-500 font-mono whitespace-nowrap">
+                      <div className="font-bold text-slate-900 text-base tabular-nums">{formatMoney(mid)}</div>
+                      <div className="text-xs text-slate-500 whitespace-nowrap">
                         Rango: {formatMoney(min)} – {formatMoney(max)}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-slate-700 whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right text-slate-700 whitespace-nowrap">
                       <span className="font-semibold tabular-nums">{formatMoney(ticket)}</span>
-                      <span className="text-xs text-slate-400 ml-1 font-normal">/aviso</span>
+                      <span className="text-xs text-slate-500 ml-1 font-normal">/aviso</span>
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex flex-wrap gap-1">
@@ -673,7 +706,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                         ))}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-center font-mono">
+                    <td className="py-3.5 px-4 text-center">
                       {item.official_library_url && (
                         <a
                           href={item.official_library_url}
@@ -691,22 +724,23 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
             </tbody>
           </table>
         </div>
+        {moreFirms && <div className="p-3 border-t border-slate-100">{moreFirms}</div>}
       </section>
 
       {/* 3. SECCIÓN INFERIOR: Cuentas Sin Afiliación Verificada (Mobile Stacked + Desktop Table) */}
-      <section className="bg-white border border-slate-200 rounded overflow-hidden">
+      <section id="sin-verificar" className="scroll-mt-20 bg-white border border-slate-200 rounded overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                Top Cuentas y Páginas Sin Afiliación Verificada
+                Cuentas sin verificar con más gasto
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Anunciantes registrados en Meta y Google Ads sin partido oficial registrado, ordenados por volumen de inversión.
+                Anunciantes registrados en Meta y Google Ads sin vínculo probado con un partido, medio u organismo.
               </p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
-              <span className="text-xs text-slate-400 font-mono">{WINDOW_LABELS[activeWindow]} · {currency.toUpperCase()}</span>
+              <span className="text-xs text-slate-500">{WINDOW_LABELS[activeWindow]} · {currency.toUpperCase()}</span>
               <ExportButton
                 dataset="cuentas-sin-verificar"
                 getRows={getUnverifiedRows}
@@ -718,7 +752,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
 
         {/* Vista Móvil (< 768px): Filas apiladas sin scroll horizontal */}
         <div className="md:hidden divide-y divide-slate-100">
-          {currentUnverified.map((adv, idx) => {
+          {visibleUnverified.map((adv, idx) => {
             const mid = currency === 'usd' ? adv.spend_usd_midpoint : adv.spend_ars_midpoint;
             const min = currency === 'usd' ? adv.spend_usd_min : adv.spend_ars_min;
             const max = currency === 'usd' ? adv.spend_usd_max : adv.spend_ars_max;
@@ -728,7 +762,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               <div key={adv.id} className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="font-mono text-xs font-bold text-slate-400 mt-0.5 w-5 flex-shrink-0">
+                    <span className="text-xs font-bold text-slate-500 mt-0.5 w-5 flex-shrink-0">
                       #{idx + 1}
                     </span>
                     <div className="min-w-0">
@@ -736,13 +770,13 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                         <AccountName id={adv.id} name={adv.name} pages={pages} />
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                           {subtype}
                         </span>
-                        <span className="text-[11px] font-mono uppercase text-slate-500">
+                        <span className="text-xs capitalize text-slate-500">
                           {adv.platform}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-400">
+                        <span className="text-xs text-slate-500">
                           · {new Intl.NumberFormat('es-AR').format(adv.ad_count)} anuncios
                         </span>
                       </div>
@@ -750,14 +784,12 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                   </div>
 
                   <div className="text-right flex-shrink-0">
-                    <div className="font-bold text-slate-900 font-mono text-sm tabular-nums">
+                    <div className="font-bold text-slate-900 text-sm tabular-nums">
                       {formatMoney(mid)}
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-mono whitespace-nowrap">
-                      {formatMoney(min)} – {formatMoney(max)}
                     </div>
                   </div>
                 </div>
+                <p className="pl-[30px] text-xs text-slate-500">Rango oficial: {formatMoney(min)} – {formatMoney(max)}</p>
 
                 <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
                   {adv.official_url ? (
@@ -787,19 +819,19 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
         {/* Vista Desktop (>= 768px): Tabla tabular completa */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
               <tr>
                 <th className="py-3 px-4 w-12 text-center">#</th>
-                <th className="py-3 px-4">Nombre de la Página / Anunciante</th>
-                <th className="py-3 px-4">Subtipo de Actor</th>
+                <th className="py-3 px-4">Cuenta</th>
+                <th className="py-3 px-4">Tipo, según su nombre</th>
                 <th className="py-3 px-4 text-center">Plataforma</th>
                 <th className="py-3 px-4 text-center">Anuncios</th>
-                <th className="py-3 px-4 text-right">Inversión Estimada</th>
+                <th className="py-3 px-4 text-right">Gasto estimado</th>
                 <th className="py-3 px-4 text-center">Verificación</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {currentUnverified.map((adv, idx) => {
+              {visibleUnverified.map((adv, idx) => {
                 const mid = currency === 'usd' ? adv.spend_usd_midpoint : adv.spend_ars_midpoint;
                 const min = currency === 'usd' ? adv.spend_usd_min : adv.spend_ars_min;
                 const max = currency === 'usd' ? adv.spend_usd_max : adv.spend_ars_max;
@@ -807,7 +839,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
 
                 return (
                   <tr key={adv.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3.5 px-4 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
+                    <td className="py-3.5 px-4 text-center text-slate-500 font-bold">{idx + 1}</td>
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-slate-900">
                         <AccountName id={adv.id} name={adv.name} pages={pages} />
@@ -817,7 +849,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                           href={adv.official_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-blue-700 hover:underline font-mono inline-block mt-0.5"
+                          className="text-xs text-blue-700 hover:underline inline-block mt-0.5"
                         >
                           Ver registro en {adv.platform === 'meta' ? 'Meta' : 'Google'} &rarr;
                         </a>
@@ -828,15 +860,15 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                         {subtype}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-center font-mono text-xs uppercase text-slate-600">
+                    <td className="py-3.5 px-4 text-center text-xs capitalize text-slate-600">
                       {adv.platform}
                     </td>
-                    <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600 tabular-nums">
+                    <td className="py-3.5 px-4 text-center text-xs text-slate-600 tabular-nums">
                       {new Intl.NumberFormat('es-AR').format(adv.ad_count)}
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="font-bold text-slate-900 font-mono text-base tabular-nums">{formatMoney(mid)}</div>
-                      <div className="text-xs text-slate-500 font-mono whitespace-nowrap">
+                      <div className="font-bold text-slate-900 text-base tabular-nums">{formatMoney(mid)}</div>
+                      <div className="text-xs text-slate-500 whitespace-nowrap">
                         Rango oficial: {formatMoney(min)} – {formatMoney(max)}
                       </div>
                     </td>
@@ -859,54 +891,48 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
             </tbody>
           </table>
         </div>
+        {moreUnverified && <div className="p-3 border-t border-slate-100">{moreUnverified}</div>}
       </section>
 
-      {/* Radar de Actores Emergentes (No Catalogados) */}
-      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
+      {/* Los más nombrados fuera del catálogo */}
+      <section id="nombrados" className="scroll-mt-20 bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
         <div className="border-b border-slate-200 pb-3 sm:pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-              Radar de Actores Emergentes (No Catalogados)
+              Los más nombrados fuera del catálogo
             </h2>
-            <span className="text-xs text-slate-500 font-mono">
+            <span className="text-xs text-slate-500">
               Top 15 figuras y organismos detectados
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-            Candidatos locales, funcionarios y organismos públicos no incluidos en el catálogo oficial pero detectados por modelos de lenguaje natural al clasificar creatividades. El borde lateral indica la postura predominante de las campañas asociadas.
+            Dirigentes y organismos que aparecen en los avisos analizados y todavía no tienen ficha propia. Se muestra la postura que predomina.
           </p>
         </div>
 
         {emergingTargets.length === 0 ? (
-          <div className="py-8 text-center text-slate-500 text-xs font-mono">
+          <div className="py-8 text-center text-slate-500 text-xs">
             No se registran menciones a actores emergentes en este corte.
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {emergingTargets.map((target, idx) => {
+            {visibleTargets.map((target, idx) => {
               const spend =
                 currency === 'usd'
                   ? target.estimated_spend_usd
                   : target.estimated_spend_ars ?? target.estimated_spend_usd * 1200;
 
-              const stanceBorderColor =
-                target.dominant_stance === 'for'
-                  ? 'border-l-[#059669]'
-                  : target.dominant_stance === 'against'
-                    ? 'border-l-[#DC2626]'
-                    : 'border-l-[#64748B]';
-
               const stanceBadge =
                 target.dominant_stance === 'for' ? (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-[#059669] border border-emerald-200 whitespace-nowrap">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-[#059669] border border-emerald-200 whitespace-nowrap">
                     A favor
                   </span>
                 ) : target.dominant_stance === 'against' ? (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-[#DC2626] border border-red-200 whitespace-nowrap">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-red-50 text-[#DC2626] border border-red-200 whitespace-nowrap">
                     En contra
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-[#64748B] border border-slate-200 whitespace-nowrap">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-[#64748B] border border-slate-200 whitespace-nowrap">
                     Neutral
                   </span>
                 );
@@ -914,21 +940,21 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               return (
                 <div
                   key={target.name}
-                  className={`bg-slate-50/60 border border-slate-200/80 border-l-4 ${stanceBorderColor} p-3 sm:p-3.5 rounded-sm flex flex-col justify-between space-y-2`}
+                  className={`bg-slate-50/60 border border-slate-200 p-3 sm:p-3.5 rounded-sm flex flex-col justify-between space-y-2`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-mono text-xs text-slate-400 font-bold">#{idx + 1}</span>
-                      <span className="font-bold text-sm text-slate-900 truncate flex-1" title={target.name}>
+                      <span className="text-xs text-slate-500 font-bold">#{idx + 1}</span>
+                      <span className="font-bold text-sm text-slate-900 flex-1" title={target.name}>
                         {target.name}
                       </span>
                       {stanceBadge}
                     </div>
-                    <div className="flex items-baseline justify-between text-xs font-mono pt-1">
+                    <div className="flex items-baseline justify-between text-xs pt-1">
                       <span className="text-slate-500">Inversión estimada:</span>
                       <b className="text-slate-900 tabular-nums">{formatMoney(spend)}</b>
                     </div>
-                    <div className="flex items-baseline justify-between text-xs font-mono">
+                    <div className="flex items-baseline justify-between text-xs">
                       <span className="text-slate-500">Avisos detectados:</span>
                       <span className="text-slate-700 tabular-nums">
                         {new Intl.NumberFormat('es-AR').format(target.ads_count)}
@@ -937,9 +963,9 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                   </div>
 
                   {target.top_advertisers && target.top_advertisers.length > 0 && (
-                    <div className="pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 truncate">
-                      <span className="font-mono text-slate-400 block text-[10px] uppercase">Financiado por:</span>
-                      <span className="text-slate-700 font-medium truncate block" title={target.top_advertisers.join(', ')}>
+                    <div className="pt-2 border-t border-slate-200/60 text-xs text-slate-500">
+                      <span className="text-slate-500 block text-xs">Pagado por:</span>
+                      <span className="text-slate-700 font-medium block" title={target.top_advertisers.join(', ')}>
                         {target.top_advertisers.join(' · ')}
                       </span>
                     </div>
@@ -947,41 +973,58 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                 </div>
               );
             })}
+            {moreTargets && <div className="sm:col-span-2 lg:col-span-3">{moreTargets}</div>}
           </div>
         )}
       </section>
 
-      {/* Encuestas y Sondeos Pagos en Redes */}
-      <section className="bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
+      {/* Encuestas que se difunden con avisos pagos */}
+      <section id="encuestas" className="scroll-mt-20 bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
         <div className="border-b border-slate-200 pb-3 sm:pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-              Encuestas y Sondeos Pagos en Redes
+              Encuestas que se difunden con avisos pagos
             </h2>
-            <span className="text-xs text-slate-500 font-mono">
+            <span className="text-xs text-slate-500">
               Top 10 firmas de opinión pública
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-            Páginas y consultoras que pagan pauta publicitaria para captación de respuestas electorales, estudios de clima social y sondeos de imagen. Relevamiento de volumen, gasto y mensajes principales.
+            Páginas y consultoras que pagan avisos para conseguir respuestas a encuestas políticas o de opinión.
           </p>
         </div>
 
         {paidPollsters.length === 0 ? (
-          <div className="py-8 text-center text-slate-500 text-xs font-mono">
+          <div className="py-8 text-center text-slate-500 text-xs">
             No se registran anunciantes de sondeos en este corte.
           </div>
         ) : (
-          <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <>
+          <ul className="md:hidden divide-y divide-slate-100">
+            {paidPollsters.map((pollster) => (
+              <li key={pollster.advertiser_id} className="py-3 text-xs text-slate-600">
+                <div className="flex items-baseline justify-between gap-3 text-sm font-bold text-slate-900">
+                  <span className="min-w-0"><AccountName id={pollster.advertiser_id} name={pollster.name} pages={pages} /></span>
+                  <span className="whitespace-nowrap">{formatMoney(currency === 'usd' ? pollster.total_spend_usd : pollster.total_spend_ars ?? pollster.total_spend_usd * 1200)}</span>
+                </div>
+                <p className="mt-1">{pollster.ads_count.toLocaleString('es-AR')} avisos en <span className="capitalize">{pollster.platform}</span></p>
+                <p className="mt-1 italic">&ldquo;{pollster.sample_quote}&rdquo;</p>
+                <a href={pollster.official_library_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block py-1 text-blue-700 hover:underline">
+                  Ver registro &rarr;
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse min-w-[640px]">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-mono text-slate-500 uppercase tracking-wider bg-slate-50">
+                <tr className="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
                   <th className="py-3 px-3 w-10 text-center">#</th>
-                  <th className="py-3 px-3">Consultora / Página</th>
+                  <th className="py-3 px-3">Cuenta</th>
                   <th className="py-3 px-3 text-center">Plataforma</th>
                   <th className="py-3 px-3 text-center">Avisos</th>
                   <th className="py-3 px-3 text-right">Inversión</th>
-                  <th className="py-3 px-3">Muestra Textual</th>
+                  <th className="py-3 px-3">Texto de ejemplo</th>
                   <th className="py-3 px-3 text-center">Transparencia</th>
                 </tr>
               </thead>
@@ -994,19 +1037,19 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
 
                   return (
                     <tr key={pollster.advertiser_id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-3 text-center font-mono text-slate-400 font-bold">{idx + 1}</td>
+                      <td className="py-3 px-3 text-center text-slate-500 font-bold">{idx + 1}</td>
                       <td className="py-3 px-3">
                         <div className="font-semibold text-slate-900">
                           <AccountName id={pollster.advertiser_id} name={pollster.name} pages={pages} />
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-center font-mono text-xs uppercase text-slate-600">
+                      <td className="py-3 px-3 text-center text-xs capitalize text-slate-600">
                         {pollster.platform}
                       </td>
-                      <td className="py-3 px-3 text-center font-mono text-xs text-slate-600 tabular-nums">
+                      <td className="py-3 px-3 text-center text-xs text-slate-600 tabular-nums">
                         {new Intl.NumberFormat('es-AR').format(pollster.ads_count)}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">
                         {formatMoney(spend)}
                       </td>
                       <td className="py-3 px-3 max-w-xs text-xs text-slate-600 italic leading-snug">
@@ -1017,7 +1060,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                           href={pollster.official_library_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-blue-700 hover:underline font-mono inline-flex items-center gap-1"
+                          className="text-xs text-blue-700 hover:underline inline-flex items-center gap-1"
                         >
                           Ver registro &rarr;
                         </a>
@@ -1028,6 +1071,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </div>
