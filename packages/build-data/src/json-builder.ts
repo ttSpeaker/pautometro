@@ -1894,10 +1894,12 @@ export async function buildData() {
     `Cargados: ${advertisers.length} anunciantes, ${rawAdMap.size} anuncios clasificados (de ${creativeCounts.total_creatives} totales), ${classifications.length} clasificaciones.`
   );
 
-  // Un aviso retirado por Meta ya no muestra su texto: su postura no se puede auditar
-  classifications = classifications.filter(
-    (c) => !isPlatformBoilerplateText(rawAdMap.get(c.rawAdId)?.bodyText)
-  );
+  // Se omiten los avisos fuera del período publicado y los retirados por Meta,
+  // que ya no muestran su texto: su postura no se puede auditar
+  classifications = classifications.filter((c) => {
+    const ad = rawAdMap.get(c.rawAdId);
+    return ad !== undefined && !isPlatformBoilerplateText(ad.bodyText);
+  });
 
   const advMap = new Map<string, typeof advertisers[0]>();
   for (const a of advertisers) {
