@@ -36,7 +36,34 @@ export const DEFAULT_BROAD_SEARCH_TERMS = [
   'provincia',
 ] as const;
 
+/** Espera anunciada por Meta desde la que no tiene sentido reintentar en la misma corrida. */
+const MAX_WAIT_MINUTES = 5;
+
+/** Uso del cupo que Meta informa en cada respuesta: porcentaje consumido y minutos hasta recuperar el acceso. */
+export function parseMetaUsage(header: string | null): { percent: number; waitMinutes: number } {
+  const usage = { percent: 0, waitMinutes: 0 };
+  if (!header) return usage;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(header);
+  } catch {
+    return usage;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return usage;
+  for (const entry of Object.values(parsed).flat() as unknown[]) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const e = entry as Record<string, unknown>;
+    const num = (key: string): number => (typeof e[key] === 'number' ? (e[key] as number) : 0);
+    usage.percent = Math.max(usage.percent, num('call_count'), num('total_cputime'), num('total_time'));
+    usage.waitMinutes = Math.max(usage.waitMinutes, num('estimated_time_to_regain_access'));
+  }
+  return usage;
+}
+
 export class MetaAdsClient {
+  /** Motivo por el que ya no se le pide nada más a Meta en esta corrida. */
+  quotaStop: string | null = null;
+  private maxUsagePercent: number;
   private accessToken: string;
   private apiVersion: string;
   private baseUrl: string;
@@ -50,6 +77,7 @@ export class MetaAdsClient {
     this.baseUrl = config.baseUrl ?? 'https://graph.facebook.com';
     this.maxRetries = config.maxRetries ?? 3;
     this.initialBackoffMs = config.initialBackoffMs ?? 500;
+    this.maxUsagePercent = config.maxUsagePercent ?? Infinity;
     this.fetchFn = config.fetchFn ?? globalThis.fetch;
   }
 
@@ -88,6 +116,7 @@ export class MetaAdsClient {
   }
 
   async fetchWithRetry(url: URL): Promise<MetaAdsResponse> {
+    if (this.quotaStop) throw new Error(this.quotaStop);
     let attempt = 0;
 
     while (attempt <= this.maxRetries) {
@@ -104,6 +133,13 @@ export class MetaAdsClient {
         body.error?.code === 613 ||
         body.error?.code === 17 ||
         body.error?.error_subcode === 80004;
+
+      const usage = parseMetaUsage(response.headers.get('x-business-use-case-usage'));
+
+      if (isRateLimited && usage.waitMinutes > MAX_WAIT_MINUTES) {
+        this.quotaStop = `Meta rate limit: cupo agotado (${usage.percent}%), acceso estimado en ${usage.waitMinutes} minutos`;
+        throw new Error(this.quotaStop);
+      }
 
       if (isRateLimited) {
         if (attempt < this.maxRetries) {
@@ -126,6 +162,11 @@ export class MetaAdsClient {
         throw new Error(
           `Meta Graph API Error [${body.error.code}]: ${body.error.message}`
         );
+      }
+
+      // La página recién leída sirve; se corta antes de la siguiente para no agotar el cupo
+      if (usage.percent >= this.maxUsagePercent) {
+        this.quotaStop = `Meta rate limit: uso del cupo en ${usage.percent}%, se detiene antes de agotarlo`;
       }
 
       return body;

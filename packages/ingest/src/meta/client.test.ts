@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { MetaAdsClient, DEFAULT_BROAD_SEARCH_TERMS } from './client.js';
+import { MetaAdsClient, parseMetaUsage, DEFAULT_BROAD_SEARCH_TERMS } from './client.js';
 import { createMetaMockFetch, MOCK_ARGENTINA_ADS } from './mocks.js';
 
 describe('Meta Ads Client', () => {
@@ -196,6 +196,37 @@ describe('Meta Ads Client', () => {
     });
 
     await expect(client.getAdsPage()).rejects.toThrow('Meta API request failed after 2 retries');
+  });
+
+  const usageHeader = (percent: number, wait: number) => ({
+    'x-business-use-case-usage': JSON.stringify({
+      '1': [{ type: 'ads_archive', call_count: 3, total_cputime: 1, total_time: percent, estimated_time_to_regain_access: wait }],
+    }),
+  });
+
+  it('stops asking when Meta announces a long wait', async () => {
+    const fetchFn = vi.fn(async () =>
+      new Response(JSON.stringify({ error: { code: 613, message: 'rate limit' } }), { status: 400, headers: usageHeader(112, 995) })
+    );
+    const client = new MetaAdsClient({ accessToken: 'T', fetchFn, initialBackoffMs: 1 });
+    await expect(client.getAdsPage()).rejects.toThrow(/rate limit.*995 minutos/);
+    await expect(client.getAdsPage()).rejects.toThrow(/rate limit/);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the page that reaches the usage cap and stops before the next one', async () => {
+    const fetchFn = vi.fn(async () =>
+      new Response(JSON.stringify({ data: [{ id: 'x' }], paging: {} }), { status: 200, headers: usageHeader(81, 0) })
+    );
+    const client = new MetaAdsClient({ accessToken: 'T', fetchFn, maxUsagePercent: 80 });
+    expect((await client.getAdsPage()).data).toHaveLength(1);
+    await expect(client.getAdsPage()).rejects.toThrow(/81%/);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a missing or malformed usage header', () => {
+    expect(parseMetaUsage(null)).toEqual({ percent: 0, waitMinutes: 0 });
+    expect(parseMetaUsage('no es json')).toEqual({ percent: 0, waitMinutes: 0 });
   });
 
   it('backs off and retries on HTTP 429 status code', async () => {

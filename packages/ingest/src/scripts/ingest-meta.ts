@@ -106,14 +106,15 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   adsCollected: number;
   advertisersSaved: number;
   adsSaved: number;
+  /** La corrida se cortó por el cupo de Meta: el período quedó incompleto. */
+  quotaStop: string | null;
 }> {
   const token = process.env['META_ACCESS_TOKEN'];
   if (!token) {
     console.warn('⚠️ META_ACCESS_TOKEN no está definido en el entorno. Omitiendo ingesta de Meta.');
-    return { adsCollected: 0, advertisersSaved: 0, adsSaved: 0 };
+    return { adsCollected: 0, advertisersSaved: 0, adsSaved: 0, quotaStop: null };
   }
 
-  const client = options.client ?? new MetaAdsClient({ accessToken: token, maxRetries: 6, initialBackoffMs: 5000 });
   const db = getDb();
 
   // 1. Precargar tasas de cambio en memoria
@@ -161,6 +162,15 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   const dateMax = options.dateMax || process.env['META_DATE_MAX'] || undefined;
   // Carga histórica: hay más avisos por término que en la ventana diaria
   const historical = dateMax !== undefined && dateMax < META_PUBLISHED_FROM;
+  const client =
+    options.client ??
+    new MetaAdsClient({
+      accessToken: token,
+      maxRetries: 6,
+      initialBackoffMs: 5000,
+      // El cupo es el mismo que usa la carga diaria: la histórica no debe agotarlo
+      maxUsagePercent: historical ? 90 : undefined,
+    });
   const maxPages = options.maxPagesPerQuery ?? (historical ? 1000 : 100);
   const skipExisting = options.skipExisting ?? process.env['BACKFILL_SKIP_EXISTING'] === 'true';
 
@@ -389,6 +399,8 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     if (pendingHistory.length > 0) failures.push(...(await ingestPages(pendingHistory, META_COVERAGE_START, 'reintento')));
   }
 
+  if (client.quotaStop) reportProblem(`Meta: período incompleto. ${client.quotaStop}.`);
+
   // 6. Segundo intento para las páginas que fallaron por un motivo pasajero
   const missingCount = failures.filter((f) => f.missing).length;
   // Meta responde lo mismo ante una página borrada y ante un permiso perdido: muchas juntas no son páginas borradas
@@ -396,7 +408,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     reportProblem(`Meta: ${missingCount} páginas figuran como inexistentes; revisar los permisos del token.`);
   }
   const retryIds = failures.filter((f) => !f.missing).map((f) => f.id);
-  if (retryIds.length > 0) {
+  if (retryIds.length > 0 && !client.quotaStop) {
     console.log(`Reintentando ${retryIds.length} páginas sin respuesta...`);
     const still = (await ingestPages(retryIds, dateMin, 'reintento')).filter((f) => !f.missing);
     if (still.length > 0) {
@@ -434,6 +446,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     adsCollected: seenAdIds.size,
     advertisersSaved: totalAdvertisersSaved,
     adsSaved: totalAdsSaved,
+    quotaStop: client.quotaStop,
   };
 }
 
@@ -447,7 +460,9 @@ async function main() {
   console.log(`- Anuncios persistidos en raw_ads: ${result.adsSaved}`);
   console.log('='.repeat(80));
 
-  process.exit(0);
+  // Una carga histórica cortada debe figurar como fallida: nada la completa al día siguiente
+  const dateMax = process.env['META_DATE_MAX'];
+  process.exit(result.quotaStop && dateMax && dateMax < META_PUBLISHED_FROM ? 1 : 0);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

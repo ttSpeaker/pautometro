@@ -61,6 +61,8 @@ export interface MetaGraphError {
 }
 
 export interface MetaClientConfig {
+  /** Porcentaje del cupo de Meta desde el que se deja de pedir. Sin valor, no se corta. */
+  maxUsagePercent?: number | undefined;
   accessToken?: string | undefined;
   apiVersion?: string | undefined;
   baseUrl?: string | undefined;
