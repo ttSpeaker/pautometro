@@ -15,12 +15,12 @@ Usa el primer modelo descargado; para elegir otro, `--modelo "nombre que muestra
 
 ## Procesar lo que falta, de noche
 
-Con los dos modelos descargados y el servidor de LM Studio prendido:
+Con los dos modelos descargados, cargar a mano la 26B (contexto 16.000 y "thinking" apagado) y prender el servidor de LM Studio:
 
     git pull --rebase
     node modelos/noche.mjs
 
-La 26B lee los lotes 51 a 117 y después la 31B relee solo los avisos donde la 26B no coincide con DeepSeek o citó mal. Sube los resultados cada 10 lotes, únicamente la carpeta de resultados. Evita que la Mac entre en reposo; conviene dejarla enchufada y abierta. Si se corta, el mismo comando sigue donde quedó.
+El script usa el modelo ya cargado tal como está y solo carga por su cuenta la 31B cuando le toca. Si hay tres lotes seguidos con bucles, se detiene. La 26B lee los lotes 51 a 117 y después la 31B relee solo los avisos donde la 26B no coincide con DeepSeek o citó mal. Sube los resultados cada 10 lotes, únicamente la carpeta de resultados. Evita que la Mac entre en reposo; conviene dejarla enchufada y abierta. Si se corta, el mismo comando sigue donde quedó.
 
 ## Con OpenRouter
 

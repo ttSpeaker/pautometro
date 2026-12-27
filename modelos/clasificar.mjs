@@ -17,6 +17,7 @@ const { values: opt } = parseArgs({
     nombre: { type: 'string' },
     espera: { type: 'string', default: '600' },
     dudas: { type: 'string' },
+    'sin-pensar': { type: 'boolean', default: false },
   },
 });
 const local = /^https?:\/\/(localhost|127\.|192\.168\.|10\.)/.test(opt.url);
@@ -132,7 +133,7 @@ async function ask(ads, temperature) {
     max_tokens: 400 + ads.length * 260,
     messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
     response_format: { type: 'json_schema', json_schema: { name: 'enfoque', strict: true, schema: SCHEMA } },
-    ...(local ? { temperature, stream: true, stream_options: { include_usage: true } } : { provider: { require_parameters: true }, usage: { include: true }, reasoning: /gemini/.test(opt.modelo) ? { effort: 'low' } : { enabled: false } }),
+    ...(local ? { temperature, stream: true, stream_options: { include_usage: true }, ...(opt['sin-pensar'] ? { reasoning_effort: 'none' } : {}) } : { provider: { require_parameters: true }, usage: { include: true }, reasoning: /gemini/.test(opt.modelo) ? { effort: 'low' } : { enabled: false } }),
   };
   const res = await fetch(`${opt.url}/chat/completions`, {
     method: 'POST',
@@ -140,6 +141,11 @@ async function ask(ads, temperature) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(Number(opt.espera) * 1000),
   });
+  if (body.reasoning_effort && res.status === 400) {
+    // Esta versión del servidor no acepta el parámetro: se sigue sin él
+    opt['sin-pensar'] = false;
+    return ask(ads, temperature);
+  }
   const toMap = (text) => new Map(parseAnswers(text).map((a) => [a.n, a]));
   if (local && res.ok) return toMap(await readStream(res));
   const json = await res.json();

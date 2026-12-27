@@ -44,21 +44,40 @@ function upload(name) {
   console.log(push.status === 0 ? `Subido: ${name}` : `No se pudo subir; se reintenta después: ${push.stderr.trim()}`);
 }
 
-function pass(name, model, extra = []) {
+/** Un modelo que ya está cargado no se toca: así vale la configuración elegida a mano en LM Studio. */
+async function isLoaded(model) {
+  try {
+    const { models } = await (await fetch(new URL('/api/v1/models', opt.url))).json();
+    return models.some((m) => m.key === model && m.loaded_instances.length > 0);
+  } catch {
+    return false;
+  }
+}
+
+async function pass(name, model, extra = []) {
   const [from, to = from] = opt.lotes.split('-').map(Number);
   const files = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const isDone = (n) => fs.existsSync(path.join(DIR, 'resultados', name, `enfoque-${String(n).padStart(2, '0')}.jsonl`));
   const missing = files.filter((n) => !isDone(n));
   console.log(`\n${name}: faltan ${missing.length} lotes de ${files.length}`);
-  if (missing.length > 0) {
+  const loaded = await isLoaded(model);
+  if (loaded) console.log(`${model} ya estaba cargado: se usa como está`);
+  if (missing.length > 0 && !loaded) {
     lms('unload', '--all');
     if (!lms('load', model, '--context-length', '16000', '-y')) console.log('No se pudo cargar con lms; se usa lo que tenga abierto LM Studio');
   }
   let failed = 0;
+  let looping = 0;
   for (const [i, n] of missing.entries()) {
-    spawnSync(process.execPath, [path.join(DIR, 'clasificar.mjs'), '--url', opt.url, '--modelo', model, '--nombre', name, '--lotes', String(n), ...extra], { stdio: 'inherit' });
+    spawnSync(process.execPath, [path.join(DIR, 'clasificar.mjs'), '--url', opt.url, '--modelo', model, '--nombre', name, '--lotes', String(n), ...(loaded ? [] : ['--sin-pensar']), ...extra], { stdio: 'inherit' });
     failed = isDone(n) ? 0 : failed + 1;
     if (failed === 3) throw new Error('Tres lotes seguidos con error. Revisar que el servidor de LM Studio esté prendido.');
+    const summary = JSON.parse(fs.readFileSync(path.join(DIR, 'resultados', name, 'resumen.json'), 'utf8'));
+    looping = isDone(n) && (summary.bucles > 5 || summary.sin_respuesta > 5) ? looping + 1 : 0;
+    if (looping === 3) {
+      upload(name);
+      throw new Error('Tres lotes seguidos con bucles o avisos sin responder. Cargar el modelo a mano, con el "thinking" apagado, y repetir.');
+    }
     if ((i + 1) % PUSH_EVERY === 0) upload(name);
   }
   upload(name);
@@ -68,6 +87,6 @@ if (git('branch', '--show-current').stdout.trim() !== 'main' && !opt['sin-subir'
 // Evita que la Mac entre en reposo mientras dura este proceso
 if (process.platform === 'darwin') spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
 
-pass('tarea5-local-26b', opt.rapido);
-pass('tarea5-local-31b', opt.preciso, ['--dudas', `tarea5-local-26b,${CONTROL}`]);
+await pass('tarea5-local-26b', opt.rapido);
+await pass('tarea5-local-31b', opt.preciso, ['--dudas', `tarea5-local-26b,${CONTROL}`]);
 console.log('\nTerminado');
