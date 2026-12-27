@@ -13,6 +13,15 @@ Corre los mismos avisos de la tarea 5 (`gemini/TAREA-5-enfoque.md`) con distinto
 
 Usa el primer modelo descargado; para elegir otro, `--modelo "nombre que muestra LM Studio"`. Para una prueba corta, `--lotes 1-1`. Si se corta, el mismo comando sigue en el lote que falta.
 
+## Procesar lo que falta, de noche
+
+Con los dos modelos descargados y el servidor de LM Studio prendido:
+
+    git pull --rebase
+    node modelos/noche.mjs
+
+La 26B lee los lotes 51 a 117 y después la 31B relee solo los avisos donde la 26B no coincide con DeepSeek o citó mal. Sube los resultados cada 10 lotes, únicamente la carpeta de resultados. Evita que la Mac entre en reposo; conviene dejarla enchufada y abierta. Si se corta, el mismo comando sigue donde quedó.
+
 ## Con OpenRouter
 
     node modelos/clasificar.mjs --modelo google/gemma-4-31b-it --paralelo 3

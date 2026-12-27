@@ -2,12 +2,12 @@
  "modelo": "deepseek/deepseek-v4.1-flash",
  "tam": 40,
  "local": false,
- "lotes": "1-50",
- "avisos": 2000,
+ "lotes": "51-117",
+ "avisos": 2673,
  "sin_respuesta": 0,
- "citas_malas": 77,
- "usd": 0.1529,
- "entrada": 413904,
- "salida": 184853,
- "segundos": 75
+ "citas_malas": 130,
+ "usd": 0.1873,
+ "entrada": 647656,
+ "salida": 221060,
+ "segundos": 109
 }

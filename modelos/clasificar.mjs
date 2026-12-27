@@ -16,6 +16,7 @@ const { values: opt } = parseArgs({
     paralelo: { type: 'string', default: '1' },
     nombre: { type: 'string' },
     espera: { type: 'string', default: '600' },
+    dudas: { type: 'string' },
   },
 });
 const local = /^https?:\/\/(localhost|127\.|192\.168\.|10\.)/.test(opt.url);
@@ -103,10 +104,27 @@ async function ask(ads) {
   return new Map(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).respuestas.map((r) => [r.n, r]));
 }
 
+const readAnswers = (dir, file) =>
+  new Map(
+    fs.readFileSync(path.join(DIR, 'resultados', dir, file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).map((r) => [r.id, r.actores])
+  );
+
+/** Con --dudas a,b quedan solo los avisos donde a y b no coinciden, o donde la cita de a no es textual. */
+function onlyDoubts(ads, file) {
+  const [a, b] = opt.dudas.split(',').map((dir) => readAnswers(dir, file));
+  return ads.filter((ad) =>
+    ad.actores.some((_, i) => {
+      const x = a.get(ad.id)?.[i];
+      return !x || x.cita_invalida || x.enfoque !== b.get(ad.id)?.[i]?.enfoque;
+    })
+  );
+}
+
 async function runBatch(file) {
   const out = path.join(outDir, file);
   if (fs.existsSync(out)) return console.log(`${file}: ya estaba`);
-  const ads = fs.readFileSync(path.join(ROOT, 'gemini/entrada', file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const all = fs.readFileSync(path.join(ROOT, 'gemini/entrada', file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const ads = opt.dudas ? onlyDoubts(all, file) : all;
   const lines = [];
   for (let i = 0; i < ads.length; i += size) {
     const part = ads.slice(i, i + size);
@@ -143,7 +161,7 @@ async function runBatch(file) {
   }
   // Un lote sin ninguna respuesta no se guarda, así se puede reintentar
   const ok = lines.filter((l) => !l.endsWith('"actores":null}')).length;
-  if (ok > 0) fs.writeFileSync(out, `${lines.join('\n')}\n`);
+  if (ok > 0 || ads.length === 0) fs.writeFileSync(out, lines.map((l) => `${l}\n`).join(''));
   console.log(`${file}: ${ok} de ${ads.length} avisos`);
 }
 

@@ -14,6 +14,9 @@ const LIMIT = Number(process.env['FOCUS_LIMIT'] ?? 2000);
 const PER_BATCH = 40;
 const MAX_TEXT = 3000;
 const IN_DIR = path.join(ROOT, 'gemini/entrada');
+/** Con `--append` conserva los lotes existentes y agrega a continuación los textos que no están en ninguno. */
+const APPEND = process.argv.includes('--append');
+const isBatch = (file: string): boolean => /^enfoque-\d+\.jsonl$/.test(file);
 
 interface FocusRow {
   id: string;
@@ -22,6 +25,7 @@ interface FocusRow {
   body_text: string | null;
   usd: number;
   entity_ids: string[];
+  has_focus: boolean;
 }
 
 /** Textos de terceros que nombran a un actor sin tomar postura, de mayor a menor gasto. */
@@ -48,19 +52,29 @@ async function main(): Promise<void> {
     )
     SELECT id, name, title_text, body_text, usd,
       ARRAY(SELECT DISTINCT t->>'entity_id' FROM jsonb_array_elements(targets) t
-        WHERE t->>'stance' = 'neutral' AND t->>'entity_id' IS NOT NULL ORDER BY 1) AS entity_ids
+        WHERE t->>'stance' = 'neutral' AND t->>'entity_id' IS NOT NULL ORDER BY 1) AS entity_ids,
+      EXISTS (SELECT 1 FROM jsonb_array_elements(targets) t WHERE t->'focus' IS NOT NULL) AS has_focus
     FROM texts WHERE n = 1 ORDER BY usd DESC, id
   `)) as unknown as FocusRow[];
 
   const names = new Map(loadEntitiesJson().map((e) => [e.id, e.name]));
+  const batches = fs.readdirSync(IN_DIR).filter(isBatch);
+  const exported = new Set(
+    (APPEND ? batches : []).flatMap((f) =>
+      fs
+        .readFileSync(path.join(IN_DIR, f), 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => (JSON.parse(l) as { id: string }).id)
+    )
+  );
+  const offset = APPEND ? Math.max(0, ...batches.map((f) => Number(f.match(/\d+/)?.[0]))) : 0;
   const candidates = rows
     .map((r) => ({ ...r, entity_ids: r.entity_ids.filter((id) => names.has(id)) }))
-    .filter((r) => r.entity_ids.length > 0);
+    .filter((r) => r.entity_ids.length > 0 && !(APPEND && (r.has_focus || exported.has(r.id))));
   const selected = candidates.slice(0, LIMIT);
 
-  for (const f of fs.readdirSync(IN_DIR)) {
-    if (f.startsWith('enfoque-')) fs.rmSync(path.join(IN_DIR, f));
-  }
+  if (!APPEND) for (const f of batches) fs.rmSync(path.join(IN_DIR, f));
   for (let i = 0; i * PER_BATCH < selected.length; i++) {
     const lines = selected.slice(i * PER_BATCH, (i + 1) * PER_BATCH).map((r) =>
       JSON.stringify({
@@ -71,7 +85,7 @@ async function main(): Promise<void> {
         actores: r.entity_ids.map((id) => ({ entity_id: id, nombre: names.get(id) })),
       })
     );
-    fs.writeFileSync(path.join(IN_DIR, `enfoque-${String(i + 1).padStart(2, '0')}.jsonl`), `${lines.join('\n')}\n`);
+    fs.writeFileSync(path.join(IN_DIR, `enfoque-${String(offset + i + 1).padStart(2, '0')}.jsonl`), `${lines.join('\n')}\n`);
   }
 
   const total = (list: Array<{ usd: number }>) => Math.round(list.reduce((acc, r) => acc + r.usd, 0));
