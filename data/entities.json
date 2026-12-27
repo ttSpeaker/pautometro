@@ -37,9 +37,20 @@
           "AR09565928303282356225",
           "AR06152909065224716289"
         ],
-        "meta": []
+        "meta": [
+          "443075912216987"
+        ]
       },
-      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos"
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos",
+      "campaign_accounts": [
+        {
+          "platform": "meta",
+          "id": "705181952676939",
+          "name": "Alianza La Libertad Avanza VL",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Alianza La Libertad Avanza / PRO». La Cámara Nacional Electoral registra a ALIANZA LA LIBERTAD AVANZA en Buenos Aires para las elecciones generales de 2025."
+        }
+      ]
     },
     {
       "id": "fuerza-patria",
@@ -65,6 +76,125 @@
           "name": "Performance Online",
           "evidence_url": "https://www.bloomberglinea.com/2023/08/11/a-dias-de-las-paso-que-fuerza-politica-invirtio-mas-en-publicidad-en-google/",
           "evidence_note": "Bloomberg Línea, 11/08/2023: «la consultora Performance Online, que publicitó para Unión por la Patria»."
+        },
+        {
+          "platform": "meta",
+          "id": "1439011312989701",
+          "name": "Jorge Taiana",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «FUERZA PATRIA PBA A. P. - ALIANZA». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "219322974826890",
+          "name": "Juan Manuel Urtubey",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Salta». La Cámara Nacional Electoral registra a FUERZA PATRIA en Salta para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "255425604594790",
+          "name": "Itai Hagman",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Ciudad». La Cámara Nacional Electoral registra a FUERZA PATRIA en Capital Federal para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "655265121011408",
+          "name": "Fuerza Patria PBA",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria PBA». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "761688977018905",
+          "name": "Fuerza Patria Pilar",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Pilar». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "105174467870",
+          "name": "Mariano Recalde",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Ciudad / Mariano Recalde». La Cámara Nacional Electoral registra a FUERZA PATRIA en Capital Federal para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "725939600607484",
+          "name": "Fuerza Patria TDF",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «FUERZA PATRIA A. P. - ALIANZA / Fueza Patria TDF / GOOD PEOPLE STUDIO LLC». La Cámara Nacional Electoral registra a FUERZA PATRIA en Tierra del Fuego para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "113384436026702",
+          "name": "Caren Tepp",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Santa Fe». La Cámara Nacional Electoral registra a FUERZA PATRIA en Santa Fe para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "822469940942761",
+          "name": "Fuerza Patria Buenos Aires",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Buenos Aires». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "748949024959662",
+          "name": "Fuerza Patria Lomas",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Lomas». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "103855342712624",
+          "name": "Fuerza Patria Chaco",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria». La Cámara Nacional Electoral registra a FRENTE FUERZA PATRIA en Chaco para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "110538554172162",
+          "name": "silviasapag",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «FUERZA PATRIA A. P. - ALIANZA / silviasapag». La Cámara Nacional Electoral registra a FUERZA PATRIA en Neuquén para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "664551193418570",
+          "name": "Fuerza Patria en PBA",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria PBA». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "712928445235830",
+          "name": "Fuerza Patria La Plata",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria La Plata». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "730928756776668",
+          "name": "Beatriz Gentile",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Beatriz Gentile / FUERZA PATRIA A. P. - ALIANZA». La Cámara Nacional Electoral registra a FUERZA PATRIA en Neuquén para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "751374481387924",
+          "name": "Fuerza Patria San Martín",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria SM». La Cámara Nacional Electoral registra a FUERZA PATRIA en Buenos Aires para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "101080938435767",
+          "name": "Fernando Monguillot",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Fuerza Patria Catamarca». La Cámara Nacional Electoral registra a FUERZA PATRIA en Catamarca para las elecciones generales de 2025."
         }
       ],
       "official_accounts": {
@@ -76,7 +206,14 @@
           "AR00397208505498468353",
           "AR08762597809217077249"
         ],
-        "meta": []
+        "meta": [
+          "722025787658415",
+          "731983616664620",
+          "632223879967592",
+          "699621086575748",
+          "411252472066055",
+          "798756359981457"
+        ]
       },
       "evidence_url": "https://adstransparency.google.com/advertiser/AR07274708712818737153?region=AR"
     },
@@ -153,7 +290,16 @@
         ],
         "meta": []
       },
-      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas"
+      "evidence_url": "https://www.argentina.gob.ar/partidos-politicos/cartas-organicas",
+      "campaign_accounts": [
+        {
+          "platform": "meta",
+          "id": "135779886495396",
+          "name": "Ramón Javier Mestre",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Ramón Javier Mestre / Unión Cívica Radical Córdoba». La Cámara Nacional Electoral registra a UNION CIVICA RADICAL en Córdoba para las elecciones generales de 2025."
+        }
+      ]
     },
     {
       "id": "juntos-por-el-cambio",
@@ -204,9 +350,22 @@
           "AR09269184322697428993",
           "AR08133002418767003649"
         ],
-        "meta": []
+        "meta": [
+          "835632069626546",
+          "770745482797072",
+          "364952833851403"
+        ]
       },
-      "evidence_url": "https://adstransparency.google.com/advertiser/AR03526384874065756161?region=AR"
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR03526384874065756161?region=AR",
+      "campaign_accounts": [
+        {
+          "platform": "meta",
+          "id": "138240873247312",
+          "name": "Gabriel Pradines",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Alianza Provincias Unidas - Defendamos Mendoza A.P. - Alianza / Gabriel Pradines». La Cámara Nacional Electoral registra a ALIANZA DEFENDAMOS MENDOZA - PROVINCIAS UNIDAS en Mendoza para las elecciones generales de 2025."
+        }
+      ]
     },
     {
       "id": "hacemos-por-nuestro-pais",
@@ -334,7 +493,16 @@
         "google": ["AR14407005432612651009"],
         "meta": []
       },
-      "evidence_url": "https://adstransparency.google.com/advertiser/AR14407005432612651009?region=AR"
+      "evidence_url": "https://adstransparency.google.com/advertiser/AR14407005432612651009?region=AR",
+      "campaign_accounts": [
+        {
+          "platform": "meta",
+          "id": "757963881217569",
+          "name": "Natalia de la Sota",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Defendamos Córdoba». La Cámara Nacional Electoral registra a DEFENDAMOS CORDOBA en Córdoba para las elecciones generales de 2025."
+        }
+      ]
     },
     {
       "id": "frente-de-izquierda",
@@ -346,7 +514,107 @@
         "google": [],
         "meta": []
       },
-      "evidence_url": "https://es.wikipedia.org/wiki/Frente_de_Izquierda_y_de_Trabajadores_-_Unidad"
+      "evidence_url": "https://es.wikipedia.org/wiki/Frente_de_Izquierda_y_de_Trabajadores_-_Unidad",
+      "campaign_accounts": [
+        {
+          "platform": "meta",
+          "id": "513899261972162",
+          "name": "Frente de Izquierda FIT",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "158263674721878",
+          "name": "Micaela Blanco Minoli",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "1642712085944827",
+          "name": "Alejandro Vilca",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "257679404318059",
+          "name": "Liliana Olivero",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda Córdoba / Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "417293091784162",
+          "name": "Romina Del Plá",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "438942059479338",
+          "name": "Izquierda Socialista",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "1672892756263757",
+          "name": "Juan Carlos Giordano",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "836721716420200",
+          "name": "Lautaro Jimenez",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "107478842431680",
+          "name": "Ana Paredes Landman",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «MST en el Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "231169830377923",
+          "name": "Gabriel Solano",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "820635981136078",
+          "name": "Izquierda Socialista Neuquén Frente de Izquierda Unidad",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "719550881252311",
+          "name": "Josué Plevich",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "1138036476342620",
+          "name": "Mercedes Trimarchi",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        },
+        {
+          "platform": "meta",
+          "id": "1441718632804266",
+          "name": "Izquierda Socialista de Santa Cruz",
+          "evidence_url": "https://www.electoral.gob.ar/nuevo/paginas/datos/plataformas_generales_2025.php",
+          "evidence_note": "Sus avisos de la campaña 2025 declaran como financiador a «Frente de Izquierda Unidad». La Cámara Nacional Electoral registra a FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD en 18 distritos para las elecciones generales de 2025."
+        }
+      ]
     },
     {
       "id": "pts",
@@ -405,7 +673,10 @@
       "aliases": ["Milei", "Presidente Milei", "Javier Milei"],
       "parent_entity_id": "la-libertad-avanza",
       "governs_entity_id": "gobierno-nacional",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "karina-milei",
@@ -413,7 +684,10 @@
       "type": "person",
       "aliases": ["Karina Milei"],
       "parent_entity_id": "la-libertad-avanza",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "victoria-villarruel",
@@ -421,7 +695,10 @@
       "type": "person",
       "aliases": ["Villarruel", "Victoria Villarruel"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "patricia-bullrich",
@@ -429,7 +706,10 @@
       "type": "person",
       "aliases": ["Bullrich", "Patricia Bullrich"],
       "parent_entity_id": "la-libertad-avanza",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "manuel-adorni",
@@ -437,7 +717,10 @@
       "type": "person",
       "aliases": ["Adorni", "Manuel Adorni"],
       "parent_entity_id": "la-libertad-avanza",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "cristina-kirchner",
@@ -445,7 +728,10 @@
       "type": "person",
       "aliases": ["CFK", "Cristina Kirchner", "Cristina Fernández", "Cristina"],
       "parent_entity_id": "fuerza-patria",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "axel-kicillof",
@@ -454,7 +740,10 @@
       "aliases": ["Kicillof", "Axel Kicillof"],
       "parent_entity_id": "fuerza-patria",
       "governs_entity_id": "gobierno-pba",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "sergio-massa",
@@ -462,7 +751,10 @@
       "type": "person",
       "aliases": ["Massa", "Sergio Massa"],
       "parent_entity_id": "fuerza-patria",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "juan-grabois",
@@ -470,7 +762,10 @@
       "type": "person",
       "aliases": ["Grabois", "Juan Grabois"],
       "parent_entity_id": "fuerza-patria",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "mauricio-macri",
@@ -478,7 +773,10 @@
       "type": "person",
       "aliases": ["Macri", "Mauricio Macri"],
       "parent_entity_id": "pro",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "jorge-macri",
@@ -487,7 +785,10 @@
       "aliases": ["Jorge Macri"],
       "parent_entity_id": "pro",
       "governs_entity_id": "gobierno-caba",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "martin-lousteau",
@@ -495,7 +796,10 @@
       "type": "person",
       "aliases": ["Lousteau", "Martín Lousteau"],
       "parent_entity_id": "ucr",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "rodrigo-de-loredo",
@@ -528,7 +832,10 @@
       "aliases": ["Llaryora", "Martín Llaryora"],
       "parent_entity_id": "provincias-unidas",
       "governs_entity_id": "gobierno-cordoba",
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "maximiliano-pullaro",
@@ -672,7 +979,10 @@
       "type": "state_org",
       "aliases": ["Provincia de Buenos Aires", "Gobierno PBA", "BA Provincia"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] },
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      },
       "evidence_url": "https://www.gba.gob.ar/"
     },
     {
@@ -943,7 +1253,10 @@
       "type": "media",
       "aliases": ["La Nación", "LN+", "S.A. La Nación"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "infobae",
@@ -951,7 +1264,10 @@
       "type": "media",
       "aliases": ["Infobae", "THX Medios"],
       "parent_entity_id": null,
-      "official_accounts": { "google": [], "meta": [] }
+      "official_accounts": {
+        "google": [],
+        "meta": []
+      }
     },
     {
       "id": "pagina-12",

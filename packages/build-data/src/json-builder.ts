@@ -2725,7 +2725,10 @@ export async function buildData() {
       parent_entity_name: parentEntity ? parentEntity.name : null,
       official_accounts: entity.official_accounts ?? {},
       evidence_url: entity.type === 'organization' ? entity.evidence_url ?? null : null,
-      campaign_accounts: (entity.campaign_accounts ?? []).map((account) => {
+      // Las que solo tienen avisos fuera del período publicado se omiten hasta que ese período se publique
+      campaign_accounts: (entity.campaign_accounts ?? []).filter((account) =>
+        advertiserWindowSpend.has(`${account.platform}:${account.id}|null`)
+      ).map((account) => {
         const totals = advertiserWindowSpend.get(`${account.platform}:${account.id}|null`);
         return {
           platform: account.platform,
