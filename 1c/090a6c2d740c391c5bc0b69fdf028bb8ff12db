@@ -1,0 +1,34 @@
+modelos/resultados/tarea5-local-26b/enfoque-100.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-91.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-92.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-93.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-94.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-95.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-96.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-97.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-98.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/enfoque-99.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/tarea5-local-26b/resumen.json
+  h_56caba9aebbab5 5,7-8,11-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1c090a6c2d740c391c5bc0b69fdf028bb8ff12db",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
