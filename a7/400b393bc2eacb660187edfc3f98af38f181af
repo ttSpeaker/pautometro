@@ -1,0 +1,16 @@
+modelos/resultados/gemma-4-26b-a4b-qat-t10-local/enfoque-01.jsonl
+  h_56caba9aebbab5 1-40
+modelos/resultados/gemma-4-26b-a4b-qat-t10-local/resumen.json
+  h_56caba9aebbab5 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a7400b393bc2eacb660187edfc3f98af38f181af",
+  "prompts": {},
+  "humans": {
+    "h_56caba9aebbab5": {
+      "author": "ttSpeaker <juan.serruya@users.noreply.github.com>"
+    }
+  }
+}
