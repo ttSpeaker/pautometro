@@ -25,6 +25,7 @@ import {
   type WindowDataSet,
   type ProvinceData,
   isPlatformBoilerplateText,
+  publishedAdsSql,
 } from '@gastos/shared';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
@@ -667,7 +668,7 @@ export function normalizeProvinceFromGeo(raw: string): string | null {
  * y ni su texto ni su destino se pueden verificar.
  */
 const LOCAL_ADS = sql.raw(
-  "(SELECT * FROM raw_ads WHERE platform <> 'meta' OR coalesce(raw_payload->>'currency', 'ARS') = 'ARS')"
+  `(SELECT * FROM raw_ads WHERE (platform <> 'meta' OR coalesce(raw_payload->>'currency', 'ARS') = 'ARS') AND ${publishedAdsSql('raw_ads')})`
 );
 
 export interface FunderRow extends SpendTotals {

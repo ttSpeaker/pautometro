@@ -116,7 +116,7 @@ export async function upsertAdvertisersInChunks(
       inferredType?: 'state_org' | 'party' | 'media' | 'agency' | null | undefined;
     }
   >,
-  options: { chunkSize?: number | undefined } = {}
+  options: { chunkSize?: number | undefined; keepExisting?: boolean | undefined } = {}
 ): Promise<number> {
   const chunkSize = options.chunkSize ?? 500;
   let totalUpserted = 0;
@@ -146,6 +146,14 @@ export async function upsertAdvertisersInChunks(
       firstSeen: a.firstSeen ?? null,
       lastSeen: a.lastSeen ?? null,
     }));
+
+    if (options.keepExisting) {
+      await db.insert(advertisers).values(values).onConflictDoNothing({
+        target: [advertisers.platform, advertisers.platformId],
+      });
+      totalUpserted += chunk.length;
+      continue;
+    }
 
     await db
       .insert(advertisers)

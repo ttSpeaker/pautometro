@@ -17,7 +17,7 @@ for (const cand of envCandidates) {
 
 import { getDb } from '@gastos/db/client';
 import { sql } from 'drizzle-orm';
-import { normalizeByline, resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
+import { META_PUBLISHED_FROM, publishedAdsSql, normalizeByline, resolveAdvertiserMatch, loadEntitiesJson, type EntityData } from '@gastos/shared';
 import {
   MetaAdsClient,
   DEFAULT_META_FIELDS,
@@ -114,7 +114,6 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
   }
 
   const client = options.client ?? new MetaAdsClient({ accessToken: token, maxRetries: 6, initialBackoffMs: 5000 });
-  const maxPages = options.maxPagesPerQuery ?? 100;
   const db = getDb();
 
   // 1. Precargar tasas de cambio en memoria
@@ -160,6 +159,9 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
 
   let dateMin = options.dateMin || process.env['META_DATE_MIN'] || undefined;
   const dateMax = options.dateMax || process.env['META_DATE_MAX'] || undefined;
+  // Carga histórica: hay más avisos por término que en la ventana diaria
+  const historical = dateMax !== undefined && dateMax < META_PUBLISHED_FROM;
+  const maxPages = options.maxPagesPerQuery ?? (historical ? 1000 : 100);
   const skipExisting = options.skipExisting ?? process.env['BACKFILL_SKIP_EXISTING'] === 'true';
 
   // Watermark por defecto en modo diario:
@@ -202,7 +204,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
         (await db.execute(sql`
           SELECT a.platform_id AS id
           FROM advertisers a JOIN raw_ads r ON r.advertiser_id = a.id
-          WHERE a.platform = 'meta' AND a.platform_id <> '0'
+          WHERE a.platform = 'meta' AND a.platform_id <> '0' AND ${sql.raw(publishedAdsSql('r'))}
           GROUP BY 1
           HAVING sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) >= ${KNOWN_PAGE_MIN_USD}
           ORDER BY sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)) DESC
@@ -253,7 +255,11 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
     }
 
     const advList = Array.from(advertisersMap.values());
-    const advSaved = await upsertAdvertisersInChunks(db, advList, { chunkSize: 500 });
+    const advSaved = await upsertAdvertisersInChunks(db, advList, {
+      chunkSize: 500,
+      // La firma de un aviso viejo no debe reemplazar a la actual
+      keepExisting: historical,
+    });
     totalAdvertisersSaved += advSaved;
 
     const adsList = batchAds.map((item) =>
@@ -417,7 +423,7 @@ export async function runMetaIngestion(options: IngestMetaOptions = {}): Promise
           coalesce(sum(coalesce(spend_range_max_ars, spend_range_min_ars, 0)), 0)::numeric(18,2) as sum_ars,
           coalesce(sum(coalesce(spend_range_max_usd_historical, spend_range_min_usd_historical, 0)), 0)::numeric(18,2) as sum_usd
         FROM raw_ads
-        WHERE platform = 'meta'
+        WHERE platform = 'meta' AND ${sql.raw(publishedAdsSql('raw_ads'))}
         GROUP BY advertiser_id
       ) sub
       WHERE a.id = sub.advertiser_id AND a.platform = 'meta';

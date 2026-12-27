@@ -18,6 +18,7 @@ for (const cand of envCandidates) {
 import { getDb } from '../client.js';
 import { dailySnapshots } from '../schema/index.js';
 import { sql } from 'drizzle-orm';
+import { publishedAdsSql } from '@gastos/shared';
 
 export interface SnapshotResult {
   snapshotDate: string;
@@ -45,6 +46,7 @@ export async function runDailySnapshot(customDate?: string): Promise<SnapshotRes
       coalesce(sum(coalesce(spend_range_max_ars, spend_range_min_ars, 0)), 0)::numeric as spend_ars,
       coalesce(sum(coalesce(spend_range_max_usd_historical, spend_range_min_usd_historical, 0)), 0)::numeric as spend_usd
     FROM raw_ads
+    WHERE ${sql.raw(publishedAdsSql('raw_ads'))}
     GROUP BY platform
   `)) as unknown as Array<{
     platform: string;
@@ -129,7 +131,7 @@ export async function runDailySnapshot(customDate?: string): Promise<SnapshotRes
       coalesce(sum(coalesce(r.spend_range_max_usd_historical, r.spend_range_min_usd_historical, 0)), 0)::numeric as spend_usd
     FROM creative_classifications c
     JOIN raw_ads r ON c.raw_ad_id = r.id
-    WHERE c.entity_id IS NOT NULL
+    WHERE c.entity_id IS NOT NULL AND ${sql.raw(publishedAdsSql('r'))}
     GROUP BY c.entity_id, r.platform
   `)) as unknown as Array<{
     entity_id: string;

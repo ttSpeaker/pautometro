@@ -18,7 +18,7 @@ for (const cand of envCandidates) {
 import { sql } from 'drizzle-orm';
 import { getDb } from '@gastos/db/client';
 import { clusters, clusterMembers } from '@gastos/db/schema';
-import { loadEntitiesJson, normalizeByline } from '@gastos/shared';
+import { loadEntitiesJson, normalizeByline, publishedAdsSql } from '@gastos/shared';
 import {
   buildHardClusters,
   buildBehavioralClusters,
@@ -93,6 +93,7 @@ export async function runClustering(): Promise<{
     sql.raw(`
       SELECT id, platform_id, name, byline, coalesce(spend_ars, 0) as spend_ars, coalesce(spend_usd, 0) as spend_usd
       FROM advertisers
+      WHERE EXISTS (SELECT 1 FROM raw_ads r WHERE r.advertiser_id = advertisers.id AND ${publishedAdsSql('r')})
     `)
   )) as unknown as Array<{
     id: string;
@@ -108,6 +109,7 @@ export async function runClustering(): Promise<{
       SELECT advertiser_id, creative_hash, coalesce(first_served, created_at) as pub_date
       FROM raw_ads
       WHERE creative_hash IS NOT NULL
+        AND ${publishedAdsSql('raw_ads')}
         AND (body_text IS NULL OR (
           body_text NOT ILIKE '%without%disclaimer%'
           AND body_text NOT ILIKE '%sin%descargo%'
@@ -163,6 +165,7 @@ export async function runClustering(): Promise<{
       JOIN advertisers a ON r.advertiser_id = a.id
       WHERE a.is_official = false AND c.entity_id IS NOT NULL
         AND c.stance IN ('for', 'against')
+        AND ${publishedAdsSql('r')}
         AND coalesce(r.body_text, '') NOT ILIKE '%account or page we later disabled%'
         AND coalesce(r.body_text, '') NOT ILIKE '%follow our advertising standards%'
     `)
