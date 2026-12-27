@@ -76,9 +76,54 @@ const SCHEMA = {
 };
 
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
-const total = { avisos: 0, sin_respuesta: 0, citas_malas: 0, usd: 0, entrada: 0, salida: 0, segundos: 0 };
+const total = { avisos: 0, sin_respuesta: 0, citas_malas: 0, bucles: 0, usd: 0, entrada: 0, salida: 0, segundos: 0 };
 
-async function ask(ads) {
+/** El final del texto es un mismo fragmento repetido muchas veces (o puro espacio): el modelo quedó en un bucle. */
+const isLooping = (text) => /\s{60}$/.test(text) || /(.{1,40}?)\1{14}$/s.test(text.slice(-700));
+
+/** Lee la respuesta a medida que llega y corta la conexión si hay un bucle, para que el modelo local deje de generar. */
+async function readStream(res) {
+  let text = '';
+  let buffer = '';
+  const decoder = new TextDecoder();
+  for await (const chunk of res.body) {
+    buffer += decoder.decode(chunk, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+      const json = JSON.parse(line.slice(5));
+      if (json.error) throw new Error(JSON.stringify(json.error).slice(0, 300));
+      text += json.choices?.[0]?.delta?.content ?? '';
+      total.entrada += json.usage?.prompt_tokens ?? 0;
+      total.salida += json.usage?.completion_tokens ?? 0;
+    }
+    if (isLooping(text)) {
+      total.bucles++;
+      break; // al dejar de leer se cierra la conexión
+    }
+  }
+  return text;
+}
+
+/** Respuestas completas de un texto. Si quedó cortado, recupera las que llegaron enteras. */
+function parseAnswers(text) {
+  const body = text.slice(text.indexOf('{'));
+  try {
+    return JSON.parse(body.slice(0, body.lastIndexOf('}') + 1)).respuestas;
+  } catch (err) {
+    for (let end = body.lastIndexOf('}'); end > 0; end = body.lastIndexOf('}', end - 1)) {
+      try {
+        return JSON.parse(`${body.slice(0, end + 1)}]}`).respuestas;
+      } catch {
+        // sigue con el cierre anterior
+      }
+    }
+    throw err;
+  }
+}
+
+async function ask(ads, temperature) {
   const user = ads
     .map((x, i) => JSON.stringify({ n: i + 1, anunciante: x.anunciante, titulo: x.titulo ?? undefined, texto: x.texto, actores: x.actores.map((a) => a.nombre) }))
     .join('\n');
@@ -87,7 +132,7 @@ async function ask(ads) {
     max_tokens: 400 + ads.length * 260,
     messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
     response_format: { type: 'json_schema', json_schema: { name: 'enfoque', strict: true, schema: SCHEMA } },
-    ...(local ? { temperature: 0 } : { provider: { require_parameters: true }, usage: { include: true }, reasoning: /gemini/.test(opt.modelo) ? { effort: 'low' } : { enabled: false } }),
+    ...(local ? { temperature, stream: true, stream_options: { include_usage: true } } : { provider: { require_parameters: true }, usage: { include: true }, reasoning: /gemini/.test(opt.modelo) ? { effort: 'low' } : { enabled: false } }),
   };
   const res = await fetch(`${opt.url}/chat/completions`, {
     method: 'POST',
@@ -95,13 +140,14 @@ async function ask(ads) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(Number(opt.espera) * 1000),
   });
+  const toMap = (text) => new Map(parseAnswers(text).map((a) => [a.n, a]));
+  if (local && res.ok) return toMap(await readStream(res));
   const json = await res.json();
   if (!res.ok || json.error) throw new Error(`${res.status} ${JSON.stringify(json.error ?? json).slice(0, 300)}`);
   total.usd += json.usage?.cost ?? 0;
   total.entrada += json.usage?.prompt_tokens ?? 0;
   total.salida += json.usage?.completion_tokens ?? 0;
-  const text = json.choices[0].message.content ?? '';
-  return new Map(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).respuestas.map((r) => [r.n, r]));
+  return toMap(json.choices[0].message.content ?? '');
 }
 
 const readAnswers = (dir, file) =>
@@ -129,13 +175,14 @@ async function runBatch(file) {
   for (let i = 0; i < ads.length; i += size) {
     const part = ads.slice(i, i + size);
     const answers = new Map();
-    // Lo que vuelve roto o incompleto se pide una vez más, de a 5
-    for (const step of [part.length, 5]) {
+    // Lo que vuelve roto o incompleto se pide de nuevo en grupos más chicos.
+    // Con algo de azar, porque a temperatura 0 el modelo repite el mismo error.
+    for (const [step, temperature] of [[part.length, 0], [5, 0.3], [1, 0.6]]) {
       const missing = part.filter((ad) => answers.get(ad.id)?.actores?.length !== ad.actores.length);
       for (let k = 0; k < missing.length; k += step) {
         const group = missing.slice(k, k + step);
         try {
-          const got = await ask(group);
+          const got = await ask(group, temperature);
           group.forEach((ad, n) => got.has(n + 1) && answers.set(ad.id, got.get(n + 1)));
         } catch (err) {
           console.log(`${file} desde el aviso ${i + 1}: ${err.message}`);
