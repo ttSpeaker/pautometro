@@ -33,6 +33,27 @@ export function agreedBy(main: Focus, controls: Array<[model: string, focus: Foc
   return controls.filter(([, focus]) => focus === main).map(([model]) => model);
 }
 
+export interface Reading {
+  model: string;
+  focus: Focus;
+  quote: string;
+}
+
+/** "google/gemma-4-31b-it" → "google" */
+const vendorOf = (model: string): string => model.split('/')[0] ?? model;
+
+/**
+ * Sin modelo principal: vale el enfoque en el que coinciden dos modelos de empresas distintas, con la primera cita literal
+ * entre ellos. Dos modelos de la misma familia no alcanzan: suelen repetir el mismo error.
+ */
+export function pickAgreed(readings: Reading[], isLiteral: (quote: string) => boolean): (Reading & { agreedBy: string[] }) | null {
+  for (const r of readings) {
+    const others = readings.filter((o) => o.model !== r.model && o.focus === r.focus).map((o) => o.model);
+    if (others.some((m) => vendorOf(m) !== vendorOf(r.model)) && isLiteral(r.quote)) return { ...r, agreedBy: others };
+  }
+  return null;
+}
+
 const readLines = (file: string): unknown[] =>
   fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).map((l): unknown => JSON.parse(l));
 
@@ -47,16 +68,27 @@ function readFocus(dir: string): Map<string, { focus: Focus; quote: string }> {
   return out;
 }
 
-/** Uso: import:focus --model "..." --control carpeta=modelo [--control ...] [--write] */
+/**
+ * Uso, según quién leyó los lotes:
+ * - Gemini CLI más controles: import:focus --model "..." --control carpeta=modelo [--control ...] [--write]
+ * - Varios modelos a la par: import:focus --reader carpeta=modelo --reader ... [--write]
+ *   (el orden define de quién se toma la cita; saltea lo que ya respondió Gemini CLI)
+ */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const valuesOf = (flag: string) => args.flatMap((a, i) => (a === flag && args[i + 1] ? [args[i + 1]!] : []));
   const model = valuesOf('--model')[0];
-  const controls = valuesOf('--control').map((c) => {
-    const [dir = '', name = ''] = c.split('=');
-    return { name, answers: readFocus(path.join(ROOT, 'modelos/resultados', dir)) };
-  });
-  if (!model || controls.length === 0) throw new Error('Faltan --model y al menos un --control carpeta=modelo');
+  const foldersOf = (flag: string) =>
+    valuesOf(flag).map((c) => {
+      const [dir, name] = c.split('=');
+      if (!dir || !name) throw new Error(`${flag} se escribe carpeta=modelo: ${c}`);
+      return { name, answers: readFocus(path.join(ROOT, 'modelos/resultados', dir)) };
+    });
+  const controls = foldersOf('--control');
+  const readers = foldersOf('--reader');
+  if (readers.length > 0 ? readers.length < 2 || model || controls.length > 0 : !model || controls.length === 0) {
+    throw new Error('Usar --model con al menos un --control, o al menos dos --reader (carpeta=modelo)');
+  }
 
   const answers = readFocus(path.join(ROOT, 'gemini/respuestas'));
   const inDir = path.join(ROOT, 'gemini/entrada');
@@ -69,7 +101,26 @@ async function main(): Promise<void> {
       for (const { entity_id } of ad.actores) {
         const key = `${ad.id}|${entity_id}`;
         const answer = answers.get(key);
-        if (!answer) continue;
+        if (readers.length > 0) {
+          if (answer) continue;
+          const readings = readers.flatMap((r): Reading[] => {
+            const a = r.answers.get(key);
+            return a ? [{ model: r.name, ...a }] : [];
+          });
+          if (readings.length === 0) continue;
+          const source = `${ad.titulo ?? ''} ${ad.texto}`;
+          const picked = pickAgreed(readings, (quote) => isLiteralQuote(quote, source));
+          if (picked) {
+            accepted.push({
+              id: ad.id,
+              entity_id,
+              focus: { value: PUBLISHED[picked.focus], evidence: picked.quote, modelVersion: picked.model, agreedBy: picked.agreedBy },
+            });
+          } else if (pickAgreed(readings, () => true)) badQuotes++;
+          else review.push({ ...ad, actor: entity_id, lecturas: readings });
+          continue;
+        }
+        if (!answer || !model) continue;
         if (!isLiteralQuote(answer.quote, `${ad.titulo ?? ''} ${ad.texto}`)) {
           badQuotes++;
           continue;
@@ -89,11 +140,12 @@ async function main(): Promise<void> {
     }
   }
 
-  const reviewFile = path.join(ROOT, 'data/review/enfoque-a-revisar.json');
+  const reviewFile = path.join(ROOT, `data/review/enfoque-a-revisar${readers.length > 0 ? '-lectores' : ''}.json`);
   fs.mkdirSync(path.dirname(reviewFile), { recursive: true });
   fs.writeFileSync(reviewFile, JSON.stringify(review, null, 1));
   console.log(`${accepted.length} aceptados, ${review.length} sin acuerdo (${reviewFile}), ${badQuotes} con cita no textual`);
   if (!args.includes('--write')) {
+    fs.writeFileSync(reviewFile.replace('a-revisar', 'aceptados'), JSON.stringify(accepted, null, 1));
     console.log('Simulación: no se escribió nada. Para guardar: --write');
     process.exit(0);
   }

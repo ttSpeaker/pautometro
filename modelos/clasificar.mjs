@@ -133,7 +133,8 @@ async function ask(ads, temperature) {
     max_tokens: 400 + ads.length * 260,
     messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
     response_format: { type: 'json_schema', json_schema: { name: 'enfoque', strict: true, schema: SCHEMA } },
-    ...(local ? { temperature, stream: true, stream_options: { include_usage: true }, ...(opt['sin-pensar'] ? { reasoning_effort: 'none' } : {}) } : { provider: { require_parameters: true }, usage: { include: true }, reasoning: /gemini/.test(opt.modelo) ? { effort: 'low' } : { enabled: false } }),
+    temperature,
+    ...(local ? { stream: true, stream_options: { include_usage: true }, ...(opt['sin-pensar'] ? { reasoning_effort: 'none' } : {}) } : { provider: { require_parameters: true }, usage: { include: true }, reasoning: /gemini/.test(opt.modelo) ? { effort: 'low' } : { enabled: false } }),
   };
   const res = await fetch(`${opt.url}/chat/completions`, {
     method: 'POST',
@@ -172,58 +173,80 @@ function onlyDoubts(ads, file) {
   );
 }
 
-async function runBatch(file) {
-  const out = path.join(outDir, file);
-  if (fs.existsSync(out)) return console.log(`${file}: ya estaba`);
-  const all = fs.readFileSync(path.join(ROOT, 'gemini/entrada', file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  const ads = opt.dudas ? onlyDoubts(all, file) : all;
-  const lines = [];
-  for (let i = 0; i < ads.length; i += size) {
-    const part = ads.slice(i, i + size);
-    const answers = new Map();
-    // Lo que vuelve roto o incompleto se pide de nuevo en grupos más chicos.
-    // Con algo de azar, porque a temperatura 0 el modelo repite el mismo error.
-    for (const [step, temperature] of [[part.length, 0], [5, 0.3], [1, 0.6]]) {
-      const missing = part.filter((ad) => answers.get(ad.id)?.actores?.length !== ad.actores.length);
-      for (let k = 0; k < missing.length; k += step) {
-        const group = missing.slice(k, k + step);
-        try {
-          const got = await ask(group, temperature);
-          group.forEach((ad, n) => got.has(n + 1) && answers.set(ad.id, got.get(n + 1)));
-        } catch (err) {
-          console.log(`${file} desde el aviso ${i + 1}: ${err.message}`);
-        }
+/** Respuestas de un grupo de avisos, que pueden ser de lotes distintos. */
+async function answerGroup(part, label) {
+  const answers = new Map();
+  // Lo que vuelve roto o incompleto se pide de nuevo en grupos más chicos.
+  // Con algo de azar, porque a temperatura 0 el modelo repite el mismo error.
+  for (const [step, temperature] of [[part.length, 0], [5, 0.3], [1, 0.6]]) {
+    const missing = part.filter((ad) => answers.get(ad.id)?.actores?.length !== ad.actores.length);
+    for (let k = 0; k < missing.length; k += step) {
+      const group = missing.slice(k, k + step);
+      try {
+        const got = await ask(group, temperature);
+        group.forEach((ad, n) => got.has(n + 1) && answers.set(ad.id, got.get(n + 1)));
+      } catch (err) {
+        console.log(`${label}: ${err.message}`);
       }
     }
-    part.forEach((ad) => {
-      const r = answers.get(ad.id);
-      total.avisos++;
-      if (!r || r.actores?.length !== ad.actores.length) {
-        total.sin_respuesta++;
-        return lines.push(JSON.stringify({ id: ad.id, actores: null }));
-      }
-      const actores = ad.actores.map((a, j) => {
-        const { cita, enfoque } = r.actores[j];
-        const q = norm(cita);
-        const valid = q !== '' && (norm(ad.titulo).includes(q) || norm(ad.texto).includes(q));
-        if (!valid) total.citas_malas++;
-        return { entity_id: a.entity_id, enfoque, cita, ...(valid ? {} : { cita_invalida: true }) };
-      });
-      lines.push(JSON.stringify({ id: ad.id, actores, dudoso: r.dudoso }));
-    });
   }
+  return answers;
+}
+
+function toLine(ad, r) {
+  total.avisos++;
+  if (!r || r.actores?.length !== ad.actores.length) {
+    total.sin_respuesta++;
+    return JSON.stringify({ id: ad.id, actores: null });
+  }
+  const actores = ad.actores.map((a, j) => {
+    const { cita, enfoque } = r.actores[j];
+    const q = norm(cita);
+    const valid = q !== '' && (norm(ad.titulo).includes(q) || norm(ad.texto).includes(q));
+    if (!valid) total.citas_malas++;
+    return { entity_id: a.entity_id, enfoque, cita, ...(valid ? {} : { cita_invalida: true }) };
+  });
+  return JSON.stringify({ id: ad.id, actores, dudoso: r.dudoso });
+}
+
+function saveBatch({ file, ads, answers }) {
+  const lines = ads.map((ad) => toLine(ad, answers.get(ad.id)));
   // Un lote sin ninguna respuesta no se guarda, así se puede reintentar
   const ok = lines.filter((l) => !l.endsWith('"actores":null}')).length;
-  if (ok > 0 || ads.length === 0) fs.writeFileSync(out, lines.map((l) => `${l}\n`).join(''));
+  if (ok > 0 || ads.length === 0) fs.writeFileSync(path.join(outDir, file), lines.map((l) => `${l}\n`).join(''));
   console.log(`${file}: ${ok} de ${ads.length} avisos`);
 }
 
 const [from, to = from] = opt.lotes.split('-').map(Number);
-const queue = Array.from({ length: to - from + 1 }, (_, i) => `enfoque-${String(from + i).padStart(2, '0')}.jsonl`);
+const batches = [];
+for (let n = from; n <= to; n++) {
+  const file = `enfoque-${String(n).padStart(2, '0')}.jsonl`;
+  if (fs.existsSync(path.join(outDir, file))) {
+    console.log(`${file}: ya estaba`);
+    continue;
+  }
+  const all = fs.readFileSync(path.join(ROOT, 'gemini/entrada', file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const ads = opt.dudas ? onlyDoubts(all, file) : all;
+  const batch = { file, ads, answers: new Map(), pending: ads.length };
+  if (ads.length === 0) saveBatch(batch);
+  else batches.push(batch);
+}
+// Los pedidos se llenan con avisos de lotes seguidos, para no repetir las instrucciones con grupos a medio llenar.
+// Cada lote se guarda apenas están todos sus avisos.
+const items = batches.flatMap((batch) => batch.ads.map((ad) => ({ batch, ad })));
+const groups = Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+console.log(`${items.length} avisos en ${groups.length} pedidos`);
 const start = Date.now();
 await Promise.all(
   Array.from({ length: Number(opt.paralelo) }, async () => {
-    while (queue.length) await runBatch(queue.shift());
+    while (groups.length) {
+      const group = groups.shift();
+      const answers = await answerGroup(group.map((x) => x.ad), group[0].batch.file);
+      for (const { batch, ad } of group) {
+        if (answers.has(ad.id)) batch.answers.set(ad.id, answers.get(ad.id));
+        if (--batch.pending === 0) saveBatch(batch);
+      }
+    }
   })
 );
 total.segundos = Math.round((Date.now() - start) / 1000);

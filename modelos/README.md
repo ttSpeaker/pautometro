@@ -34,3 +34,17 @@ Toma `LLM_API_KEY` del entorno o de `.env`. A un servidor local no le envía la 
 
 - `al revés`: dijo favorable cuando era desfavorable, o al contrario. Es el error más grave.
 - `citas malas`: la frase citada no está textual en el aviso.
+
+## Tandas nuevas (lo recomendado)
+
+DeepSeek y Gemma 31B leen todo por separado. Los pedidos se llenan con avisos de varios lotes y cada lote se guarda al terminar, así que se puede cortar y repetir el mismo comando.
+
+```
+node modelos/clasificar.mjs --modelo deepseek/deepseek-v4.1-flash --lotes 118-120 --paralelo 8 --nombre tarea5-deepseek
+node modelos/clasificar.mjs --modelo google/gemma-4-31b-it --lotes 118-120 --paralelo 8 --nombre tarea5-gemma31
+pnpm import:focus --reader tarea5-gemma31=google/gemma-4-31b-it --reader tarea5-deepseek=deepseek/deepseek-v4.1-flash
+```
+
+`--dudas a,b` relee solo donde dos carpetas de resultados no coinciden. El importador acepta un enfoque si coinciden dos modelos de empresas distintas y hay cita literal; sin `--write` solo simula.
+
+Los lotes 51 a 117 se leyeron con Gemma 26B local y DeepSeek; las dudas, con Gemma 31B (local hasta el 88, OpenRouter desde el 89).
