@@ -48,3 +48,12 @@ pnpm import:focus --reader tarea5-gemma31=google/gemma-4-31b-it --reader tarea5-
 `--dudas a,b` relee solo donde dos carpetas de resultados no coinciden. El importador acepta un enfoque si coinciden dos modelos de empresas distintas y hay cita literal; sin `--write` solo simula.
 
 Los lotes 51 a 117 se leyeron con Gemma 26B local y DeepSeek; las dudas, con Gemma 31B (local hasta el 88, OpenRouter desde el 89).
+
+## Asuntos por semana (`/semanas`)
+
+1. `leer-campana.mjs --tarea asuntos` con dos modelos de empresas distintas: el segundo solo lee los avisos donde el primero encontró un asunto.
+2. Quedan los avisos donde los dos encontraron uno y sus citas están en el texto.
+3. `agrupar-asuntos.mjs` une los nombres parecidos, en orden cronológico.
+4. El resultado va a `data/asuntos.json`: por aviso, `issue` (o `null` si no trata un asunto concreto) y `quote`.
+
+La primera tanda (4.309 textos, 5/10 al 27/12/2026, el 70% del gasto de Meta) costó USD 0,39.

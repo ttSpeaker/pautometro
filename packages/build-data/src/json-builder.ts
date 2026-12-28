@@ -26,6 +26,8 @@ import {
   type ProvinceData,
   isPlatformBoilerplateText,
   publishedAdsSql,
+  WeeklySchema,
+  type WeeklyGroup,
 } from '@gastos/shared';
 import {
   ACCOUNT_PAGE_MIN_USD,
@@ -36,6 +38,7 @@ import {
   type AccountFunderRow,
   type AccountMonthRow,
 } from './account-builder.js';
+import { buildWeekly, completeWeeks, isPublicBody, type IssueReading, type WeeklyAdRow, type WeeklyGroupRow } from './weekly-builder.js';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
   ? path.resolve(process.cwd(), '../..')
@@ -43,6 +46,7 @@ const REPO_ROOT = process.cwd().includes('packages/build-data')
 
 const GENERATED_DIR = path.resolve(REPO_ROOT, 'data/generated');
 const ENTITIES_JSON_PATH = path.resolve(REPO_ROOT, 'data/entities.json');
+const ISSUES_JSON_PATH = path.resolve(REPO_ROOT, 'data/asuntos.json');
 async function ensureDir(dir: string) {
   try {
     await fs.mkdir(dir, { recursive: true });
@@ -1325,6 +1329,91 @@ export async function updateExistingClustersData(): Promise<void> {
   }
 }
 
+/** Último día en que se vio activo un aviso. Los que siguen en curso no tienen fin: vale la última actualización. */
+const LAST_ACTIVE_DAY = sql.raw(
+  `greatest(r.first_served, least(coalesce(r.last_served, r.updated_at), now()))::date`
+);
+
+const WEEKLY_GROUP_BY_TYPE: Record<string, WeeklyGroup> = {
+  state_org: 'state',
+  media: 'media_and_foundations',
+  agency: 'media_and_foundations',
+  organization: 'media_and_foundations',
+};
+
+/** Semana a semana: gasto total por tipo de cuenta y asuntos leídos en los avisos (data/asuntos.json). */
+async function buildWeeklyData(db: ReturnType<typeof getDb>, entities: Map<string, RawEntity>, updatedAt: string) {
+  const { models, readings } = JSON.parse(await fs.readFile(ISSUES_JSON_PATH, 'utf-8')) as {
+    models: string[];
+    readings: Record<string, IssueReading>;
+  };
+  const weeks = completeWeeks(updatedAt.slice(0, 10));
+  const spendSums = sql.raw(
+    ['min_ars', 'max_ars', 'min_usd', 'max_usd']
+      .map((key) => {
+        const [bound, currency] = key.split('_') as ['min' | 'max', 'ars' | 'usd'];
+        const column = (b: string) => `r.spend_range_${b}_${currency === 'usd' ? 'usd_historical' : 'ars'}`;
+        const value = bound === 'min' ? `coalesce(${column('min')}, 0)` : `coalesce(${column('max')}, ${column('min')}, 0)`;
+        return `sum(${value} * share)::float8 AS ${currency}_${bound}`;
+      })
+      .join(', ')
+  );
+
+  const groupRows = (await db.execute(sql`
+    SELECT to_char(w.week, 'YYYY-MM-DD') AS week, r.entity_id, count(*)::int AS ad_count, ${spendSums}
+    FROM (
+      SELECT r.*, a.entity_id, r.first_served::date AS first_day, ${LAST_ACTIVE_DAY} AS last_day
+      FROM ${LOCAL_ADS} r JOIN advertisers a ON a.id = r.advertiser_id
+      WHERE r.first_served IS NOT NULL
+    ) r
+    JOIN (SELECT value::date AS week FROM json_array_elements_text(${JSON.stringify(weeks)}::json)) w
+      ON r.first_day <= w.week + 6 AND r.last_day >= w.week
+    CROSS JOIN LATERAL (
+      SELECT (least(r.last_day, w.week + 6) - greatest(r.first_day, w.week) + 1)::numeric / (r.last_day - r.first_day + 1) AS share
+    ) f
+    GROUP BY 1, 2
+  `)) as unknown as Array<Omit<WeeklyGroupRow, 'group'> & { entity_id: string | null }>;
+
+  const groups = new Map<string, WeeklyGroupRow>();
+  for (const { entity_id, ...row } of groupRows) {
+    const type = entity_id ? entities.get(entity_id)?.type : undefined;
+    const group: WeeklyGroup = type ? (WEEKLY_GROUP_BY_TYPE[type] ?? 'politics') : 'unlinked';
+    const current = groups.get(`${row.week}|${group}`);
+    if (!current) {
+      groups.set(`${row.week}|${group}`, { ...row, group });
+      continue;
+    }
+    for (const key of ['ad_count', 'ars_min', 'ars_max', 'usd_min', 'usd_max'] as const) current[key] += row[key];
+  }
+
+  const adRows = (await db.execute(sql`
+    SELECT read.id AS reading_id, read.advertiser_id, a.name AS advertiser_name, a.entity_id, read.platform, read.platform_ad_id, read.ad_url,
+      r.first_served::date::text AS first_day, ${LAST_ACTIVE_DAY}::text AS last_day, ${spendSums}
+    FROM json_array_elements_text(${JSON.stringify(Object.keys(readings))}::json) k
+    JOIN raw_ads read ON read.id = k.value
+    JOIN advertisers a ON a.id = read.advertiser_id
+    JOIN ${LOCAL_ADS} r ON r.advertiser_id = read.advertiser_id AND r.creative_hash = read.creative_hash
+    CROSS JOIN (SELECT 1 AS share) f
+    WHERE r.first_served IS NOT NULL AND ${LAST_ACTIVE_DAY} >= ${weeks[0]!}::date
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+  `)) as unknown as Array<Omit<WeeklyAdRow, 'ad_url' | 'public_body'> & { entity_id: string | null; platform: string; platform_ad_id: string; ad_url: string | null }>;
+
+  return WeeklySchema.parse(
+    buildWeekly({
+      updatedAt,
+      weeks,
+      groups: [...groups.values()],
+      ads: adRows.map(({ platform, platform_ad_id, ad_url, entity_id, ...row }) => ({
+        ...row,
+        public_body: isPublicBody(row.advertiser_name, entity_id ? entities.get(entity_id)?.type : null),
+        ad_url: getAdSnapshotUrl(platform, platform_ad_id, ad_url),
+      })),
+      readings,
+      models,
+    })
+  );
+}
+
 export async function buildData() {
   const db = getDb();
   await ensureDir(GENERATED_DIR);
@@ -2465,6 +2554,9 @@ export async function buildData() {
   }
   await fs.writeFile(path.join(GENERATED_DIR, 'accounts.json'), stringifyPublicJson(accountDetails));
   console.log(`Generadas ${accountDetails.length} fichas de cuentas (desde USD ${ACCOUNT_PAGE_MIN_USD}).`);
+
+  const weekly = await buildWeeklyData(db, entityMap, nowIso);
+  await fs.writeFile(path.join(GENERATED_DIR, 'weekly.json'), stringifyPublicJson(weekly));
 
   // 9. Entity Detail JSONs with by_window support and linked third-party activity
   console.log(`Generando fichas para ${rawEntities.length} entidades con soporte multi-ventana y multi-moneda...`);

@@ -352,3 +352,45 @@ export const AccountDetailSchema = z.object({
 
 export type AccountAd = z.infer<typeof AccountAdSchema>;
 export type AccountDetail = z.infer<typeof AccountDetailSchema>;
+
+/** Quién gasta, según el catálogo de actores. */
+export const WEEKLY_GROUPS = ['politics', 'state', 'media_and_foundations', 'unlinked'] as const;
+export type WeeklyGroup = (typeof WEEKLY_GROUPS)[number];
+
+export const WeeklyIssueSchema = z.object({
+  name: z.string(),
+  spend: SpendRangeValuesSchema,
+  account_count: z.number(),
+  accounts: z.array(z.object({ id: z.string(), name: z.string(), spend: SpendRangeValuesSchema })),
+  /** Punto medio por semana, desde la primera publicada hasta la que se muestra. */
+  history: z.array(z.object({ ars_midpoint: z.number(), usd_midpoint: z.number() })),
+  examples: z.array(z.object({ account: z.string(), evidence_quote: z.string(), url: z.string() })),
+});
+
+export type WeeklyIssue = z.infer<typeof WeeklyIssueSchema>;
+
+export const WeeklySchema = z.object({
+  last_updated: z.string(),
+  models: z.array(z.string()),
+  weeks: z.array(
+    z.object({
+      start: z.string(),
+      end: z.string(),
+      spend: SpendRangeValuesSchema,
+      ad_count: z.number(),
+      groups: z.array(z.object({ group: z.enum(WEEKLY_GROUPS), spend: SpendRangeValuesSchema, ad_count: z.number() })),
+      /** Parte del gasto de la semana cuyos avisos se leyeron. */
+      read_share: z.number(),
+      /** Parte de lo leído que trata un asunto concreto. */
+      issue_share: z.number(),
+      issue_count: z.number(),
+      growing: z.array(WeeklyIssueSchema),
+      top: z.array(WeeklyIssueSchema),
+      /** Asuntos cuyo gasto viene en su mayoría de organismos públicos. */
+      top_public: z.array(WeeklyIssueSchema),
+    })
+  ),
+});
+
+export type WeeklyData = z.infer<typeof WeeklySchema>;
+export type WeeklyWeek = WeeklyData['weeks'][number];

@@ -13,6 +13,7 @@ const STATIC_OG_IMAGE = "/og/home.png";
 
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isStaticTimeWindow =
+	pathname === '/semanas' ||
 	pathname === '/clusters' ||
 	pathname.startsWith('/clusters/') ||
 	pathname.startsWith('/cuenta/') ||
@@ -20,10 +21,11 @@ const isStaticTimeWindow =
 	pathname.startsWith('/metodologia/');
 const showWindowControls = !isStaticTimeWindow;
 
-const NAV = [
+const NAV: Array<{ href: string; label: string; short?: string }> = [
 	{ href: '/', label: 'Portada' },
+	{ href: '/semanas', label: 'Semanas' },
 	{ href: '/mapa', label: 'Mapa' },
-	{ href: '/clusters', label: 'Redes y cuentas' },
+	{ href: '/clusters', label: 'Redes y cuentas', short: 'Cuentas' },
 	{ href: '/metodologia', label: 'Metodología' },
 ];
 const isCurrent = (href: string) => pathname === href;
@@ -93,7 +95,7 @@ const isCurrent = (href: string) => pathname === href;
 			</div>
 			<nav class="flex justify-between text-[13px] font-medium text-slate-600">
 				{NAV.map((item) => (
-					<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} class="min-h-[40px] inline-flex items-center border-b-2 border-transparent aria-[current=page]:border-slate-900 aria-[current=page]:font-bold aria-[current=page]:text-slate-900">{item.label}</a>
+					<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} class="min-h-[40px] inline-flex items-center border-b-2 border-transparent aria-[current=page]:border-slate-900 aria-[current=page]:font-bold aria-[current=page]:text-slate-900">{item.short ?? item.label}</a>
 				))}
 			</nav>
 		</header>

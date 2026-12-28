@@ -1,0 +1,23 @@
+---
+import type { WeeklyData } from '@gastos/shared';
+import Layout from '../layouts/Layout.astro';
+import { accountPagesIn, readGenerated } from '../lib/accounts';
+import { WeeklyDashboard } from '../components/WeeklyDashboard';
+
+const weekly = readGenerated('weekly.json') as WeeklyData;
+---
+
+<Layout title="Semana a semana | Pautómetro">
+	<div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+		<header class="mb-6">
+			<h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
+				Semana a semana
+			</h1>
+			<p class="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+				Cuánto se gastó en publicidad política y en qué asuntos se puso esa plata.
+			</p>
+		</header>
+
+		<WeeklyDashboard client:load initialData={weekly} accountPages={accountPagesIn(weekly)} />
+	</div>
+</Layout>
