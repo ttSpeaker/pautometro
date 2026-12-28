@@ -371,6 +371,8 @@ export type WeeklyIssue = z.infer<typeof WeeklyIssueSchema>;
 
 export const WeeklySchema = z.object({
   last_updated: z.string(),
+  /** Fechas oficiales que se marcan sobre el gráfico. */
+  milestones: z.array(z.object({ date: z.string(), label: z.string() })).default([]),
   models: z.array(z.string()),
   weeks: z.array(
     z.object({

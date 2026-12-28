@@ -76,6 +76,13 @@ export function completeWeeks(today: string, count = WEEKS_SHOWN): string[] {
   return Array.from({ length: count }, (_, i) => iso(monday - (count - i) * 7 * DAY));
 }
 
+/** Lunes de las semanas de un período con fechas fijas, solo las ya terminadas. */
+export function weeksBetween(start: string, end: string, today: string): string[] {
+  const weeks: string[] = [];
+  for (let t = time(start); t <= time(end) && t + 7 * DAY <= time(today); t += 7 * DAY) weeks.push(iso(t));
+  return weeks;
+}
+
 /** Parte del aviso que cae en cada semana, repartiendo el gasto en partes iguales entre sus días activos. */
 export function weekFractions(firstDay: string, lastDay: string, weeks: string[]): number[] {
   const from = time(firstDay);
@@ -102,6 +109,7 @@ export function buildWeekly(input: {
   ads: WeeklyAdRow[];
   readings: Record<string, IssueReading>;
   models: string[];
+  milestones?: WeeklyData['milestones'];
 }): WeeklyData {
   const { weeks, readings } = input;
   const readTotals = weeks.map(() => 0);
@@ -170,6 +178,7 @@ export function buildWeekly(input: {
   return {
     last_updated: input.updatedAt,
     models: input.models,
+    milestones: input.milestones ?? [],
     weeks: weeks.map((week, w) => {
       const groups = input.groups.filter((g) => g.week === week);
       const total = zero();

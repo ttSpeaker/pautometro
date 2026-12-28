@@ -38,7 +38,7 @@ import {
   type AccountFunderRow,
   type AccountMonthRow,
 } from './account-builder.js';
-import { buildWeekly, completeWeeks, isPublicBody, type IssueReading, type WeeklyAdRow, type WeeklyGroupRow } from './weekly-builder.js';
+import { buildWeekly, completeWeeks, isPublicBody, weeksBetween, type IssueReading, type WeeklyAdRow, type WeeklyGroupRow } from './weekly-builder.js';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
   ? path.resolve(process.cwd(), '../..')
@@ -46,6 +46,7 @@ const REPO_ROOT = process.cwd().includes('packages/build-data')
 
 const GENERATED_DIR = path.resolve(REPO_ROOT, 'data/generated');
 const ENTITIES_JSON_PATH = path.resolve(REPO_ROOT, 'data/entities.json');
+const PERIODS_JSON_PATH = path.resolve(REPO_ROOT, 'data/periodos.json');
 const ISSUES_JSON_PATH = path.resolve(REPO_ROOT, 'data/asuntos.json');
 async function ensureDir(dir: string) {
   try {
@@ -680,9 +681,9 @@ export function normalizeProvinceFromGeo(raw: string): string | null {
  * son de cuentas ajenas a la política argentina que Meta dio de baja o marcó por no declarar financiador,
  * y ni su texto ni su destino se pueden verificar.
  */
-const LOCAL_ADS = sql.raw(
-  `(SELECT * FROM raw_ads WHERE (platform <> 'meta' OR coalesce(raw_payload->>'currency', 'ARS') = 'ARS') AND ${publishedAdsSql('raw_ads')})`
-);
+const LOCAL_CURRENCY = `(platform <> 'meta' OR coalesce(raw_payload->>'currency', 'ARS') = 'ARS')`;
+const LOCAL_ADS = sql.raw(`(SELECT * FROM raw_ads WHERE ${LOCAL_CURRENCY} AND ${publishedAdsSql('raw_ads')})`);
+const LOCAL_ADS_ANY_DATE = sql.raw(`(SELECT * FROM raw_ads WHERE ${LOCAL_CURRENCY})`);
 
 export interface FunderRow extends SpendTotals {
   kind: FunderKind;
@@ -1341,13 +1342,33 @@ const WEEKLY_GROUP_BY_TYPE: Record<string, WeeklyGroup> = {
   organization: 'media_and_foundations',
 };
 
+/** Momento de campaña con fechas fijas, en data/periodos.json. */
+interface Period {
+  id: string;
+  name: string;
+  start: string;
+  end: string;
+  /** Sin publicar solo se genera con PREVIEW_PERIODS=1. */
+  published: boolean;
+  readings: string;
+  milestones: Array<{ date: string; label: string }>;
+}
+
 /** Semana a semana: gasto total por tipo de cuenta y asuntos leídos en los avisos (data/asuntos.json). */
-async function buildWeeklyData(db: ReturnType<typeof getDb>, entities: Map<string, RawEntity>, updatedAt: string) {
-  const { models, readings } = JSON.parse(await fs.readFile(ISSUES_JSON_PATH, 'utf-8')) as {
+async function buildWeeklyData(
+  db: ReturnType<typeof getDb>,
+  entities: Map<string, RawEntity>,
+  updatedAt: string,
+  weeks: string[],
+  period?: Period
+) {
+  // Un período con fechas propias se publica completo aunque sea anterior al inicio general de Meta.
+  const source = period ? LOCAL_ADS_ANY_DATE : LOCAL_ADS;
+  const readingsPath = period ? path.resolve(REPO_ROOT, period.readings) : ISSUES_JSON_PATH;
+  const { models, readings } = JSON.parse(await fs.readFile(readingsPath, 'utf-8')) as {
     models: string[];
     readings: Record<string, IssueReading>;
   };
-  const weeks = completeWeeks(updatedAt.slice(0, 10));
   const spendSums = sql.raw(
     ['min_ars', 'max_ars', 'min_usd', 'max_usd']
       .map((key) => {
@@ -1363,7 +1384,7 @@ async function buildWeeklyData(db: ReturnType<typeof getDb>, entities: Map<strin
     SELECT to_char(w.week, 'YYYY-MM-DD') AS week, r.entity_id, count(*)::int AS ad_count, ${spendSums}
     FROM (
       SELECT r.*, a.entity_id, r.first_served::date AS first_day, ${LAST_ACTIVE_DAY} AS last_day
-      FROM ${LOCAL_ADS} r JOIN advertisers a ON a.id = r.advertiser_id
+      FROM ${source} r JOIN advertisers a ON a.id = r.advertiser_id
       WHERE r.first_served IS NOT NULL
     ) r
     JOIN (SELECT value::date AS week FROM json_array_elements_text(${JSON.stringify(weeks)}::json)) w
@@ -1392,7 +1413,7 @@ async function buildWeeklyData(db: ReturnType<typeof getDb>, entities: Map<strin
     FROM json_array_elements_text(${JSON.stringify(Object.keys(readings))}::json) k
     JOIN raw_ads read ON read.id = k.value
     JOIN advertisers a ON a.id = read.advertiser_id
-    JOIN ${LOCAL_ADS} r ON r.advertiser_id = read.advertiser_id AND r.creative_hash = read.creative_hash
+    JOIN ${source} r ON r.advertiser_id = read.advertiser_id AND r.creative_hash = read.creative_hash
     CROSS JOIN (SELECT 1 AS share) f
     WHERE r.first_served IS NOT NULL AND ${LAST_ACTIVE_DAY} >= ${weeks[0]!}::date
     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
@@ -1410,6 +1431,7 @@ async function buildWeeklyData(db: ReturnType<typeof getDb>, entities: Map<strin
       })),
       readings,
       models,
+      milestones: period?.milestones ?? [],
     })
   );
 }
@@ -2555,8 +2577,20 @@ export async function buildData() {
   await fs.writeFile(path.join(GENERATED_DIR, 'accounts.json'), stringifyPublicJson(accountDetails));
   console.log(`Generadas ${accountDetails.length} fichas de cuentas (desde USD ${ACCOUNT_PAGE_MIN_USD}).`);
 
-  const weekly = await buildWeeklyData(db, entityMap, nowIso);
+  const today = nowIso.slice(0, 10);
+  const weekly = await buildWeeklyData(db, entityMap, nowIso, completeWeeks(today));
   await fs.writeFile(path.join(GENERATED_DIR, 'weekly.json'), stringifyPublicJson(weekly));
+
+  const periods = (JSON.parse(await fs.readFile(PERIODS_JSON_PATH, 'utf-8')) as Period[]).filter(
+    (p) => p.published || process.env.PREVIEW_PERIODS === '1'
+  );
+  const periodData: Record<string, { name: string; data: unknown }> = {};
+  for (const period of periods) {
+    const weeks = weeksBetween(period.start, period.end, today);
+    if (weeks.length === 0) continue;
+    periodData[period.id] = { name: period.name, data: await buildWeeklyData(db, entityMap, nowIso, weeks, period) };
+  }
+  await fs.writeFile(path.join(GENERATED_DIR, 'weekly-periods.json'), stringifyPublicJson(periodData));
 
   // 9. Entity Detail JSONs with by_window support and linked third-party activity
   console.log(`Generando fichas para ${rawEntities.length} entidades con soporte multi-ventana y multi-moneda...`);

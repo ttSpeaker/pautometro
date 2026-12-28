@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeekly, completeWeeks, isPublicBody, weekFractions, type IssueReading, type WeeklyAdRow } from './weekly-builder.js';
+import { buildWeekly, completeWeeks, isPublicBody, weekFractions, weeksBetween, type IssueReading, type WeeklyAdRow } from './weekly-builder.js';
 
 const spend = (usd: number) => ({ ars_min: usd * 1000, ars_max: usd * 1000, usd_min: usd, usd_max: usd });
 const weeks = ['2026-12-07', '2026-12-14', '2026-12-21'];
@@ -20,6 +20,13 @@ describe('completeWeeks', () => {
   it('leaves out the current week, also on Mondays and Sundays', () => {
     expect(completeWeeks('2026-12-28', 2)).toEqual(['2026-12-14', '2026-12-21']);
     expect(completeWeeks('2026-12-27', 2)).toEqual(['2026-12-07', '2026-12-14']);
+  });
+});
+
+describe('weeksBetween', () => {
+  it('covers the period and stops at the last finished week', () => {
+    expect(weeksBetween('2025-10-13', '2025-10-26', '2026-12-28')).toEqual(['2025-10-13', '2025-10-20']);
+    expect(weeksBetween('2026-12-14', '2027-10-24', '2026-12-28')).toEqual(['2026-12-14', '2026-12-21']);
   });
 });
 

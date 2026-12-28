@@ -1,0 +1,20 @@
+[
+  {
+    "id": "campana-2025",
+    "name": "Campaña 2025",
+    "start": "2025-08-04",
+    "end": "2025-10-26",
+    "published": false,
+    "readings": "data/review/lectura-2025/asuntos-2025.json",
+    "milestones": [
+      {
+        "date": "2025-09-07",
+        "label": "Elección bonaerense"
+      },
+      {
+        "date": "2025-10-26",
+        "label": "Elección nacional"
+      }
+    ]
+  }
+]

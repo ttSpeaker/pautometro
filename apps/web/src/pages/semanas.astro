@@ -2,9 +2,11 @@
 import type { WeeklyData } from '@gastos/shared';
 import Layout from '../layouts/Layout.astro';
 import { accountPagesIn, readGenerated } from '../lib/accounts';
+import { loadPeriods } from '../lib/periods';
 import { WeeklyDashboard } from '../components/WeeklyDashboard';
 
 const weekly = readGenerated('weekly.json') as WeeklyData;
+const periods = loadPeriods();
 ---
 
 <Layout title="Semana a semana | Pautómetro">
@@ -18,6 +20,6 @@ const weekly = readGenerated('weekly.json') as WeeklyData;
 			</p>
 		</header>
 
-		<WeeklyDashboard client:load initialData={weekly} accountPages={accountPagesIn(weekly)} />
+		<WeeklyDashboard client:load initialData={weekly} periods={periods.map(({ id, name }) => ({ id, name }))} accountPages={accountPagesIn([weekly, periods])} />
 	</div>
 </Layout>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import type { SpendRangeValues, WeeklyData, WeeklyGroup, WeeklyIssue } from '@gastos/shared';
 import { $currency } from '../stores/filterStore';
@@ -8,6 +8,8 @@ import { useShowMore } from './useShowMore';
 
 interface Props {
   initialData: WeeklyData;
+  /** Períodos con fechas fijas; sus datos se piden al elegirlos. */
+  periods: Array<{ id: string; name: string }>;
   accountPages: string[];
 }
 
@@ -18,7 +20,16 @@ const GROUP_LABELS: Record<WeeklyGroup, string> = {
   unlinked: 'Cuentas sin vínculo oficial',
 };
 
+/** Con menos lectura que esto, los asuntos no representan la semana. */
+const MIN_READ_SHARE = 0.15;
+
 const day = (iso: string) => `${Number(iso.slice(8))}/${Number(iso.slice(5, 7))}`;
+async function fetchOk(url: string): Promise<Response> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res;
+}
+
 const percent = (value: number) => value.toLocaleString('es-AR', { style: 'percent', maximumFractionDigits: 0 });
 
 const IssueList: React.FC<{ title: string; issues: WeeklyIssue[]; render: (issue: WeeklyIssue) => React.ReactNode }> = ({ title, issues, render }) => {
@@ -33,10 +44,30 @@ const IssueList: React.FC<{ title: string; issues: WeeklyIssue[]; render: (issue
   );
 };
 
-export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) => {
+export const WeeklyDashboard: React.FC<Props> = ({ initialData, periods, accountPages }) => {
   const currency = useStore($currency, { ssr: 'initial' });
-  const { weeks } = initialData;
+  const [data, setData] = useState(initialData);
+  const { weeks } = data;
   const [index, setIndex] = useState(weeks.length - 1);
+  const [period, setPeriod] = useState<string | null>(null);
+  const [status, setStatus] = useState<'ready' | 'loading' | 'error'>('ready');
+  const requested = useRef<string | null>(null);
+
+  const choosePeriod = async (id: string | null) => {
+    requested.current = id;
+    setStatus('loading');
+    try {
+      const next = id ? ((await (await fetchOk(`/semanas/${id}.json`)).json()) as WeeklyData) : initialData;
+      // Si mientras tanto se eligió otro período, esta respuesta ya no va.
+      if (requested.current !== id) return;
+      setData(next);
+      setIndex(next.weeks.length - 1);
+      setPeriod(id);
+      setStatus('ready');
+    } catch {
+      if (requested.current === id) setStatus('error');
+    }
+  };
   const week = weeks[index]!;
   const previous = weeks[index - 1];
 
@@ -66,8 +97,8 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) 
         gasto_ars_punto_medio: i.spend.ars_midpoint,
         cita: i.examples[0]?.evidence_quote,
         aviso: i.examples[0]?.url,
-        modelos: initialData.models.join(' + '),
-        actualizado: initialData.last_updated,
+        modelos: data.models.join(' + '),
+        actualizado: data.last_updated,
       }))
     );
 
@@ -115,6 +146,19 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) 
   return (
     <div className="space-y-5 tabular-nums">
       <section aria-label="Elegir semana" className="bg-white border border-slate-200 rounded-md p-4 sm:p-6">
+        {periods.length > 0 && (
+          <div role="group" aria-label="Período" className="mb-4 flex flex-wrap gap-2 border-b border-slate-100 pb-4">
+            {[{ id: null, name: 'Últimas 12 semanas' }, ...periods].map((p) => (
+              <button key={p.name} type="button" aria-pressed={p.id === period} onClick={() => choosePeriod(p.id)}
+                className={`min-h-[40px] px-3 rounded border text-xs font-semibold cursor-pointer ${p.id === period ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`}>
+                {p.name}
+              </button>
+            ))}
+            <span role="status" className="self-center text-xs text-slate-600">
+              {status === 'loading' ? 'Cargando…' : status === 'error' ? 'No se pudo cargar. Probá de nuevo.' : ''}
+            </span>
+          </div>
+        )}
         <div className="flex items-center justify-between gap-3">
           <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}
             className="min-h-[40px] px-3 rounded border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-slate-400 disabled:text-slate-400 disabled:hover:border-slate-200 cursor-pointer disabled:cursor-default">
@@ -140,9 +184,10 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) 
             <button key={w.start} type="button" onClick={() => setIndex(i)} aria-pressed={i === index}
               aria-label={`Semana del ${day(w.start)} al ${day(w.end)}: ${money(mid(w.spend))}`}
               title={`${day(w.start)} al ${day(w.end)}: ${money(mid(w.spend))}. ${range(w.spend)}`}
-              className="group flex h-full flex-1 items-end cursor-pointer">
+              className="group flex h-full flex-1 flex-col justify-end cursor-pointer">
+              {data.milestones.some((m) => w.start <= m.date && m.date <= w.end) && <span className="mx-auto mb-1 block h-2 w-2 shrink-0 rounded-full bg-orange-700" />}
               <span className={`block w-full ${i === index ? 'bg-blue-700' : 'bg-slate-300 group-hover:bg-slate-400'}`}
-                style={{ height: `${(mid(w.spend) / highest) * 100}%` }} />
+                style={{ height: `${(mid(w.spend) / highest) * 88}%` }} />
             </button>
           ))}
         </div>
@@ -153,6 +198,22 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) 
             </span>
           ))}
         </div>
+
+        {data.milestones.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+            {data.milestones.map((m) => {
+              const at = weeks.findIndex((w) => w.start <= m.date && m.date <= w.end);
+              if (at < 0) return null;
+              return (
+                <li key={m.date}>
+                  <button type="button" onClick={() => setIndex(at)} className="min-h-[40px] font-semibold text-blue-700 underline cursor-pointer">
+                    {day(m.date)}: {m.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4">
           {week.groups.map((g) => (
@@ -165,9 +226,9 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) 
         </dl>
       </section>
 
-      {week.read_share === 0 ? (
+      {week.read_share < MIN_READ_SHARE ? (
         <section className="bg-white border border-slate-200 rounded-md p-4 sm:p-6 text-sm text-slate-600">
-          Los avisos de esta semana todavía no pasaron por la lectura de asuntos, que se hace por tandas.
+          Todavía se leyeron muy pocos avisos de esta semana para mostrar sus asuntos. La lectura se hace por tandas.
         </section>
       ) : (
         <>
@@ -227,7 +288,7 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, accountPages }) 
           Meta y Google informan un rango de gasto por aviso, no lo que gastó cada día. Acá ese gasto se reparte en partes iguales entre los días en que el aviso estuvo activo. Las semanas recientes pueden cambiar cuando las plataformas actualizan sus datos.
         </p>
         <p>
-          Los asuntos salen de los avisos de Meta con más gasto{week.read_share > 0 && `: los leídos reúnen el ${percent(week.read_share)} de esta semana`}. Un asunto cuenta si dos modelos de lenguaje ({initialData.models.join(' y ')}) lo encontraron por separado, cada uno con una cita textual. Los nombres son un resumen automático y a veces un mismo asunto queda dividido en dos. La lista de gobiernos y municipios reúne los asuntos pagados en su mayoría por organismos del catálogo o por cuentas que se presentan así en su nombre.
+          Los asuntos salen de los avisos de Meta con más gasto{week.read_share > 0 && `: los leídos reúnen el ${percent(week.read_share)} de esta semana`}. Un asunto cuenta si dos modelos de lenguaje ({data.models.join(' y ')}) lo encontraron por separado, cada uno con una cita textual. Los nombres son un resumen automático y a veces un mismo asunto queda dividido en dos. La lista de gobiernos y municipios reúne los asuntos pagados en su mayoría por organismos del catálogo o por cuentas que se presentan así en su nombre.
         </p>
         <p>Pagar un aviso sobre un asunto no indica una postura: puede apoyar, criticar o solo informar.</p>
       </section>
