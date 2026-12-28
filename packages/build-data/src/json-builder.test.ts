@@ -606,7 +606,7 @@ describe('findPublishProblems', () => {
   const stats = (mid: number) => ({
     spend_ars_min: 0, spend_ars_max: 0, spend_ars_midpoint: 0,
     spend_usd_min: mid * 0.8, spend_usd_max: mid * 1.2, spend_usd_midpoint: mid,
-    unverified_spend_ars_midpoint: 0, unverified_spend_usd_midpoint: mid / 2,
+    unverified_spend_ars_midpoint: 0, unverified_spend_usd_midpoint: mid / 2, unverified_kinds: [],
     total_ads: 100, total_creatives: 100,
   });
   const provinces = (mid: number) =>

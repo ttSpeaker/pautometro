@@ -1,0 +1,756 @@
+{
+ "reviewed_at": "2026-12-28",
+ "scope": "Las 150 cuentas de Meta fuera del catálogo con más gasto en 2026. El tipo dice cómo se presenta la cuenta, no quién está detrás.",
+ "accounts": {
+  "meta:301044839758203": {
+   "name": "Gaceta Santafesina",
+   "kind": "media",
+   "quote": "Ante un escenario climático que prevé lluvias superiores a los registros habituales, el Gobierno de Santa Fe, a través de la Secretaría de…"
+  },
+  "meta:1150503898142109": {
+   "name": "La Calle Hoy",
+   "kind": "media",
+   "quote": "Sumate y recibí las últimas novedades."
+  },
+  "meta:386830351387514": {
+   "name": "InfoSanLuis.com",
+   "kind": "media",
+   "quote": "🔗 Mira lo noticia completa en ➡️…"
+  },
+  "meta:515601244978361": {
+   "name": "Actualidad Cordobesa",
+   "kind": "media",
+   "quote": "Para reforzar la inmunización y prevenir cuadros graves de enfermedades respiratorias en bebés, la Provincia adquirió cerca de 10.000 dosis del…"
+  },
+  "meta:191398291019999": {
+   "name": "Radio Rivadavia San Luis",
+   "kind": "media",
+   "quote": "🟢AUMENTO SALARIAL Poggi anunció la pauta salarial para el último trimestre del año. El Gobernador comunicó un incremento en la pauta salarial para…"
+  },
+  "meta:262348376954799": {
+   "name": "Diario de Actualidad",
+   "kind": "media",
+   "quote": "Con una inversión superior a los $ 2.000 millones, Santa Fe renovó su flota de maquinaria hídrica ante el pronóstico de El Niño"
+  },
+  "meta:106300331089353": {
+   "name": "Radio Fantastica 91.7 Santiago",
+   "kind": "media",
+   "quote": "🗣ÁNGEL FILI: “¿CÓMO PRETENDEN QUE CONTROLEMOS 716 MESAS CON UNA SOLA HOJA? SI LA UCR GANÓ, QUE ENTREGUEN LAS ACTAS Y LO DEMUESTREN” El referente de…"
+  },
+  "meta:366824366747860": {
+   "name": "El Chorrillero de San Luis",
+   "kind": "media",
+   "quote": "¡LA ESCAPADA LLEGA A POTRERO DE LOS FUNES! 💛 Guille Hemmerling nos lleva a descubrir todo lo que podés hacer en este rincón de San Luis: paddle en el…"
+  },
+  "meta:1127964680405352": {
+   "name": "Nodo Chaco",
+   "kind": "media",
+   "quote": "Elogios al Método Zdero: en el programa de Pergolini destacaron los avances que está teniendo el Chaco en educación 📚"
+  },
+  "meta:103088924366000": {
+   "name": "Noticias d",
+   "kind": "media",
+   "quote": "Espinoza: “El interior agrícola trabaja muy duro y necesita un Estado eficiente que fortalezca las economías regionales” | Noticias d"
+  },
+  "meta:571328829403141": {
+   "name": "El Sol informativo",
+   "kind": "media",
+   "quote": "La provincia alcanzó los USD 32 millones en ventas al exterior durante julio, sostenida principalmente por el sector primario y las manufacturas…"
+  },
+  "meta:110611601413855": {
+   "name": "Contexto Noreste",
+   "kind": "media",
+   "quote": "Desde el Puerto de Barranqueras, Chaco exportó 16 toneladas de carbón vegetal a Noruega."
+  },
+  "meta:192865370583923": {
+   "name": "Prisma Noticias",
+   "kind": "media",
+   "quote": "🏠 MÁXIMO KIRCHNER ALERTÓ SOBRE EL DETERIORO DE LA CALIDAD DE VIDA DE LOS ARGENTINOS Durante un acto en Lanús por el 16° aniversario del fallecimiento…"
+  },
+  "meta:821770491012845": {
+   "name": "Chaco Urbano",
+   "kind": "media",
+   "quote": "Provincia pide a los municipios que realicen tareas de prevención y limpieza ante la llegada del Súper Niño."
+  },
+  "meta:119631634481892": {
+   "name": "El Público Noticias",
+   "kind": "media",
+   "quote": "🚨 Bernal: las cámaras de seguridad detectaron un auto involucrado en un intento de robo y hubo dos detenidos El sistema de lectura de patentes del…"
+  },
+  "meta:1470990549427940": {
+   "name": "Argentina En Foco",
+   "kind": "media",
+   "quote": "🏛️ #POLÍTICA | CÓMO ES EL PLAN DE JOAQUÍN DE LA TORRE PARA CREAR UNA POLICÍA MILITAR EN EL CONURBANO El dirigente plantea crear una nueva fuerza…"
+  },
+  "meta:1027130907152122": {
+   "name": "La Política BA",
+   "kind": "media",
+   "quote": "MAYRA MENDOZA CONTRA MILEI Y KARINA: “LA GENTE VIVE CADA VEZ PEOR” La diputada provincial Mayra Mendoza volvió a cargar con dureza contra el gobierno…"
+  },
+  "meta:1458217777355330": {
+   "name": "Mirada Federal",
+   "kind": "media",
+   "quote": "🏛️ #POLITICA | JOAQUÍN DE LA TORRE: “SE PUEDE TERMINAR EL DELITO, VAMOS A TENER POLICÍAS MUNICIPALES Y UNA POLICÍA MILITAR DEL CONURBANO.” Una…"
+  },
+  "meta:514133011778788": {
+   "name": "Redacción Litoral",
+   "kind": "media",
+   "quote": "El Gobierno provincial anunció Vivienda Unipersonal, Ahorro Previo y una inversión de $88.000 millones. La digitalización de inscripciones y un nuevo…"
+  },
+  "meta:911450012050474": {
+   "name": "Tendencia Litoral",
+   "kind": "media",
+   "quote": "La esposa de Gutiérrez defendió la permanencia del juez en la Corte y calificó como “discriminatorio” el límite de edad que obliga a los magistrados…"
+  },
+  "meta:1363516280185934": {
+   "name": "Mendoza en Acción",
+   "kind": "media",
+   "quote": "¡Últimas noticias de #Mendoza! #MendozaEnAcción"
+  },
+  "meta:221040431100062": {
+   "name": "Gaceta Patagónica",
+   "kind": "media",
+   "quote": "Torres se reunió con Nación y confirman la continuidad del subsidio de Zona Fría en la Patagonia."
+  },
+  "meta:502502326288677": {
+   "name": "La Directa",
+   "kind": "media",
+   "quote": "GRASSO NUNCA TRABAJÓ FUERA DEL ESTADO: TODA SU CARRERA, LIGADA A CARGOS PÚBLICOS Y AL KIRCHNERISMO 📌 Link de la nota…"
+  },
+  "meta:633319029873482": {
+   "name": "La Voz Litoral",
+   "kind": "media",
+   "quote": "El gobernador Juan Pablo Valdés aseguró que Corrientes avanza en las gestiones para acceder a una tarifa eléctrica diferenciada para hogares ubicados…"
+  },
+  "meta:753722741166047": {
+   "name": "Crónica Digital",
+   "kind": "media",
+   "quote": "ROLANDO FIGUEROA FELICITÓ A WERETILNECK POR SU VICTORIA EN BARILOCHE Y DESTACÓ QUE LOS CIUDADANOS PRIORIZARON LA PROPUESTA PROVINCIAL 📌 Leé la nota…"
+  },
+  "meta:308196895710680": {
+   "name": "Tiempo Chubut",
+   "kind": "media",
+   "quote": "Tras la confirmación de que YPF cedió a la provincia de Chubut un conjunto millonario de tierras e inmuebles en Comodoro Rivadavia, el gobernador…"
+  },
+  "meta:433357179862057": {
+   "name": "Página Chubut",
+   "kind": "media",
+   "quote": "Arcioni ya tendría un nombre para competir por la Gobernación: Juan Pablo Luque. El exgobernador trabaja en una alianza que busca posicionar al…"
+  },
+  "meta:1103933209450519": {
+   "name": "El informante santacruceño",
+   "kind": "media",
+   "quote": "📢 ¡Últimas noticias de #SantaCruz! #ElInformanteSantacruceño"
+  },
+  "meta:717806164753250": {
+   "name": "Che Noticias",
+   "kind": "media",
+   "quote": "Enketo Express for KoboToolbox"
+  },
+  "meta:973020299236190": {
+   "name": "Dicho de Frente",
+   "kind": "media",
+   "quote": "Ante el escenario que se avecina por el fenómeno El Niño, la Municipalidad a cargo de Ayala afirmó que entregaría bolsas de arena a los vecinos para…"
+  },
+  "meta:815651501630908": {
+   "name": "Contexto Nacional",
+   "kind": "media",
+   "quote": "DE AÑOS DE CAÍDA PETROLERA A EQUIPOS QUE VUELVEN A TRABAJAR: VIDAL SUMÓ NUEVOS POZOS Y EMPLEO CON PRIORIDAD PARA LOS DESVINCULADOS 📌 Leé la nota…"
+  },
+  "meta:577547025432512": {
+   "name": "Eco Nacional",
+   "kind": "media",
+   "quote": "WERETILNECK IMPULSA UN NUEVO ACCESO DEL TREN PATAGÓNICO DEL VALLE A LA FACULTAD DE MEDICINA PARA CONECTAR OPORTUNIDADES Y FACILITAR EL TRASLADO DE…"
+  },
+  "meta:1151242391409126": {
+   "name": "9na Sección",
+   "kind": "media",
+   "quote": "MARINUCCI CONFIRMÓ QUE SERÁ CANDIDATO A INTENDENTE DE MORÓN EN 2027 📌 El ministro de Transporte bonaerense anunció que competirá por la intendencia…"
+  },
+  "meta:55552980828": {
+   "name": "LaVoz.com.ar",
+   "kind": "media",
+   "quote": "💼 Una nueva oportunidad para volver al mercado laboral. La Provincia lanzó una nueva edición de Empleo +26, con 10.000 puestos destinados a personas…"
+  },
+  "meta:375903032273474": {
+   "name": "Somos Chubut",
+   "kind": "media",
+   "quote": "El gobernador chubutense presentó en París el proyecto de Pan American Energy para ampliar la recuperación terciaria en la Cuenca del Golfo San…"
+  },
+  "meta:607637909096273": {
+   "name": "Observador Santafesino",
+   "kind": "media",
+   "quote": "El kirchnerismo rechazó la reforma de seguridad de Pullaro. La postura vuelve a marcar una grieta legislativa entre quienes buscan más herramientas…"
+  },
+  "meta:1154446524429482": {
+   "name": "El Camaleón Misionero",
+   "kind": "media",
+   "quote": "Argentina Violetas Talent. Episodio 2. #Misiones"
+  },
+  "meta:1806731202935117": {
+   "name": "Data Diario - Córdoba",
+   "kind": "media",
+   "quote": "Necesitás estar informado #DataCórdoba"
+  },
+  "meta:101993342681": {
+   "name": "Noticias de la Calle",
+   "kind": "media",
+   "quote": "SE VOTA EL 4/04/2027 El Gobernador Hugo Passalacqua en la semana de manera pública informó a la Provincia de Misiones que había firmado el Decreto de…"
+  },
+  "meta:304176325478": {
+   "name": "La Política Online",
+   "kind": "media",
+   "quote": "🔴 WALL STREET CONTRA CAPUTO El reparto de la cuota del langostino y el calamar salpica al ministro de Economía. Lo que pidió Macri para acordar con…"
+  },
+  "meta:1127990267074011": {
+   "name": "Noticias PBA",
+   "kind": "media",
+   "quote": "ESCÁNDALO EN EL SENADO: ¡Magario le apagó el micrófono a Berni! 🎤🚫 Mientras los bonaerenses no llegan a fin de mes, en la Legislatura la interna del…"
+  },
+  "meta:546777051854312": {
+   "name": "Primer Plano",
+   "kind": "media",
+   "quote": "🟠 #ACTUALIDAD | AVANZA LA CAUSA EN FIFA CONTRA EL REPRESENTANTE MARTÍN GUASTADISEGNO POR EL CASO SCARLATO El agente Martín Guastadisegno fue…"
+  },
+  "meta:112233751493488": {
+   "name": "Lavoz de Chubut",
+   "kind": "media",
+   "quote": "Conéctate con Lavoz de Chubut"
+  },
+  "meta:274715812382356": {
+   "name": "Pulso Federal",
+   "kind": "media",
+   "quote": "El ajuste sobre el empleo público no se detiene. Según cifras oficiales, entre diciembre de 2023 y agosto de 2026 la planta estatal se redujo en casi…"
+  },
+  "meta:815464824991521": {
+   "name": "ADN Argentino",
+   "kind": "media",
+   "quote": "#INVERSIONES | La segunda Ronda de Negocios del RIGI reunirá a 60 grandes compañías compradoras y más de 2.000 empresas proveedoras de todo el país.…"
+  },
+  "meta:554637274398001": {
+   "name": "Corresponsal Chubut",
+   "kind": "media",
+   "quote": "¿De qué se trata el Plan Galina \"Chubut Avanza\" y cómo impactará en tu localidad? Hacé clic y conocé las más de 200 obras que planifica la Provincia…"
+  },
+  "meta:712678105271801": {
+   "name": "Observador del Centro",
+   "kind": "media",
+   "quote": "MILEI ANUNCIÓ UNA REFORMA PARA IMPULSAR EL MERCADO DE CAPITALES Y CANALIZAR LOS AHORROS HACIA LA INVERSIÓN PRODUCTIVA El presidente Javier Milei…"
+  },
+  "meta:777868638746668": {
+   "name": "El Resumen Global",
+   "kind": "media",
+   "quote": "MILEI ANUNCIÓ UNA INVERSIÓN DE USD 4.000 MILLONES EN CATAMARCA QUE GENERARÁ MILES DE PUESTOS DE TRABAJO El Gobierno nacional y la minera Glencore…"
+  },
+  "meta:839181582606046": {
+   "name": "Reporte Meridiano",
+   "kind": "media",
+   "quote": "ARGENTINA LOGRÓ DEJAR SIN EFECTO EL FALLO DE US$16.100 MILLONES POR YPF EN ESTADOS UNIDOS La jueza Loretta Preska formalizó la anulación de la…"
+  },
+  "meta:912474088596442": {
+   "name": "La calle dice",
+   "kind": "media",
+   "quote": "#Economía | Las exportaciones argentinas alcanzaron el nivel más alto de la historia: superaron los USD 10.000 millones en septiembre Las…"
+  },
+  "meta:1269605439558301": {
+   "name": "Actualidad PBA",
+   "kind": "media",
+   "quote": "SE CONVIRTIÓ EN LEY EL PROYECTO DE TIGNANELLI PARA QUE EL ESTADO FUNCIONE DE ABOGADO DE LAS FAMILIAS ENDEUDADAS El Senado bonaerense convirtió en ley…"
+  },
+  "meta:906028809255870": {
+   "name": "El Argento Informa",
+   "kind": "media",
+   "quote": "⚠️ Por la visita del Papa León XIV, el Gobierno nacional triplicó las frecuencias de trenes hacia Luján y amplió el transporte público ➡️ El Gobierno…"
+  },
+  "meta:911541222035872": {
+   "name": "Postales Argentinas",
+   "kind": "media",
+   "quote": "LA SECRETARIA LEGAL Y TÉCNICA, MARÍA IBARZÁBAL MURPHY, DEFENDIÓ LA LEY DE SOBERANÍA: “BUSCA PROTEGER AL PAÍS FRENTE A AMENAZAS EXTERNAS” Durante su…"
+  },
+  "meta:56301199675": {
+   "name": "Iprofesional.com",
+   "kind": "media",
+   "quote": "Con $1 millón para invertir, una sociedad de bolsa propone una cartera integral que combina CEDEAR y acciones argentinas…"
+  },
+  "meta:1232923936738133": {
+   "name": "Claudio Domínguez",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:108352032061590": {
+   "name": "Gabriel Bornoroni",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:102201116202672": {
+   "name": "Federico Lifschitz",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:216892704830721": {
+   "name": "María del Pilar Ramírez",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:442074085928723": {
+   "name": "Raúl Jalil",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:958750317533178": {
+   "name": "Manuela Castañeira",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:133050100238113": {
+   "name": "Gisela Scaglia",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:138406616275954": {
+   "name": "Marcelo Orrego",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:622853724492420": {
+   "name": "Federico Otermín",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:789580430897815": {
+   "name": "Exequiel Moreno",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:624082194389744": {
+   "name": "José Glinski",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:101541551193489": {
+   "name": "danielguerrero364",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:147026682520945": {
+   "name": "Gustavo Saadi",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:443594262328472": {
+   "name": "Lisandro Enrico",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:413356852758756": {
+   "name": "Rodolfo Aguiar",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:320100798439901": {
+   "name": "Federico Fagioli",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:135682526468939": {
+   "name": "Omar Perotti",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:587405287971230": {
+   "name": "Mariano Cascallares",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:796480967084066": {
+   "name": "Cele Fierro",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:108277798180360": {
+   "name": "Emma Ferrario",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:104859954358151": {
+   "name": "Jimena Senn",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:499141756879767": {
+   "name": "Federico Achával",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:870742612983207": {
+   "name": "Dante Bowen",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:738691185992069": {
+   "name": "Paula Eichel",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:227900427420232": {
+   "name": "Jorge Sobisch",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:1318086821643955": {
+   "name": "Daniel Pablo Bensusán",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:1010952492291178": {
+   "name": "Victoria Tolosa Paz",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:950004608475937": {
+   "name": "Franco Flexas",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:104158846077305": {
+   "name": "Ezequiel Atauche",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:349902352289503": {
+   "name": "Juan Pablo Valdés",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:367491816981996": {
+   "name": "Mariel Fernández",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:1000537943339559": {
+   "name": "Pablo Mirolo",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:805670376206651": {
+   "name": "Ramón Lanús",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:266763080351589": {
+   "name": "Gonzalo Monteros",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:118988877832935": {
+   "name": "Esteban Allasino",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:574705692961885": {
+   "name": "Santiago Passaglia",
+   "kind": "person",
+   "quote": null
+  },
+  "meta:807854639086488": {
+   "name": "Encuestas Feedback",
+   "kind": "survey",
+   "quote": "Compartí TU OPINIÓN!"
+  },
+  "meta:390413604148505": {
+   "name": "Encuestar",
+   "kind": "survey",
+   "quote": "Respondé y participá"
+  },
+  "meta:792166730654650": {
+   "name": "QOpinion",
+   "kind": "survey",
+   "quote": "Entre distintas visiones y liderazgos, ¿qué camino debería tomar la ciudad? Tu opinión es clave para entender el momento actual 📊 Participá en la…"
+  },
+  "meta:260217841057049": {
+   "name": "Consultora Tendencias",
+   "kind": "survey",
+   "quote": "COMPLETÁ LA ENCUESTA Y PARTICIPÁ DE UN SORTEO! Respondé algunas preguntas entrando al link y ya podés participar de un sorteo por un premio."
+  },
+  "meta:645569038642495": {
+   "name": "CEOP",
+   "kind": "survey",
+   "quote": "🎉 ¡PARTICIPÁ Y GANÁ! 💰 📢 ¡Chubut, queremos conocer tu opinión! Respondé nuestra encuesta y participá del sorteo de 6 transferencias de $200.000 cada…"
+  },
+  "meta:1715106245476163": {
+   "name": "Mix",
+   "kind": "survey",
+   "quote": "¡Tu opinión importa! Respondé esta encuesta anónima sobre la actualidad nacional en 2 minutos."
+  },
+  "meta:692577950602152": {
+   "name": "Opinar Argentina",
+   "kind": "survey",
+   "quote": "¿Alguien te preguntó qué pensás?"
+  },
+  "meta:102904305877863": {
+   "name": "Encuestastendencias",
+   "kind": "survey",
+   "quote": "Responder encuesta"
+  },
+  "meta:636349126227238": {
+   "name": "Tu Voz Importa",
+   "kind": "survey",
+   "quote": "¿Cómo ves hoy el país?"
+  },
+  "meta:1362100176993761": {
+   "name": "Tu voz sí importa",
+   "kind": "survey",
+   "quote": "Se habla mucho de Resistencia, pero ¿quién le pregunta a los vecinos? Esta vez, sí. Contanos qué pensás 👇"
+  },
+  "meta:191138187655299": {
+   "name": "Municipalidad de Quilmes",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:1662250880709156": {
+   "name": "Lanús Municipio",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:1183174355033526": {
+   "name": "Municipalidad de La Plata",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:130929705668": {
+   "name": "Municipalidad de Córdoba",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:261674953942913": {
+   "name": "San Isidro Municipio",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:277800622272581": {
+   "name": "Municipalidad de Neuquén",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:135948233146402": {
+   "name": "Municipio de Lomas de Zamora",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:194377447332998": {
+   "name": "Municipalidad de Villa Carlos Paz",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:100801415767740": {
+   "name": "Ministerio Público Fiscal de Tucumán",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:1836305199944010": {
+   "name": "SI SAN JUAN",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:233792609964941": {
+   "name": "Municipio de Esteban Echeverría",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:723789384402976": {
+   "name": "Municipalidad de Juana Koslay",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:463635517043038": {
+   "name": "Municipio de Hurlingham",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:208352036028443": {
+   "name": "Municipalidad de Santa Rosa",
+   "kind": "public_body",
+   "quote": null
+  },
+  "meta:1073049702569196": {
+   "name": "Filtro",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:745909541947378": {
+   "name": "Santa Cruz en Acción",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1056318200903754": {
+   "name": "Contexto Santa Fe",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1120511684473423": {
+   "name": "Pulso del Interior",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1159072673962438": {
+   "name": "Pasó en Santa Cruz",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1342406082287353": {
+   "name": "Proyecto C",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1310393345488055": {
+   "name": "Quilmes YA",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1281311111725139": {
+   "name": "Qué pasa Escobar?",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:768249869701249": {
+   "name": "Página Provincial",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1253903524483952": {
+   "name": "Neuquén Habla",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1158001800734269": {
+   "name": "Clave Mendoza",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:610777912114312": {
+   "name": "Orgullo Rionegrino",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1071386432729882": {
+   "name": "A1000",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1159224240610407": {
+   "name": "Pulso Mendoza",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1229709430233288": {
+   "name": "Escobar Ahora",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:1301188083067581": {
+   "name": "Arrepentidos del Peluca",
+   "kind": "unidentified",
+   "quote": null
+  },
+  "meta:636778686185076": {
+   "name": "Se viene Mariel",
+   "kind": "support_page",
+   "quote": "Entra en 👉🏼 sevienemariel.com.ar Hacete promotor/a de la campaña"
+  },
+  "meta:1154518314414731": {
+   "name": "Voy Acompañarte",
+   "kind": "support_page",
+   "quote": "LA TANA Y MARIANO en equipo, somos #PrimeroNeuquen"
+  },
+  "meta:633316403191922": {
+   "name": "Rio Negro al frente",
+   "kind": "support_page",
+   "quote": "🙌🏻 Rolo Figueroa, el gobernador de Neuquén, apoya la gestión de Weretilneck: “La Argentina está construyendo su lugar en el mundo, con lo cual…"
+  },
+  "meta:1336253966230234": {
+   "name": "Mendoza con Tadeo",
+   "kind": "support_page",
+   "quote": "Acompañá a Tadeo, todos juntos hagamos crecer a Mendoza. #TadeoGarcíaZalazar #Mendoza #MendozaConTadeo"
+  },
+  "meta:846448918546801": {
+   "name": "La Invencible",
+   "kind": "support_page",
+   "quote": "El mundo lo nota: Pullaro construyó el Infierno y la ONU lo destacó. En Santa Fe los más picantes ya saben dónde terminan 🔥💪🏼"
+  },
+  "meta:1177237135478977": {
+   "name": "Mariel Gobernadora",
+   "kind": "support_page",
+   "quote": "Mariel dice las cosas de frente."
+  },
+  "meta:1278553172011588": {
+   "name": "Lanús con Kravetz",
+   "kind": "support_page",
+   "quote": "¡Últimas noticias de #Lanús! #LanúsConKravetz"
+  },
+  "meta:1146600431879966": {
+   "name": "Dale Mariel",
+   "kind": "support_page",
+   "quote": "Mariel Fernández, la fuerza de una mujer para la provincia de Buenos Aires."
+  },
+  "meta:1458113234046317": {
+   "name": "Mema es Mendoza",
+   "kind": "support_page",
+   "quote": "Compromiso, cercanía y trabajo diario por nuestra provincia. #NatalioMema #Mendoza #MemaEsMendoza"
+  },
+  "meta:1137873662747750": {
+   "name": "Veni sumate",
+   "kind": "support_page",
+   "quote": "#primeroneuquén #claudiodominguez"
+  },
+  "meta:973947125810990": {
+   "name": "Reconquista, peronismo que vuelve a enamorar",
+   "kind": "support_page",
+   "quote": "Mariel dice las cosas de frente."
+  },
+  "meta:1298220163382428": {
+   "name": "Junín con Maia",
+   "kind": "support_page",
+   "quote": "Acompañá a Maia Leiva, se parte de la renovación del peronismo de Junín. #MaiaLeiva #Junín #Peronismo"
+  },
+  "meta:568558366336970": {
+   "name": "Rolo de Neuquen",
+   "kind": "support_page",
+   "quote": "💪🏼 Detrás de cada deportista hay esfuerzo, dedicación, sueños y muchas horas de entrenamiento. El acompañamiento económico de la provincia permite…"
+  },
+  "meta:297493947099170": {
+   "name": "Acción Marplatense",
+   "kind": "party",
+   "quote": "Que Montenegro venga y se haga cargo del desastre que dejó como gobierno. #GustavoPulti #MarDelPlata #AcciónMarplatense"
+  },
+  "meta:123647271053761": {
+   "name": "Partido de los Trabajadores Socialistas (PTS)",
+   "kind": "party",
+   "quote": "Para enfrentar al gobierno de Milei y sus cómplices, sumate a nuestra comunidad."
+  },
+  "meta:429668923837600": {
+   "name": "Alianza Electoral +Bariloche Sumar Sur",
+   "kind": "party",
+   "quote": "🌿 RECUPERAR LAS COSTAS Y LOS SENDEROS ES RECUPERAR BARILOCHE Bariloche tiene un patrimonio natural extraordinario, pero no siempre podemos acceder…"
+  },
+  "meta:1384987951355418": {
+   "name": "Renovación 3F",
+   "kind": "party",
+   "quote": "Acompañá a Ana Luz Balor, se parte de la renovación del peronismo de Tres de Febrero. #AnaLuzBalor #TresDeFebrero #Peronismo"
+  },
+  "meta:898263160186035": {
+   "name": "USEI",
+   "kind": "party",
+   "quote": "🇮🇹 Antonio Occhiatto sobre USEI 💛 En una entrevista con Guido Kaczka, Antonio Occhiatto recordó su postulación como diputado por USEI en las…"
+  },
+  "meta:20906273675": {
+   "name": "Greenpeace Argentina",
+   "kind": "organization",
+   "quote": "Con tu ayuda podemos continuar esta lucha. tu aporte por mínimo que sea es muy importante"
+  },
+  "meta:106990121962872": {
+   "name": "Nueva Abogacía Federal",
+   "kind": "organization",
+   "quote": "🔵 Hay cosas que cambian. Nuestro compromiso con la justicia, no. 🗳️ Este 20 de octubre vota la lista de los abogados y abogadas. 🟦Abogacía Federal,…"
+  }
+ }
+}

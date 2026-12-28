@@ -14,6 +14,10 @@ const build = (ads: WeeklyAdRow[], readings: Record<string, IssueReading>) =>
       { week, group: 'politics' as const, ad_count: 1, ...spend(1000) },
       { week, group: 'unlinked' as const, ad_count: 3, ...spend(3000) },
     ]),
+    kinds: [
+      { week: weeks[0]!, kind: 'survey' as const, ...spend(1000) },
+      { week: weeks[0]!, kind: 'unreviewed' as const, ...spend(2000) },
+    ],
   });
 
 describe('completeWeeks', () => {
@@ -41,6 +45,7 @@ describe('buildWeekly', () => {
     expect(first).toMatchObject({ ad_count: 4, read_share: 0.5, issue_share: 0.3, issue_count: 1 });
     expect(first?.spend.usd_midpoint).toBe(4000);
     expect(first?.groups.map((g) => g.group)).toEqual(['unlinked', 'politics']);
+    expect(first?.unlinked_kinds.map((k) => [k.kind, k.spend.usd_midpoint])).toEqual([['unreviewed', 2000], ['survey', 1000]]);
     expect(first?.top[0]).toMatchObject({
       name: 'Veto', account_count: 1,
       examples: [{ account: 'Cuenta 1', evidence_quote: 'cita de veto', url: 'https://x/a' }],

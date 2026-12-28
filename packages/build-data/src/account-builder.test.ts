@@ -33,6 +33,18 @@ describe('buildAccounts', () => {
     expect(detail?.top_ads.map((a) => [a.id, a.text])).toEqual([['b', 'Texto'], ['a', null]]);
   });
 
+  it('shows the reviewed kind only while the account is outside the catalogue', () => {
+    const kind = { kind: 'media' as const, quote: 'Últimas noticias' };
+    const run = (extra: object) =>
+      buildAccounts({
+        accounts: [{ ...account, kind, ...extra }], entityNames: new Map([['x', 'Actor X']]),
+        months: [month('meta:1', '2026-03', 700)], funders: [], ads: [], readings: [],
+      })[0]?.kind;
+    expect(run({})).toEqual(kind);
+    expect(run({ verified: true, entityId: 'x' })).toBeNull();
+    expect(run({ kind: undefined })).toBeNull();
+  });
+
   it('splits the spend about an actor by stance and keeps ads without actor only in the analysed total', () => {
     const [detail] = build([
       reading('b', 90, { stance: 'against', focus: 'favourable' }),

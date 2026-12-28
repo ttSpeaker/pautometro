@@ -5,4 +5,5 @@ export * from './coverage.js';
 export * from './byline.js';
 export * from './rules.js';
 export * from './boilerplate.js';
+export * from './account-kinds.js';
 export * from './generated-schemas.js';

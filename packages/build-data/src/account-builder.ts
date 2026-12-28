@@ -3,6 +3,7 @@ import {
   AccountDetailSchema,
   isPlatformBoilerplateText,
   type AccountDetail,
+  type AccountKind,
   type AccountStance,
 } from '@gastos/shared';
 import { getAdSnapshotUrl, getTransparencyUrl, toRangeValues, type NeutralFocus, type SpendTotals } from './json-builder.js';
@@ -55,6 +56,7 @@ export interface AccountInput {
   name: string;
   entityId: string | null;
   verified: boolean;
+  kind?: { kind: AccountKind; quote: string | null } | undefined;
 }
 
 type Counted = SpendTotals & { ad_count: number };
@@ -131,6 +133,7 @@ export function buildAccounts(input: {
           account.verified && account.entityId
             ? { id: account.entityId, name: nameOf(account.entityId) }
             : null,
+        kind: account.verified ? null : (account.kind ?? null),
         spend: toRangeValues(total),
         ad_count: total.ad_count,
         first_ad: monthRows.map((m) => m.first_ad).filter(Boolean).sort()[0] ?? null,

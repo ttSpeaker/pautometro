@@ -1,6 +1,7 @@
 import React from 'react';
 import { useStore } from '@nanostores/react';
 import type { AccountDetail, AccountStance, SpendRangeValues } from '@gastos/shared';
+import { ACCOUNT_KIND_LABELS } from '../lib/accountKinds';
 import { $currency } from '../stores/filterStore';
 import { ExportButton, type ExportRow } from './ExportButton';
 
@@ -165,9 +166,21 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
               .
             </>
           ) : (
-            'Sin afiliación verificada: no hay una fuente pública en el catálogo que la vincule con un partido, dirigente u organismo.'
+            'Fuera del catálogo: todavía no comprobamos con una fuente pública de quién es.'
           )}
         </p>
+        {!account.entity && (
+          <p className="text-sm text-slate-700 mt-1">
+            <b className="text-slate-900">{ACCOUNT_KIND_LABELS[account.kind?.kind ?? 'unreviewed']}</b>
+            {account.kind
+              ? account.kind.kind === 'unidentified'
+                ? ': la revisamos y sus avisos no aclaran de quién es.'
+                : account.kind.quote
+                  ? <>, según su nombre y sus avisos. Por ejemplo: «{account.kind.quote}»</>
+                  : ', según el nombre de la cuenta.'
+              : ': todavía no miramos cómo se presenta.'}
+          </p>
+        )}
         <a href={account.official_url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-blue-700 hover:underline mt-2 inline-block">
           Ver la cuenta en la biblioteca oficial de {isMeta ? 'Meta' : 'Google'} &rarr;
         </a>

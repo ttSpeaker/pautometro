@@ -1,4 +1,4 @@
-import type { SpendRangeValues, WeeklyData, WeeklyGroup, WeeklyIssue } from '@gastos/shared';
+import type { OutsideKind, SpendRangeValues, WeeklyData, WeeklyGroup, WeeklyIssue } from '@gastos/shared';
 
 /** Semanas completas, de lunes a domingo, que muestra el sitio. */
 export const WEEKS_SHOWN = 12;
@@ -27,6 +27,12 @@ export interface WeeklyGroupRow extends Spend {
   week: string;
   group: WeeklyGroup;
   ad_count: number;
+}
+
+/** Lo mismo para las cuentas fuera del catálogo, según cómo se presentan. */
+export interface WeeklyKindRow extends Spend {
+  week: string;
+  kind: OutsideKind;
 }
 
 /** Copias de un mismo texto en una cuenta, con las mismas fechas. `reading_id` es el aviso que se leyó. */
@@ -99,6 +105,7 @@ export function buildWeekly(input: {
   updatedAt: string;
   weeks: string[];
   groups: WeeklyGroupRow[];
+  kinds: WeeklyKindRow[];
   ads: WeeklyAdRow[];
   readings: Record<string, IssueReading>;
   models: string[];
@@ -192,6 +199,10 @@ export function buildWeekly(input: {
         ad_count: sum(groups.map((g) => g.ad_count)),
         groups: groups
           .map((g) => ({ group: g.group, spend: range(g), ad_count: g.ad_count }))
+          .sort((a, b) => b.spend.usd_midpoint - a.spend.usd_midpoint),
+        unlinked_kinds: input.kinds
+          .filter((k) => k.week === week)
+          .map((k) => ({ kind: k.kind, spend: range(k) }))
           .sort((a, b) => b.spend.usd_midpoint - a.spend.usd_midpoint),
         read_share: mid(total) > 0 ? Math.min(1, readTotals[w]! / mid(total)) : 0,
         issue_share: readTotals[w]! > 0 ? issueSpend / readTotals[w]! : 0,

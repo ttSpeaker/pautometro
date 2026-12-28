@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { AccountName } from './AccountName';
 import { useStore } from '@nanostores/react';
 import { $currency, $window, type TimeWindow } from '../stores/filterStore';
-import type { ClustersData } from '@gastos/shared';
+import type { ClustersData, OutsideKind } from '@gastos/shared';
+import { ACCOUNT_KIND_LABELS } from '../lib/accountKinds';
 import { useShowMore } from './useShowMore';
 import { ExportButton, type ExportRow } from './ExportButton';
 
@@ -49,21 +50,8 @@ export interface PaidPollsterItem {
   official_library_url: string;
 }
 
-export function classifyUnverifiedSubtype(name: string): string {
-  if (/\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa|Greenpeace|AMET)\b/i.test(name)) {
-    return 'ONG, sindicato o cooperativa';
-  }
-  if (/\b(Municipalidad|Municipio|Comuna|Concejo)\b/i.test(name)) {
-    return 'Municipio';
-  }
-  if (/(\bA\.?\s*P\.?\b|\b(Alianza|Partido|Frente|Uni[oó]n)\b)/i.test(name)) {
-    return 'Partido fuera del catálogo';
-  }
-  if (/(\bS\.?R\.?L\.?\b|\bS\.?A\.?S\.?\b|\bS\.?A\.?\b|\b(Media|Consult|Iprospect|25WATTS)\b)/i.test(name)) {
-    return 'Agencia o empresa';
-  }
-  return 'Página sin datos del titular';
-}
+/** Tipo según la revisión de cuentas; las vinculadas por regla ya tienen un actor del catálogo. */
+const kindLabel = (adv: { kind?: OutsideKind | undefined }) => (adv.kind ? ACCOUNT_KIND_LABELS[adv.kind] : 'Vínculo sin verificar');
 
 const WINDOW_LABELS: Record<TimeWindow, string> = {
   '7d': 'Últimos 7 días',
@@ -102,7 +90,7 @@ const MemberList: React.FC<{
 const SECTIONS = [
   { id: 'redes', label: 'Redes' },
   { id: 'agencias', label: 'Agencias' },
-  { id: 'sin-verificar', label: 'Sin verificar' },
+  { id: 'sin-verificar', label: 'Fuera del catálogo' },
   { id: 'nombrados', label: 'Más nombrados' },
   { id: 'encuestas', label: 'Encuestas' },
 ];
@@ -200,7 +188,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
       posicion: idx + 1,
       anunciante_id: adv.id,
       anunciante: adv.name,
-      tipo_inferido: classifyUnverifiedSubtype(adv.name),
+      tipo: kindLabel(adv),
       plataforma: adv.platform,
       ventana: initialData.by_window?.[activeWindow] ? activeWindow : 'all',
       anuncios: adv.ad_count,
@@ -733,10 +721,10 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                Cuentas sin verificar con más gasto
+                Cuentas fuera del catálogo con más gasto
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Anunciantes registrados en Meta y Google Ads sin vínculo probado con un partido, medio u organismo.
+                Cuentas de Meta y Google que todavía no comprobamos de quién son. El tipo dice cómo se presentan, no quién está detrás.
               </p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
@@ -756,7 +744,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
             const mid = currency === 'usd' ? adv.spend_usd_midpoint : adv.spend_ars_midpoint;
             const min = currency === 'usd' ? adv.spend_usd_min : adv.spend_ars_min;
             const max = currency === 'usd' ? adv.spend_usd_max : adv.spend_ars_max;
-            const subtype = classifyUnverifiedSubtype(adv.name);
+            const subtype = kindLabel(adv);
 
             return (
               <div key={adv.id} className="p-4 space-y-2">
@@ -823,7 +811,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               <tr>
                 <th className="py-3 px-4 w-12 text-center">#</th>
                 <th className="py-3 px-4">Cuenta</th>
-                <th className="py-3 px-4">Tipo, según su nombre</th>
+                <th className="py-3 px-4">Cómo se presenta</th>
                 <th className="py-3 px-4 text-center">Plataforma</th>
                 <th className="py-3 px-4 text-center">Anuncios</th>
                 <th className="py-3 px-4 text-right">Gasto estimado</th>
@@ -835,7 +823,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                 const mid = currency === 'usd' ? adv.spend_usd_midpoint : adv.spend_ars_midpoint;
                 const min = currency === 'usd' ? adv.spend_usd_min : adv.spend_ars_min;
                 const max = currency === 'usd' ? adv.spend_usd_max : adv.spend_ars_max;
-                const subtype = classifyUnverifiedSubtype(adv.name);
+                const subtype = kindLabel(adv);
 
                 return (
                   <tr key={adv.id} className="hover:bg-slate-50 transition-colors">
