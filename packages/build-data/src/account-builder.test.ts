@@ -45,6 +45,20 @@ describe('buildAccounts', () => {
     expect(run({ kind: undefined })).toBeNull();
   });
 
+  it('carries what the Google library showed, also for accounts in the catalogue', () => {
+    const shown = {
+      summary: 'A favor del Actor X.', reviewed_at: '2026-12-28', model_version: 'm',
+      ads: [{ url: 'https://adstransparency.google.com/a', state: 'removed' as const, text: null }],
+    };
+    const run = (extra: object) =>
+      buildAccounts({
+        accounts: [{ ...account, ...extra }], entityNames: new Map([['x', 'Actor X']]),
+        months: [month('meta:1', '2026-03', 700)], funders: [], ads: [], readings: [],
+      })[0]?.shown;
+    expect(run({ shown, verified: true, entityId: 'x' })).toEqual(shown);
+    expect(run({})).toBeNull();
+  });
+
   it('splits the spend about an actor by stance and keeps ads without actor only in the analysed total', () => {
     const [detail] = build([
       reading('b', 90, { stance: 'against', focus: 'favourable' }),

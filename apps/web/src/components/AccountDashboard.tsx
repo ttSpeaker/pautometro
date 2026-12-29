@@ -1,6 +1,6 @@
 import React from 'react';
 import { useStore } from '@nanostores/react';
-import type { AccountDetail, AccountStance, SpendRangeValues } from '@gastos/shared';
+import type { AccountDetail, AccountStance, ShownAdState, SpendRangeValues } from '@gastos/shared';
 import { ACCOUNT_KIND_LABELS } from '../lib/accountKinds';
 import { $currency } from '../stores/filterStore';
 import { ExportButton, type ExportRow } from './ExportButton';
@@ -17,6 +17,14 @@ const STANCES: Record<AccountStance, { label: string; bar: string; text: string 
   other: { label: 'Neutral, ni una cosa ni la otra', bar: 'bg-slate-400', text: 'text-slate-700' },
   unread: { label: 'Neutral, efecto sin analizar', bar: 'bg-slate-300', text: 'text-slate-700' },
 };
+
+const NOT_VISIBLE: Record<Exclude<ShownAdState, 'visible'>, string> = {
+  no_text: 'Video sin título ni texto a la vista.',
+  removed: 'Google lo retiró por incumplir sus políticas.',
+  unavailable: 'Google no lo pudo mostrar cuando lo miramos.',
+};
+/** Citas distintas que se muestran en el resumen; el resto se lee en cada aviso. */
+const MAX_QUOTES = 5;
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const integer = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
@@ -94,6 +102,16 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
       </ul>
     );
   };
+  const shown = account.shown;
+  const shownByUrl = new Map(shown?.ads.map((ad) => [ad.url, ad]));
+  // Primero las citas que nombran a quien menciona el resumen
+  const names = shown?.summary?.split(/[^\p{L}]+/u).slice(1).filter((word) => /^\p{Lu}\p{L}{3,}/u.test(word)) ?? [];
+  const namesSomeone = (text: string | null) => names.some((name) => text?.toLowerCase().includes(name.toLowerCase()));
+  const quotes = (shown?.ads ?? [])
+    .filter((ad, i, all) => ad.text && all.findIndex((other) => other.text === ad.text) === i)
+    .sort((a, b) => Number(namesSomeone(b.text)) - Number(namesSomeone(a.text)))
+    .slice(0, MAX_QUOTES);
+  const removed = shown?.ads.filter((ad) => ad.state === 'removed').length ?? 0;
   const maxActor = Math.max(1, ...account.actors.map((a) => pick(a).mid));
 
   const renderActor = (actor: AccountDetail['actors'][number]) => (
@@ -128,6 +146,13 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
     </li>
   );
 
+  const renderShown = (ad: NonNullable<AccountDetail['shown']>['ads'][number] | undefined) =>
+    ad && (
+      <p className={`text-sm my-2 leading-relaxed break-words ${ad.text ? 'text-slate-800' : 'text-slate-500'}`}>
+        {ad.state === 'visible' ? ad.text : NOT_VISIBLE[ad.state]}
+      </p>
+    );
+
   const getExportRows = (): ExportRow[] =>
     account.top_ads.map((ad) => ({
       cuenta_id: account.id,
@@ -139,7 +164,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
       gasto_usd_max: ad.spend.usd_max,
       gasto_ars_min: ad.spend.ars_min,
       gasto_ars_max: ad.spend.ars_max,
-      texto: ad.text,
+      texto: ad.text ?? shownByUrl.get(ad.url)?.text,
       actor: ad.reading?.entity_name,
       postura: ad.reading ? STANCES[ad.reading.stance].label : null,
       cita: ad.reading?.quote,
@@ -175,6 +200,8 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
             {account.kind
               ? account.kind.kind === 'unidentified'
                 ? ': la revisamos y sus avisos no aclaran de quién es.'
+                : shown
+                  ? ', según su nombre y los avisos que miramos.'
                 : account.kind.quote
                   ? <>, según su nombre y sus avisos. Por ejemplo: «{account.kind.quote}»</>
                   : ', según el nombre de la cuenta.'
@@ -200,13 +227,40 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
           </p>
         </div>
         <div className="px-4 sm:px-6 py-4">
-          <h2 className="text-xs font-semibold text-slate-500 mb-1">Gasto analizado</h2>
-          <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{isMeta ? percent(share(account.analysed)) : 'No disponible'}</p>
+          <h2 className="text-xs font-semibold text-slate-500 mb-1">{isMeta ? 'Gasto analizado' : 'Avisos que miramos'}</h2>
+          <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+            {isMeta ? percent(share(account.analysed)) : shown ? integer.format(shown.ads.length) : 'Ninguno'}
+          </p>
           <p className="text-xs text-slate-500 mt-1">
-            {isMeta ? `${countAds(account.analysed.ad_count)} leídos de manera automática` : 'Google no publica el texto de los avisos'}
+            {isMeta ? `${countAds(account.analysed.ad_count)} leídos de manera automática`
+              : shown ? 'Entre los de mayor gasto' : 'Google no publica el texto: hay que verlos uno por uno'}
           </p>
         </div>
       </section>
+
+      {shown && (
+        <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
+          <h2 className="text-lg font-bold text-slate-900">Qué muestran sus avisos</h2>
+          <p className="text-sm text-slate-800 mt-2">{shown.summary ?? 'Lo que vimos no alcanza para saber a quién promueven.'}</p>
+          {quotes.length > 0 && (
+            <ul className="mt-3 space-y-2 border-l border-slate-300 pl-3">
+              {quotes.map((ad) => (
+                <li key={ad.url} className="text-sm text-slate-700 break-words">
+                  «{ad.text}»{' '}
+                  <a href={ad.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-blue-700 hover:underline whitespace-nowrap">
+                    Ver aviso &rarr;
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs text-slate-500 mt-4 max-w-3xl leading-relaxed">
+            Miramos {countAds(shown.ads.length)} de {integer.format(account.ad_count)} en la biblioteca de Google el {formatDate(shown.reviewed_at)}, con ayuda de un modelo de IA ({shown.model_version}).
+            {removed > 0 && ` Google había retirado ${removed} por incumplir sus políticas.`} Dice qué difunden, no quién los paga.{' '}
+            <a href="/metodologia#avisos-de-google" className="text-blue-700 hover:underline">Cómo lo hacemos</a>
+          </p>
+        </section>
+      )}
 
       {isMeta && (
         <section className="bg-white border border-slate-200 rounded p-4 sm:p-6">
@@ -281,7 +335,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
           <div>
             <h2 className="text-lg font-bold text-slate-900">Avisos de mayor gasto</h2>
             <p className="text-xs text-slate-500 mt-1">
-              {isMeta ? 'Los avisos con el mismo texto se muestran juntos y suman su gasto.' : 'Google no publica el texto: el contenido se ve en su biblioteca.'}
+              {isMeta ? 'Los avisos con el mismo texto se muestran juntos y suman su gasto.' : 'Google no publica el texto de los avisos. Cuando figura, lo tomamos de su biblioteca.'}
             </p>
           </div>
           <ExportButton dataset={`cuenta-${account.platform}-${account.platform_id}`} getRows={getExportRows} />
@@ -302,6 +356,7 @@ export const AccountDashboard: React.FC<Props> = ({ account }) => {
                   {ad.text ? `${ad.text}${ad.text.length >= 279 ? '…' : ''}` : 'Texto no disponible: el aviso es solo imagen o video, o Meta lo retiró.'}
                 </p>
               )}
+              {renderShown(shownByUrl.get(ad.url))}
               {ad.reading && (
                 <div className="text-xs text-slate-600 border-l border-slate-300 pl-3 my-2 space-y-1">
                   <p>

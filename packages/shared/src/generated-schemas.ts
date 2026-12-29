@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACCOUNT_KINDS, OUTSIDE_KINDS } from './account-kinds.js';
+import { ACCOUNT_KINDS, OUTSIDE_KINDS, ShownAdSchema } from './account-kinds.js';
 
 export const SpendRangeValuesSchema = z.object({
   ars_min: z.number().default(0),
@@ -338,6 +338,15 @@ export const AccountDetailSchema = z.object({
   entity: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Tipo asignado en la revisión de cuentas fuera del catálogo. */
   kind: z.object({ kind: z.enum(ACCOUNT_KINDS), quote: z.string().nullable() }).nullable(),
+  /** Avisos de Google mirados en su biblioteca, porque la fuente oficial no publica el contenido. */
+  shown: z
+    .object({
+      summary: z.string().nullable(),
+      reviewed_at: z.string(),
+      model_version: z.string(),
+      ads: z.array(ShownAdSchema),
+    })
+    .nullable(),
   spend: SpendRangeValuesSchema,
   ad_count: z.number(),
   first_ad: z.string().nullable(),

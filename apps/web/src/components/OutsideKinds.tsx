@@ -19,7 +19,7 @@ export const OutsideKinds: React.FC<Props> = ({ rows, money }) => {
     <div className="mt-5 border-t border-slate-200 pt-4">
       <h3 className="text-sm font-bold text-slate-900">Qué hay en las cuentas fuera del catálogo</h3>
       <p className="mt-1 text-xs text-slate-600">
-        Según cómo se presenta cada una, que no prueba quién está detrás. Revisamos las 150 de Meta con más gasto en 2026.{' '}
+        Según cómo se presenta cada una, que no prueba quién está detrás. Revisamos las de mayor gasto en Meta y en Google.{' '}
         <a href="/metodologia#cuentas-fuera-del-catalogo" className="text-blue-700 hover:underline">Cómo lo hacemos</a>
       </p>
       <ul className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">

@@ -1,0 +1,2495 @@
+{
+ "reviewed_at": "2026-12-29",
+ "scope": "Avisos de mayor gasto de 99 cuentas de Google fuera del catálogo. Dice qué muestran, no quién los paga.",
+ "model_version": "claude-opus-5-6",
+ "accounts": {
+  "google:AR13330527937783398401": {
+   "name": "Performance Online",
+   "kind": "support_page",
+   "summary": "A favor de Sergio Massa.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13330527937783398401/creative/CR08018182532602265601?political=&region=AR",
+     "state": "visible",
+     "text": "Elecciones primarias - Elecciones 2023 - Sergio Massa Presidente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13330527937783398401/creative/CR07292256368642228225?political=&region=AR",
+     "state": "visible",
+     "text": "Defendamos a los maestros de la Patria - #VamosADefenderla"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13330527937783398401/creative/CR13186201643475009537?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR16712708992828178433": {
+   "name": "Acción Cívica",
+   "kind": "support_page",
+   "summary": "A favor de Juan Schiaretti.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16712708992828178433/creative/CR15699718484797685761?political=&region=AR",
+     "state": "visible",
+     "text": "🇦🇷 Es hora de votar lo que realmente vale. #SchiarettiPresidente #ElVotoQueVale #UnPaísNormal"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16712708992828178433/creative/CR10459883122689310721?political=&region=AR",
+     "state": "visible",
+     "text": "Juan, el voto que vale. #SchiarettiPresidente #ElVotoQueVale"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16712708992828178433/creative/CR03620245697783136257?political=&region=AR",
+     "state": "visible",
+     "text": "Schiaretti Presidente"
+    }
+   ]
+  },
+  "google:AR06715531183792324609": {
+   "name": "Levantemos Argentina",
+   "kind": "support_page",
+   "summary": "A favor de Juan Schiaretti.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06715531183792324609/creative/CR01741214135896506369?political=&region=AR",
+     "state": "visible",
+     "text": "☀️🇦🇷 No podemos perder más tiempo. #LevantemosArgentina #SchiarettiPresidente #HacemosPorNuestroPaís"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06715531183792324609/creative/CR13141643385003573249?political=&region=AR",
+     "state": "visible",
+     "text": "La Argentina debe recuperar la racionalidad, la normalidad y el sentido común."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06715531183792324609/creative/CR02375021016658214913?political=&region=AR",
+     "state": "visible",
+     "text": "🇦🇷 Queremos levantar a la Argentina del pozo en el que se encuentra. #LevantemosArgentina"
+    }
+   ]
+  },
+  "google:AR12140697648898244609": {
+   "name": "Quarq SAS",
+   "kind": "support_page",
+   "summary": "A favor de Alfredo Cornejo en cuatro avisos; los demás no nombran a nadie.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR08758181345886208001?political=&region=AR",
+     "state": "visible",
+     "text": "Aquí estamos, para defender el cambio verdadero. En octubre nos jugamos el futuro de la República."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR11314586012639821825?political=&region=AR",
+     "state": "visible",
+     "text": "QUE GANE EL SENTIDO COMÚN"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR06365052678388580353?political=&region=AR",
+     "state": "visible",
+     "text": "Con Libertad y Sin Miedo"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR15796916309125496833?political=&region=AR",
+     "state": "visible",
+     "text": "BUMPER 6 SEG"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR00682890488574902273?political=&region=AR",
+     "state": "visible",
+     "text": "Alfredo Cornejo - De tu lado"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR04471249005984088065?political=&region=AR",
+     "state": "visible",
+     "text": "De tu lado"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR12293054604337217537?political=&region=AR",
+     "state": "visible",
+     "text": "QUE GANE EL SENTIDO COMÚN."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR05632786283706187777?political=&region=AR",
+     "state": "visible",
+     "text": "Alfredo Cornejo - De tu lado"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12140697648898244609/creative/CR18408763952788930561?political=&region=AR",
+     "state": "visible",
+     "text": "De tu lado"
+    }
+   ]
+  },
+  "google:AR11965487447355162625": {
+   "name": "Green Consult SRL",
+   "kind": "support_page",
+   "summary": "A favor de Facundo Manes.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11965487447355162625/creative/CR10205503582820630529?political=&region=AR",
+     "state": "visible",
+     "text": "No mentir. No robar. Trabajar. #ManesPresidente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11965487447355162625/creative/CR06177604912428351489?political=&region=AR",
+     "state": "visible",
+     "text": "No mentir. No robar. Trabajar. #ManesPresidente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11965487447355162625/creative/CR13860745876722417665?political=&region=AR",
+     "state": "visible",
+     "text": "No mentir. No robar. Trabajar. #ManesPresidente"
+    }
+   ]
+  },
+  "google:AR16082044241420746753": {
+   "name": "Hacemos Media",
+   "kind": "support_page",
+   "summary": "A favor de Juan Schiaretti.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16082044241420746753/creative/CR16751027797689892865?political=&region=AR",
+     "state": "visible",
+     "text": "¿Por qué Juan Schiaretti presidente?"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16082044241420746753/creative/CR10272319908008165377?political=&region=AR",
+     "state": "visible",
+     "text": "Votá por Córdoba"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16082044241420746753/creative/CR12939191408492806145?political=&region=AR",
+     "state": "visible",
+     "text": "Levantemos Argentina. Juan Schiaretti Presidente"
+    }
+   ]
+  },
+  "google:AR05166828271060385793": {
+   "name": "Argentinos Online",
+   "kind": "support_page",
+   "summary": "Declaraciones de Sergio Massa.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR05166828271060385793/creative/CR17935781813188296705?political=&region=AR",
+     "state": "visible",
+     "text": "Massa: \"El Estado tiene que cuidar el bolsillo de la gente\""
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR05166828271060385793/creative/CR03449953611751096321?political=&region=AR",
+     "state": "visible",
+     "text": "Massa sobre el combate contra el narcotráfico"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR05166828271060385793/creative/CR12648973665073889281?political=&region=AR",
+     "state": "visible",
+     "text": "Massa: \"La oposición no quiere más universidades ni tampoco becas para nuestros jóvenes\""
+    }
+   ]
+  },
+  "google:AR08881387671092461569": {
+   "name": "EPOGE SRL",
+   "kind": "support_page",
+   "summary": "A favor de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08881387671092461569/creative/CR10231638802414174209?political=&region=AR",
+     "state": "visible",
+     "text": "Primer Spot Oficial de Javier Milei para las Elecciones Generales- 16/09/23"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08881387671092461569/creative/CR07560000919023124481?political=&region=AR",
+     "state": "visible",
+     "text": "Primer Spot Oficial de Javier Milei para las Elecciones Generales- 16/09/23"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08881387671092461569/creative/CR06039331257832177665?political=&region=AR",
+     "state": "visible",
+     "text": "MENSAJE DEL PRÓXIMO PRESIDENTE DE LA NACIÓN"
+    }
+   ]
+  },
+  "google:AR06005043022079721473": {
+   "name": "Petrun",
+   "kind": "support_page",
+   "summary": "A favor de Rolando Figueroa en la elección de Neuquén de 2023; otros videos no nombran a nadie.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR00746134844081176577?political=&region=AR",
+     "state": "visible",
+     "text": "Este 16 de abril votá con libertad y sin miedo!  #ElPoderEstáEnLaGente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR02453483403366891521?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR10709285207778787329?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR10785259846350405633?political=&region=AR",
+     "state": "visible",
+     "text": "El poder lo tiene la Gente!!"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR06534291157403303937?political=&region=AR",
+     "state": "visible",
+     "text": "Neuquinizate"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR03086785642651189249?political=&region=AR",
+     "state": "visible",
+     "text": "CUIDAMOS A NEUQUÉN"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR13843790548428652545?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR07435590491145502721?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06005043022079721473/creative/CR01223669786454523905?political=&region=AR",
+     "state": "visible",
+     "text": "Rolo Gobernador. Neuquinizate 2023"
+    }
+   ]
+  },
+  "google:AR08445974606862352385": {
+   "name": "INSTITUTO DE ESTUDIOS DEMOCRATICOS AUTONOMOS",
+   "kind": "organization",
+   "summary": "En contra de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08445974606862352385/creative/CR06744630995971997697?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08445974606862352385/creative/CR15974128412105113601?political=&region=AR",
+     "state": "visible",
+     "text": "Motosierra"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08445974606862352385/creative/CR09312952719503261697?political=&region=AR",
+     "state": "visible",
+     "text": "Con Milei vos pagás el precio"
+    }
+   ]
+  },
+  "google:AR01065727415025664001": {
+   "name": "La Numero 1",
+   "kind": "support_page",
+   "summary": "A favor de Rodrigo de Loredo.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01065727415025664001/creative/CR17231771664748904449?political=&region=AR",
+     "state": "visible",
+     "text": "EL ÚNICO QUE PUEDE PEDIR, SOS VOS"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01065727415025664001/creative/CR14607874026480074753?political=&region=AR",
+     "state": "visible",
+     "text": "De Loredo Intendente / Córdoba la N°1"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01065727415025664001/creative/CR09791274225007329281?political=&region=AR",
+     "state": "visible",
+     "text": "De Loredo Intendente / Córdoba la N°1"
+    }
+   ]
+  },
+  "google:AR01759043438495399937": {
+   "name": "Fundación Imagina Salta",
+   "kind": "organization",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR11294351322196738049?political=&region=AR",
+     "state": "visible",
+     "text": "Con el pasado no hay futuro"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR15238378695866449921?political=&region=AR",
+     "state": "visible",
+     "text": "No hagamos lo de siempre"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR04841818956081659905?political=&region=AR",
+     "state": "visible",
+     "text": "No hagamos lo de siempre"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR06933740982995255297?political=&region=AR",
+     "state": "visible",
+     "text": "Con el pasado no hay futuro"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR17237976930418950145?political=&region=AR",
+     "state": "visible",
+     "text": "Hagamos un Pas"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR17823444881977114625?political=&region=AR",
+     "state": "visible",
+     "text": "Hagamos un Pas"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR17252959700492746753?political=&region=AR",
+     "state": "visible",
+     "text": "Hagamos un Pas"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR00602805806819180545?political=&region=AR",
+     "state": "visible",
+     "text": "Con el pasado no hay futuro"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01759043438495399937/creative/CR14052348697124012033?political=&region=AR",
+     "state": "visible",
+     "text": "No hagamos lo de siempre"
+    }
+   ]
+  },
+  "google:AR16558549250636513281": {
+   "name": "NUEVAS NOTICIAS COOPERATIVA DE TRABAJO LIMITADA",
+   "kind": "media",
+   "summary": "Notas de La Izquierda Diario.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16558549250636513281/creative/CR14792857477644812289?political=&region=AR",
+     "state": "visible",
+     "text": "La Izquierda Diario"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16558549250636513281/creative/CR10228424070932725761?political=&region=AR",
+     "state": "visible",
+     "text": "La Izquierda Diario"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16558549250636513281/creative/CR00781596086941777921?political=&region=AR",
+     "state": "visible",
+     "text": "La Izquierda Diario"
+    }
+   ]
+  },
+  "google:AR14324809293394608129": {
+   "name": "Grupo Post",
+   "kind": "unidentified",
+   "summary": "Mensajes sobre pobreza e inflación en la semana del balotaje de 2023, sin nombrar a nadie.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR09476146633344286721?political=&region=AR",
+     "state": "visible",
+     "text": "El cambio, está en tus manos"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR06350539640298012673?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR07365256931339927553?political=&region=AR",
+     "state": "visible",
+     "text": "Indigencia"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR13464550296311037953?political=&region=AR",
+     "state": "visible",
+     "text": "Es este domingo"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR06217695545918488577?political=&region=AR",
+     "state": "visible",
+     "text": "Este domingo, cuando vayas al cuarto oscuro…"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR08867699988277231617?political=&region=AR",
+     "state": "visible",
+     "text": "Pobreza"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR03655921414130630657?political=&region=AR",
+     "state": "visible",
+     "text": "Este Domingo"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR00474256920253825025?political=&region=AR",
+     "state": "visible",
+     "text": "Inflación"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14324809293394608129/creative/CR06579589902596308993?political=&region=AR",
+     "state": "visible",
+     "text": "Sin futuro para nuestros hijos"
+    }
+   ]
+  },
+  "google:AR11691901380674453505": {
+   "name": "ASOCIACION CIVIL CASA DE LA COMUNIDAD ORGANIZADA ESTEBAN ECHEVERRIA",
+   "kind": "organization",
+   "summary": "A favor de Fernando Gray y en contra de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11691901380674453505/creative/CR13954299386939834369?political=&region=AR",
+     "state": "visible",
+     "text": "Hay que devolverle a los jubilados los medicamentos gratis que Milei les sacó"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11691901380674453505/creative/CR18251859331358130177?political=&region=AR",
+     "state": "visible",
+     "text": "Basta de ajuste en Salud y Medicamentos"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11691901380674453505/creative/CR10716027086662795265?political=&region=AR",
+     "state": "visible",
+     "text": "Gray Diputado, Peronismo Renovado"
+    }
+   ]
+  },
+  "google:AR09024818138302119937": {
+   "name": "Página 31 Comunicación",
+   "kind": "unidentified",
+   "summary": "Una nota favorable a Juan Schiaretti, el único aviso que se puede ver.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09024818138302119937/creative/CR06500683038312103937?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09024818138302119937/creative/CR15566085490825232385?political=&region=AR",
+     "state": "visible",
+     "text": "El campo pidió votar a Juan Schiaretti."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09024818138302119937/creative/CR01554906013738467329?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR08395009665934557185": {
+   "name": "RPNO",
+   "kind": "support_page",
+   "summary": "A favor de Guillermo Michel y en contra de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR12688478310406029313?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR09066782837822193665?political=&region=AR",
+     "state": "visible",
+     "text": "Durísima advertencia de Guillermo Michel sobre los aranceles que puso Trump contra la Argentina"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR04876978778137427969?political=&region=AR",
+     "state": "visible",
+     "text": "Revolución Popular"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR18062133308585672705?political=&region=AR",
+     "state": "visible",
+     "text": "Guillermo Michel le SACA LA CARETA a Milei y le DESARMA el cuentito libertario: \"No vamos bien...\""
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR17848773764410507265?political=&region=AR",
+     "state": "visible",
+     "text": "MICHEL DESARMÓ EL RELATO LIBERTARIO Y HUNDIÓ EL PLAN DE GOBIERNO DE MILEI"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR00960971564948389889?political=&region=AR",
+     "state": "visible",
+     "text": "GUILLERMO MICHEL TIRA UNA BOMBA SOBRE EL ACUERDO CON EL FMI DE MILEI: \"ES ILEGAL ESTO...\""
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR08188782773947858945?political=&region=AR",
+     "state": "visible",
+     "text": "Michel LE CANTÓ TRUCO Y VALE 4 a Fantino destruyendo la mentira más grande de los libertarios"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR08513886372048666625?political=&region=AR",
+     "state": "visible",
+     "text": "Guillermo Michel DEJÓ SIN PALABRAS a Doman y Fantino con esto que les dijo sobre el préstamo del FMI"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08395009665934557185/creative/CR16005694720923664385?political=&region=AR",
+     "state": "visible",
+     "text": "Durísima advertencia de Guillermo Michel sobre los aranceles que puso Trump contra la Argentina"
+    }
+   ]
+  },
+  "google:AR12685937115695939585": {
+   "name": "Iprospect Media S.A",
+   "kind": "support_page",
+   "summary": "A favor de Despierta Chubut.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR04420339779372056577?political=&region=AR",
+     "state": "visible",
+     "text": "La obra…"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR09892530810609729537?political=&region=AR",
+     "state": "visible",
+     "text": "El Hospital Alvear"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR07024073199021195265?political=&region=AR",
+     "state": "visible",
+     "text": "A la Ruta 40…"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR14828143949696204801?political=&region=AR",
+     "state": "visible",
+     "text": "El agua a…"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR05422038852741103617?political=&region=AR",
+     "state": "visible",
+     "text": "Para seguir haciendo en salud. Despierta Chubut"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR01678105827774300161?political=&region=AR",
+     "state": "visible",
+     "text": "Para seguir haciendo en educación. Despierta Chubut"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR04081605260743802881?political=&region=AR",
+     "state": "visible",
+     "text": "¿Te acordás de esta imagen?"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR02708745421575946241?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12685937115695939585/creative/CR06118533289448833025?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    }
+   ]
+  },
+  "google:AR17850830967845945345": {
+   "name": "25WATTS S.A.",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR04686353698450833409?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR11198558759628570625?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR10275564927598985217?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR12333773728981712897?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR08123353379599548417?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR10428443223348215809?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR12571848782720794625?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR16874999743766331393?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17850830967845945345/creative/CR06836514657264467969?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    }
+   ]
+  },
+  "google:AR10850787956227047425": {
+   "name": "Eligiendo",
+   "kind": "unidentified",
+   "summary": "En contra de Sergio Massa.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10850787956227047425/creative/CR03435280216761565185?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10850787956227047425/creative/CR00297819388856238081?political=&region=AR",
+     "state": "visible",
+     "text": "El modelo de país que quiere este gobierno con Massa está agotado"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10850787956227047425/creative/CR12459367970105196545?political=&region=AR",
+     "state": "visible",
+     "text": "El modelo de país que quiere este gobierno con Massa está agotado"
+    }
+   ]
+  },
+  "google:AR02550282981147148289": {
+   "name": "Poder Media SRL",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR04211544995158556673?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR04962238758045876225?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR04204540006577995777?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR02026739524465328129?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR13581146580949401601?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR13268666475847090177?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR17557228017103667201?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR01956799589822496769?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02550282981147148289/creative/CR12522244315633680385?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR16001147759306473473": {
+   "name": "Partido Socialista",
+   "kind": "party",
+   "summary": "Campaña de Entrerrianos Unidos.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16001147759306473473/creative/CR15179418398439243777?political=&region=AR",
+     "state": "visible",
+     "text": "¿Cuál es la salida?"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16001147759306473473/creative/CR04152746136962072577?political=&region=AR",
+     "state": "visible",
+     "text": "¿Cuál es la salida?"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16001147759306473473/creative/CR02280556286179278849?political=&region=AR",
+     "state": "visible",
+     "text": "Entrerrianos Unidos B2"
+    }
+   ]
+  },
+  "google:AR15150433536764280833": {
+   "name": "Identidad Vecinal",
+   "kind": "unidentified",
+   "summary": "Campaña para la intendencia de La Matanza en 2023, sin nombrar al candidato.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR00670900864029818881?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR13378849549678804993?political=&region=AR",
+     "state": "visible",
+     "text": "¡ Voy a hacer lo que tenga que hacer !"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR01423107280039051265?political=&region=AR",
+     "state": "visible",
+     "text": "¡POR LA MATANZA, JUNTOS!"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR17206132702856609793?political=&region=AR",
+     "state": "visible",
+     "text": "¡Es con tu voto!"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR07791956091042004993?political=&region=AR",
+     "state": "visible",
+     "text": "Un intendente que trabaje para vos"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR09384541509270896641?political=&region=AR",
+     "state": "visible",
+     "text": "VOY A SACAR A LOS CHORROS DE LAS CALLES"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR10790227542963912705?political=&region=AR",
+     "state": "visible",
+     "text": "Yo sigo esperando el debate en La Matanza"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR05334195484363849729?political=&region=AR",
+     "state": "visible",
+     "text": "Está llegando la caravana de la libertad"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15150433536764280833/creative/CR15776547684422254593?political=&region=AR",
+     "state": "visible",
+     "text": "¡EMERGENCIA EN SALUD!"
+    }
+   ]
+  },
+  "google:AR08805498175952519169": {
+   "name": "CAMBIA MENDOZA",
+   "kind": "party",
+   "summary": "A favor de Alfredo Cornejo.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08805498175952519169/creative/CR03146375977420980225?political=&region=AR",
+     "state": "visible",
+     "text": "Alfredo Cornejo Gobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08805498175952519169/creative/CR17822164603765784577?political=&region=AR",
+     "state": "visible",
+     "text": "Alfredo Cornejo Gobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08805498175952519169/creative/CR17903904497197907969?political=&region=AR",
+     "state": "visible",
+     "text": "#DeTuLado"
+    }
+   ]
+  },
+  "google:AR02004814944779894785": {
+   "name": "EL CRONISTA COMERCIAL S.A.",
+   "kind": "media",
+   "summary": "Notas de El Cronista.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02004814944779894785/creative/CR11894180373082406913?political=&region=AR",
+     "state": "visible",
+     "text": "Noticias En El Cronista.com - El Diario Cronista"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02004814944779894785/creative/CR16909607722654105601?political=&region=AR",
+     "state": "visible",
+     "text": "El kirchnerismo, ante el peor de sus pecados: la crisis de relato"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02004814944779894785/creative/CR13694083355883077633?political=&region=AR",
+     "state": "visible",
+     "text": "Cotización del dólar, dólar blue y mayorista"
+    }
+   ]
+  },
+  "google:AR08033499726009597953": {
+   "name": "Guia D",
+   "kind": "media",
+   "summary": "Notas sobre Juan Schiaretti.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08033499726009597953/creative/CR04170729663246630913?political=&region=AR",
+     "state": "visible",
+     "text": "Schiaretti prometió eliminar las retenciones si es Presidente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08033499726009597953/creative/CR07029352143324708865?political=&region=AR",
+     "state": "visible",
+     "text": "Schiaretti: “Acá en el país se habla de apoyar a las pymes, pero les ponen trabas”"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08033499726009597953/creative/CR12968718518378823681?political=&region=AR",
+     "state": "visible",
+     "text": "Los mejores momentos de Juan Schiaretti en el debate presidencial"
+    }
+   ]
+  },
+  "google:AR18430860580274307073": {
+   "name": "ASCUA MARTIN IGNACIO",
+   "kind": "person",
+   "summary": "Su propia candidatura en Corrientes y críticas a los Valdés.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR18430860580274307073/creative/CR00296895129074008065?political=&region=AR",
+     "state": "visible",
+     "text": "¿Dónde está Loan? Loan, en su cumpleaños, no está con su familia. Y seguimos sin respuestas de Valdés."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR18430860580274307073/creative/CR17695680789015953409?political=&region=AR",
+     "state": "visible",
+     "text": "Juan Pablo Valdés y su corrupción se terminan: vamos a limpiar Corrientes"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR18430860580274307073/creative/CR07029668270097563649?political=&region=AR",
+     "state": "visible",
+     "text": "Estoy convencido de que los correntinos y las correntinas quieren un cambio de verdad"
+    }
+   ]
+  },
+  "google:AR10922539628334415873": {
+   "name": "Com Colores SRL",
+   "kind": "unidentified",
+   "summary": "Obras en la provincia de Buenos Aires y críticas a Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR00074286424366514177?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR00147610655799640065?political=&region=AR",
+     "state": "visible",
+     "text": "Viaducto “Papa Francisco”. Almirante Brown, Provincia de Buenos Aires"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR02209390121193570305?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR15825485383606468609?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR02146505202910363649?political=&region=AR",
+     "state": "visible",
+     "text": "Universidades públicas"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR02688626008055087105?political=&region=AR",
+     "state": "visible",
+     "text": "Milei parali… Barrios populares"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR03516021702096060417?political=&region=AR",
+     "state": "visible",
+     "text": "Desprecio el Estado"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR07622178662351110145?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10922539628334415873/creative/CR12476496110703083521?political=&region=AR",
+     "state": "visible",
+     "text": "Medicamentos"
+    }
+   ]
+  },
+  "google:AR06606496189078568961": {
+   "name": "Rodrigo Eduardo Aranda",
+   "kind": "person",
+   "summary": "A favor de Oscar Herrera Ahuad, en el único aviso que se puede ver.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06606496189078568961/creative/CR00954343433978249217?political=&region=AR",
+     "state": "visible",
+     "text": "Para cuidar a los misioneros. Oscar Herrera Ahuad"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06606496189078568961/creative/CR06240195006976491521?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06606496189078568961/creative/CR07209556618738925569?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR06584097127176077313": {
+   "name": "CHACO EN ORDEN A. P.",
+   "kind": "party",
+   "summary": "A favor de Leandro Zdero.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR14020256443790262273?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR07172212152978112513?political=&region=AR",
+     "state": "visible",
+     "text": "Había que poner orden y lo hicimos"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR11608786651031011329?political=&region=AR",
+     "state": "visible",
+     "text": "Había que poner orden y lo hicimos 💪"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR14751906665284501505?political=&region=AR",
+     "state": "visible",
+     "text": "Sigamos adelante. Leandro Zdero Gobernador. Jorge “Pato” Gómez, candidato a diputado provincial"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR08066931493743624193?political=&region=AR",
+     "state": "visible",
+     "text": "Había que poner orden y lo hicimos 💪"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR07310526317705822209?political=&region=AR",
+     "state": "visible",
+     "text": "Había que poner orden y lo hicimos 💪"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR17571639522167357441?political=&region=AR",
+     "state": "visible",
+     "text": "16 años de corrupción vs. 16 meses de orden | Sigamos adelante con Zdero"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR11157065595977990145?political=&region=AR",
+     "state": "visible",
+     "text": "Había que poner orden y lo hicimos 💪"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06584097127176077313/creative/CR15515764983970398209?political=&region=AR",
+     "state": "visible",
+     "text": "Había que poner orden y lo hicimos 💪"
+    }
+   ]
+  },
+  "google:AR11634593374345887745": {
+   "name": "Acción Vecinal San Isidro es Distinto",
+   "kind": "party",
+   "summary": "A favor de Diego Santilli y Gustavo Posse.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11634593374345887745/creative/CR15761185857714782209?political=&region=AR",
+     "state": "visible",
+     "text": "Yendo por más salud 💪"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11634593374345887745/creative/CR04181599984954638337?political=&region=AR",
+     "state": "visible",
+     "text": "Juntos vamos por más seguridad. Santilli Gobernador, Posse Vicegobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11634593374345887745/creative/CR03642157040379363329?political=&region=AR",
+     "state": "visible",
+     "text": "Sigamos yendo JUNTOS"
+    }
+   ]
+  },
+  "google:AR06836172898126790657": {
+   "name": "ALIANZA UNION POR LA PATRIA CABA A. P. - ALIANZA",
+   "kind": "party",
+   "summary": "Campaña de Unión por la Patria en la Ciudad de Buenos Aires.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06836172898126790657/creative/CR03863364761114640385?political=&region=AR",
+     "state": "visible",
+     "text": "Podemos empezar a construir una Ciudad más justa"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06836172898126790657/creative/CR11676512804910661633?political=&region=AR",
+     "state": "visible",
+     "text": "VAMOS A GANAR LA CIUDAD DE BUENOS AIRES"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06836172898126790657/creative/CR01064941367291019265?political=&region=AR",
+     "state": "visible",
+     "text": "NINGÚN CHICO SIN VACANTE PARA MARZO DE 2024"
+    }
+   ]
+  },
+  "google:AR13594792688481206273": {
+   "name": "Sumemos Medios SRL",
+   "kind": "support_page",
+   "summary": "A favor de Fuerza Patria en la provincia de Buenos Aires y en contra de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13594792688481206273/creative/CR14554886997769453569?political=&region=AR",
+     "state": "visible",
+     "text": "Consulta rápida del padrón - Fuerza Patria"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13594792688481206273/creative/CR15044426408094859265?political=&region=AR",
+     "state": "visible",
+     "text": "Mientras Milei frena la obra pública, en la Provincia de Buenos Aires no para."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13594792688481206273/creative/CR06855470512605233153?political=&region=AR",
+     "state": "visible",
+     "text": "Sumar fuerzas"
+    }
+   ]
+  },
+  "google:AR01827336940374982657": {
+   "name": "El Cronista Comercial S.A",
+   "kind": "media",
+   "summary": "Notas de El Cronista.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01827336940374982657/creative/CR16335268615475429377?political=&region=AR",
+     "state": "visible",
+     "text": "Cotización del dólar, dólar blue y mayorista"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01827336940374982657/creative/CR04038161872703193089?political=&region=AR",
+     "state": "visible",
+     "text": "Ley de lemas: qué es y por qué es importante - El Cronista"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01827336940374982657/creative/CR17086421836784205825?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR12639715502290108417": {
+   "name": "Decir Presente Mendoza",
+   "kind": "support_page",
+   "summary": "A favor de Alfredo Cornejo.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12639715502290108417/creative/CR05443891285565898753?political=&region=AR",
+     "state": "visible",
+     "text": "Quiero lo mismo que vos - Cambia Mendoza - Cornejo Gobernador 2023"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12639715502290108417/creative/CR03699721696773668865?political=&region=AR",
+     "state": "visible",
+     "text": "Elecciones generales - Candidato a gobernador - Alfredo Cornejo Gobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR12639715502290108417/creative/CR17991623534861877249?political=&region=AR",
+     "state": "visible",
+     "text": "Quiero lo mismo que vos - Cambia Mendoza - Cornejo Gobernador 2023"
+    }
+   ]
+  },
+  "google:AR14890521632341753857": {
+   "name": "Marcelo Lewandowski",
+   "kind": "person",
+   "summary": "Su propia candidatura a gobernador de Santa Fe.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14890521632341753857/creative/CR03929710117368365057?political=&region=AR",
+     "state": "visible",
+     "text": "Gobernador Lewandowski. El futuro en buenas manos"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14890521632341753857/creative/CR16490699178360438785?political=&region=AR",
+     "state": "visible",
+     "text": "Gobernador Lewandowski, un futuro en buenas manos."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14890521632341753857/creative/CR04029801959379697665?political=&region=AR",
+     "state": "visible",
+     "text": "Marcelo Lewandowski Gobernador - Patrulleros"
+    }
+   ]
+  },
+  "google:AR04251169281099694081": {
+   "name": "LA UNION MENDOCINA A.P. - ALIANZA",
+   "kind": "party",
+   "summary": "Campaña de La Unión Mendocina, en el único aviso que se puede ver.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04251169281099694081/creative/CR09114799146262331393?political=&region=AR",
+     "state": "visible",
+     "text": "Somos la unión para  transformar la provincia que tanto queremos. #VeniALaUniónMendocina"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04251169281099694081/creative/CR04720087179047469057?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04251169281099694081/creative/CR00209905875073105921?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR01115189495356981249": {
+   "name": "Los Levantados",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01115189495356981249/creative/CR06870446771508609025?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01115189495356981249/creative/CR16470995277155663873?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01115189495356981249/creative/CR17376218802257133569?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR11265159425918238721": {
+   "name": "25Watts S.A.",
+   "kind": "support_page",
+   "summary": "A favor de Daniel Álvarez, candidato en Santa Cruz.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11265159425918238721/creative/CR07689607037558194177?political=&region=AR",
+     "state": "visible",
+     "text": "Este 26 de octubre acompañá a Daniel Álvarez con tu voto"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11265159425918238721/creative/CR11095126051536240641?political=&region=AR",
+     "state": "visible",
+     "text": "Tu voz marca la diferencia"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11265159425918238721/creative/CR11246559589006573569?political=&region=AR",
+     "state": "visible",
+     "text": "Sigamos juntos para poner a Santa Cruz en marcha."
+    }
+   ]
+  },
+  "google:AR16487560347541045249": {
+   "name": "Sabemos Online",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16487560347541045249/creative/CR14045730839715643393?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16487560347541045249/creative/CR01547561276064923649?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16487560347541045249/creative/CR02504598187113709569?political=&region=AR",
+     "state": "visible",
+     "text": "Un solo equipo para seguir transformando - Entre Ríos Sabe"
+    }
+   ]
+  },
+  "google:AR02677634121592733697": {
+   "name": "BUENOS AIRES PRIMERO",
+   "kind": "party",
+   "summary": "Campaña del PRO en la Ciudad de Buenos Aires.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02677634121592733697/creative/CR12974975031598645249?political=&region=AR",
+     "state": "visible",
+     "text": "PRO Buenos Aires Primero. Silvia Lospennato, Hernán Lombardi, Laura Alonso"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02677634121592733697/creative/CR11989372808460238849?political=&region=AR",
+     "state": "visible",
+     "text": "Todos juntos con el PRO"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02677634121592733697/creative/CR12811859183083192321?political=&region=AR",
+     "state": "visible",
+     "text": "PRO Ciudad de Buenos Aires. La Ciudad nos elige…"
+    }
+   ]
+  },
+  "google:AR13643387924153106433": {
+   "name": "JUNTOS POR ENTRE RIOS",
+   "kind": "party",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13643387924153106433/creative/CR13901794872035115009?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13643387924153106433/creative/CR06478732388175183873?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13643387924153106433/creative/CR05595110143390908417?political=&region=AR",
+     "state": "visible",
+     "text": "SPOT TRA 169"
+    }
+   ]
+  },
+  "google:AR02815814987715444737": {
+   "name": "Ediciones e Impresiones Rumbos",
+   "kind": "media",
+   "summary": "Notas de Prensa Obrera, periódico del Partido Obrero.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02815814987715444737/creative/CR03644911282647203841?political=&region=AR",
+     "state": "visible",
+     "text": "Jubilados. Escriben Néstor Pitrola, Nora Biaggio y jubilados de todo el país"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02815814987715444737/creative/CR07118099258720387073?political=&region=AR",
+     "state": "visible",
+     "text": "Argentina en emergencia // 29 de octubre Acto del Partido Obrero FIT-U en Plaza de Mayo"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02815814987715444737/creative/CR10758417262823079937?political=&region=AR",
+     "state": "visible",
+     "text": "Libertades Democráticas. Periódico digital argentino del Partido Obrero"
+    }
+   ]
+  },
+  "google:AR01996678945281409025": {
+   "name": "FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD A. P. - ALIANZA",
+   "kind": "party",
+   "summary": "Campaña del Frente de Izquierda Unidad.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01996678945281409025/creative/CR03529560469805203457?political=&region=AR",
+     "state": "visible",
+     "text": "Este 18/5 vamos con Vanina Biasi y el Frente de Izquierda Unidad / Spot"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01996678945281409025/creative/CR00303155061087797249?political=&region=AR",
+     "state": "visible",
+     "text": "En defensa de las y los trabajadores | En PBA, vamos con el Frente de Izquierda Unidad"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01996678945281409025/creative/CR12142197296859185153?political=&region=AR",
+     "state": "visible",
+     "text": "En defensa de la docencia y la educación pública | En PBA, vamos con el Frente de Izquierda"
+    }
+   ]
+  },
+  "google:AR04032939415809556481": {
+   "name": "Strike Digital Group SRL",
+   "kind": "unidentified",
+   "summary": "Mensajes por la educación y la salud públicas antes de la elección de 2023, sin nombrar a nadie.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04032939415809556481/creative/CR00496818486538928129?political=&region=AR",
+     "state": "visible",
+     "text": "La oportunidad de elegir alguien que nos represente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04032939415809556481/creative/CR05333121536381419521?political=&region=AR",
+     "state": "visible",
+     "text": "Defendamos el derecho a la Educación Pública"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04032939415809556481/creative/CR16198055637412741121?political=&region=AR",
+     "state": "visible",
+     "text": "Defendamos el derecho a la Salud Pública"
+    }
+   ]
+  },
+  "google:AR01862602968382046209": {
+   "name": "Hello Brand S.A",
+   "kind": "support_page",
+   "summary": "A favor de Ramón Mestre.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01862602968382046209/creative/CR11238800335449358337?political=&region=AR",
+     "state": "visible",
+     "text": "RM_Inseguridad_Acorte_7_Vertical.mp4"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01862602968382046209/creative/CR13958868957264871425?political=&region=AR",
+     "state": "visible",
+     "text": "¡Mejor Mestre! Diputado, lista 3"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01862602968382046209/creative/CR15331446496822296577?political=&region=AR",
+     "state": "visible",
+     "text": "Córdoba, la fuerza que hace falta. ¡Mejor Mestre!"
+    }
+   ]
+  },
+  "google:AR15209601830867697665": {
+   "name": "La Libertad SRL",
+   "kind": "support_page",
+   "summary": "A favor de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15209601830867697665/creative/CR11284764096198606849?political=&region=AR",
+     "state": "visible",
+     "text": "Milei 2023 Presidente"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15209601830867697665/creative/CR14364777640575893505?political=&region=AR",
+     "state": "visible",
+     "text": "LA ESPERANZA VENCE AL MIEDO ⧸ SPOT FINAL DE MILEI"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15209601830867697665/creative/CR04836172379757477889?political=&region=AR",
+     "state": "visible",
+     "text": "Milei 2023 Presidente"
+    }
+   ]
+  },
+  "google:AR17125382816566083585": {
+   "name": "Partido DelObrero Buenos Aires",
+   "kind": "party",
+   "summary": "Campaña de la izquierda con Gabriel Solano y Néstor Pitrola.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17125382816566083585/creative/CR01555397667234775041?political=&region=AR",
+     "state": "visible",
+     "text": "El 17 de Junio sumate al Plenario de la Izquierda y los luchadores // Pitrola, Bodard y Del Plá"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17125382816566083585/creative/CR08519772487288881153?political=&region=AR",
+     "state": "visible",
+     "text": "#Solano"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17125382816566083585/creative/CR06730701145720750081?political=&region=AR",
+     "state": "visible",
+     "text": "Gabriel Solano, Nestor Pitrola y José Meniño // Vamos con la izquierda que se planta"
+    }
+   ]
+  },
+  "google:AR06134069113871400961": {
+   "name": "Chaco Media S.A.",
+   "kind": "support_page",
+   "summary": "A favor de Silvana Schneider.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06134069113871400961/creative/CR09104237048587354113?political=&region=AR",
+     "state": "visible",
+     "text": "Silvana Schneider, candidata a Senadora Nacional"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06134069113871400961/creative/CR15414906026440261633?political=&region=AR",
+     "state": "visible",
+     "text": "Silvana Schneider, candidata a Senadora Nacional"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06134069113871400961/creative/CR11701125183719866369?political=&region=AR",
+     "state": "visible",
+     "text": "Silvana Schneider, candidata a Senadora Nacional"
+    }
+   ]
+  },
+  "google:AR04280640229993349121": {
+   "name": "FUERZA PATRIA - SALTA A. P. - ALIANZA",
+   "kind": "party",
+   "summary": "Campaña de Fuerza Patria en Salta.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04280640229993349121/creative/CR16054496613241978881?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04280640229993349121/creative/CR13999490414353055745?political=&region=AR",
+     "state": "visible",
+     "text": "LA FUERZA DE LOS SALTEÑOS"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04280640229993349121/creative/CR01113549487864807425?political=&region=AR",
+     "state": "visible",
+     "text": "NUESTRA FUERZA"
+    }
+   ]
+  },
+  "google:AR18195101527520051201": {
+   "name": "Avancemos SRL",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR18195101527520051201/creative/CR11285622024505917441?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR18195101527520051201/creative/CR18296182929996382209?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR18195101527520051201/creative/CR05345358447963537409?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR14254859686485426177": {
+   "name": "The Neuquinidad AP Alliance",
+   "kind": "party",
+   "summary": "Campaña para la elección de octubre de 2025 en Neuquén.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14254859686485426177/creative/CR13006007441622564865?political=&region=AR",
+     "state": "visible",
+     "text": "A Neuquén siempre lo quisieron manejar desde lejos."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14254859686485426177/creative/CR02173844696973967361?political=&region=AR",
+     "state": "visible",
+     "text": "Este 26 de octubre elegimos seguir siendo los dueños de nuestra historia"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14254859686485426177/creative/CR01318934823959527425?political=&region=AR",
+     "state": "visible",
+     "text": "Este 26 de octubre no elegimos un cargo,…"
+    }
+   ]
+  },
+  "google:AR16518219404647858177": {
+   "name": "Propuesta Federal para el cambio",
+   "kind": "support_page",
+   "summary": "A favor de Julio Garro.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16518219404647858177/creative/CR01758025118929387521?political=&region=AR",
+     "state": "visible",
+     "text": "Julio Garro Intendente. Juntos por el Cambio"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16518219404647858177/creative/CR07616784372405895169?political=&region=AR",
+     "state": "visible",
+     "text": "Elijamos ir para adelante"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16518219404647858177/creative/CR07949419900034875393?political=&region=AR",
+     "state": "visible",
+     "text": "Ahora más que nunca, primero la Ciudad."
+    }
+   ]
+  },
+  "google:AR14243513911897751553": {
+   "name": "SOMOS FUEGUINOS",
+   "kind": "party",
+   "summary": "Propuestas de gestión, sin nombrar a nadie.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14243513911897751553/creative/CR01976102152103264257?political=&region=AR",
+     "state": "visible",
+     "text": "¡Juntos, somos el trabajo, las obras en los barrios, la transparencia y el futuro!"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14243513911897751553/creative/CR13022869088089669633?political=&region=AR",
+     "state": "visible",
+     "text": "¡Juntos, somos el trabajo, las obras en los barrios, la transparencia y el futuro!"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14243513911897751553/creative/CR07195802707527991297?political=&region=AR",
+     "state": "visible",
+     "text": "Acción #1: Transparentar las cuentas públicas"
+    }
+   ]
+  },
+  "google:AR16195473606153601025": {
+   "name": "Futuro Argentino",
+   "kind": "unidentified",
+   "summary": "Mensajes sobre corrupción y federalismo, sin nombrar a nadie.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16195473606153601025/creative/CR05895400409752666113?political=&region=AR",
+     "state": "visible",
+     "text": "Por un federalismo económico"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16195473606153601025/creative/CR01859752931163635713?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16195473606153601025/creative/CR15728086056592998401?political=&region=AR",
+     "state": "visible",
+     "text": "Voluntad contra la corrupción"
+    }
+   ]
+  },
+  "google:AR08155665792956891137": {
+   "name": "ECO Encuentro por Corrientes",
+   "kind": "party",
+   "summary": "A favor de la fórmula de Encuentro por Corrientes.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08155665792956891137/creative/CR17950156742310494209?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08155665792956891137/creative/CR08581789530120519681?political=&region=AR",
+     "state": "visible",
+     "text": "Hagamos un nuevo encuentro por Corrientes. Ricardo Gobernador, Martín Vicegobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08155665792956891137/creative/CR04740447746392064001?political=&region=AR",
+     "state": "visible",
+     "text": "Hagamos un nuevo encuentro por Corrientes. Ricardo Gobernador"
+    }
+   ]
+  },
+  "google:AR14623874360205639681": {
+   "name": "DIG ADS S.A.S.",
+   "kind": "support_page",
+   "summary": "A favor de Caren Tepp.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14623874360205639681/creative/CR01964259776216956929?political=&region=AR",
+     "state": "visible",
+     "text": "Caren Tepp, Diputada Nacional"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14623874360205639681/creative/CR04264350140594126849?political=&region=AR",
+     "state": "visible",
+     "text": "Caren Tepp, Diputada Nacional"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14623874360205639681/creative/CR09212398756190748673?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    }
+   ]
+  },
+  "google:AR13686877955538550785": {
+   "name": "fgmedios",
+   "kind": "unidentified",
+   "summary": "En contra de la reforma laboral de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13686877955538550785/creative/CR11547246495598116865?political=&region=AR",
+     "state": "visible",
+     "text": "¿Luis Juez, vas a representar a los cordobeses o vas a defender la reforma laboral de Milei?"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13686877955538550785/creative/CR06143347780829052929?political=&region=AR",
+     "state": "visible",
+     "text": "La reforma laboral de Milei nos afecta a todos"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13686877955538550785/creative/CR10832148047270510593?political=&region=AR",
+     "state": "visible",
+     "text": "Las personas le dicen no a la reforma laboral de Milei"
+    }
+   ]
+  },
+  "google:AR11049373242400702465": {
+   "name": "Fuerza Tigre A.P.",
+   "kind": "party",
+   "summary": "A favor de Sebastián Rovira y en contra de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11049373242400702465/creative/CR07744259637406334977?political=&region=AR",
+     "state": "visible",
+     "text": "Fuerza Patria. Esta es la boleta para…"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11049373242400702465/creative/CR04726144199626326017?political=&region=AR",
+     "state": "visible",
+     "text": "​Esta es la boleta para frenar a Milei en Tigre. Sebastián Rovira Concejal. #FuerzaPatria"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11049373242400702465/creative/CR03610315063379886081?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR10317726886377029633": {
+   "name": "JUNTOS AVANCEMOS A. P. - ALIANZA",
+   "kind": "party",
+   "summary": "Campaña en Santa Fe; uno de los avisos es de la lista Podemos Más.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10317726886377029633/creative/CR12194239295325732865?political=&region=AR",
+     "state": "visible",
+     "text": "100% Santafesino"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10317726886377029633/creative/CR13110158869542207489?political=&region=AR",
+     "state": "visible",
+     "text": "Con Los Pies En La Tierra"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10317726886377029633/creative/CR03840609543344095233?political=&region=AR",
+     "state": "visible",
+     "text": "Lista 83.44 Podemos Más"
+    }
+   ]
+  },
+  "google:AR16380657065355378689": {
+   "name": "SUBSECRETARIA DE TESORERIA GENERAL Y CREDITO PUBLICO DE LA PROV DE CORDOBA",
+   "kind": "public_body",
+   "summary": "Programas y obras de la provincia de Córdoba.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16380657065355378689/creative/CR08059696415175081985?political=&region=AR",
+     "state": "visible",
+     "text": "Hay un país donde podemos vivir distinto"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16380657065355378689/creative/CR04488397813964603393?political=&region=AR",
+     "state": "visible",
+     "text": "Se amplió el programa de protección de la embarazada y su bebé"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16380657065355378689/creative/CR14056754577655463937?political=&region=AR",
+     "state": "visible",
+     "text": "ACUEDUCTOS"
+    }
+   ]
+  },
+  "google:AR09641334013306077185": {
+   "name": "Cristian Gerardo Avalos",
+   "kind": "person",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09641334013306077185/creative/CR06043483374515912705?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09641334013306077185/creative/CR02239253406759780353?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09641334013306077185/creative/CR08851100609693089793?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    }
+   ]
+  },
+  "google:AR06793799919015559169": {
+   "name": "UNION POR LA PATRIA - SAN JUAN A. P. - ALIANZA",
+   "kind": "party",
+   "summary": "Campaña de Unión por la Patria en San Juan.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06793799919015559169/creative/CR09152544280932253697?political=&region=AR",
+     "state": "visible",
+     "text": "San Juan necesita decir PRESENTE en el Congreso."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06793799919015559169/creative/CR15493049606316490753?political=&region=AR",
+     "state": "visible",
+     "text": "San Juan necesita decir PRESENTE en el Congreso."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06793799919015559169/creative/CR00688420207428894721?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR07775333708613025793": {
+   "name": "Izquierda por una opción Socialista - Orden Nacional",
+   "kind": "party",
+   "summary": "Campaña del Frente de Izquierda.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07775333708613025793/creative/CR13436358440217739265?political=&region=AR",
+     "state": "visible",
+     "text": "Partido / Frente de Izquierda - Milei, Caputo, Bullrich"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07775333708613025793/creative/CR13175092727743774721?political=&region=AR",
+     "state": "visible",
+     "text": "Para que el salario y las jubilaciones le ganen a la inflación - Sobrero Gobernador Bs As | FIT-U"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07775333708613025793/creative/CR03131010027544903681?political=&region=AR",
+     "state": "visible",
+     "text": "Para defender la Educación Pública, levantá la Izquierda - Jorge Adaro Jefe de Gobierno CABA | FIT-U"
+    }
+   ]
+  },
+  "google:AR17470210656836780033": {
+   "name": "Soñemos en grande",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17470210656836780033/creative/CR07363191807984795649?political=&region=AR",
+     "state": "visible",
+     "text": "Soñemos en grande 💭"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17470210656836780033/creative/CR13763229090943336449?political=&region=AR",
+     "state": "visible",
+     "text": "Soñemos en grande 💭"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17470210656836780033/creative/CR06543536675803365377?political=&region=AR",
+     "state": "visible",
+     "text": "Soñemos en grande 💭"
+    }
+   ]
+  },
+  "google:AR16711046015850905601": {
+   "name": "Martin Berhongaray",
+   "kind": "person",
+   "summary": "Su propia candidatura a gobernador de La Pampa.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16711046015850905601/creative/CR17175925991705411585?political=&region=AR",
+     "state": "visible",
+     "text": "Juntos por el Cambio. Primero La Pampa"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16711046015850905601/creative/CR16828104421790449665?political=&region=AR",
+     "state": "visible",
+     "text": "Martín Berhongaray Gobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16711046015850905601/creative/CR16344664139903270913?political=&region=AR",
+     "state": "visible",
+     "text": "Elecciones La Pampa 2023 - Martín Berhongaray - Gobernador La Pampa"
+    }
+   ]
+  },
+  "google:AR11239598666790469633": {
+   "name": "Frente chaqueno",
+   "kind": "party",
+   "summary": "Campaña del Frente Chaqueño.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11239598666790469633/creative/CR02541846067649970177?political=&region=AR",
+     "state": "visible",
+     "text": "Este 17 de septiembre, vota por tu casa, tu trabajo y tu lugar. #CreoEnlaFamiliaChaqueña"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11239598666790469633/creative/CR16968354963933626369?political=&region=AR",
+     "state": "visible",
+     "text": "Frente Chaqueño. Una provincia, un corazón"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11239598666790469633/creative/CR16060526249109356545?political=&region=AR",
+     "state": "visible",
+     "text": "Este 17 de septiembre, vota por tu casa, tu trabajo y tu lugar. #CreemosFamiliasChaqueñas"
+    }
+   ]
+  },
+  "google:AR03749993292540936193": {
+   "name": "Unión por la Patria de la Provincia de Buenos Aires",
+   "kind": "party",
+   "summary": "Obras en ciudades bonaerenses.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03749993292540936193/creative/CR07510129545488367617?political=&region=AR",
+     "state": "visible",
+     "text": "Sigamos avanzando #DERECHOalFUTURO ➡️❤️"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03749993292540936193/creative/CR13465471549616160769?political=&region=AR",
+     "state": "visible",
+     "text": "Obras en Mar del Plata"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03749993292540936193/creative/CR07203216267757486081?political=&region=AR",
+     "state": "visible",
+     "text": "Obras en La Plata"
+    }
+   ]
+  },
+  "google:AR10298995331408330753": {
+   "name": "Frente Cambia Jujuy",
+   "kind": "party",
+   "summary": "Campaña del Frente Cambia Jujuy.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10298995331408330753/creative/CR04699557372811542529?political=&region=AR",
+     "state": "visible",
+     "text": "ESTE ES NUESTRO VOTO"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10298995331408330753/creative/CR06946480302671790081?political=&region=AR",
+     "state": "visible",
+     "text": "Un cambio en Argentina, lo mejor para Jujuy"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR10298995331408330753/creative/CR02821492453444419585?political=&region=AR",
+     "state": "visible",
+     "text": "Vinimos a crear puentes, no a cortarlos."
+    }
+   ]
+  },
+  "google:AR14577762148206772225": {
+   "name": "La Libertad",
+   "kind": "support_page",
+   "summary": "A favor de Javier Milei.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14577762148206772225/creative/CR13417488312424202241?political=&region=AR",
+     "state": "visible",
+     "text": "Javier Milei - La Libertad Avanza - Spot final PASO"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14577762148206772225/creative/CR00337697988400906241?political=&region=AR",
+     "state": "visible",
+     "text": "Javier Milei - La Libertad Avanza - Spot final PASO"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14577762148206772225/creative/CR00638527668295303169?political=&region=AR",
+     "state": "visible",
+     "text": "Javier Milei - La Libertad Avanza - Spot final PASO"
+    }
+   ]
+  },
+  "google:AR15455977269683552257": {
+   "name": "Movimiento Socialista de los Trabajadores",
+   "kind": "party",
+   "summary": "Campaña de la izquierda con Celeste Fierro y Alejandro Bodart.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15455977269683552257/creative/CR04954053151675121665?political=&region=AR",
+     "state": "visible",
+     "text": "Mantenete informado - Milei: últimas medidas"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15455977269683552257/creative/CR17985805194205593601?political=&region=AR",
+     "state": "visible",
+     "text": "Precandidato. periodismodeizquierda.com/AlejandroBodart"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15455977269683552257/creative/CR16979233085302243329?political=&region=AR",
+     "state": "visible",
+     "text": "Celeste Fierro"
+    }
+   ]
+  },
+  "google:AR00529769647432531969": {
+   "name": "Ignacio Martin Pacheco",
+   "kind": "person",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR00529769647432531969/creative/CR02211678290790318081?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR00529769647432531969/creative/CR11073328594292834305?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR00529769647432531969/creative/CR16770037151143297025?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR01273268807523106817": {
+   "name": "CASTILLO MARCELO FLORENTINO",
+   "kind": "person",
+   "summary": "A favor de Caren Tepp y Cachi Martínez, de Fuerza Patria.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01273268807523106817/creative/CR13901384840097300481?political=&region=AR",
+     "state": "unavailable",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01273268807523106817/creative/CR17271596886440017921?political=&region=AR",
+     "state": "visible",
+     "text": "Frenemos la motosierra."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01273268807523106817/creative/CR14204927015177420801?political=&region=AR",
+     "state": "visible",
+     "text": "Hay otro camino. Caren Tepp, Cachi Martínez, diputados nacionales. Fuerza Patria"
+    }
+   ]
+  },
+  "google:AR09990956153770606593": {
+   "name": "GUIA D. S.A.",
+   "kind": "support_page",
+   "summary": "A favor de Osvaldo Jaldo y Rossana Chahla.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09990956153770606593/creative/CR10241363329926823937?political=&region=AR",
+     "state": "visible",
+     "text": "Rossana Chahla Intendente. Lista 830"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09990956153770606593/creative/CR07794602237572939777?political=&region=AR",
+     "state": "visible",
+     "text": "Chahla Intendente, Jaldo Gobernador"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09990956153770606593/creative/CR06845649210889469953?political=&region=AR",
+     "state": "visible",
+     "text": "Mejor Jaldo. Lista 830"
+    }
+   ]
+  },
+  "google:AR09063846007904665601": {
+   "name": "Despertar A.P.",
+   "kind": "party",
+   "summary": "Campaña de Despierta Chubut.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09063846007904665601/creative/CR08396996809863462913?political=&region=AR",
+     "state": "visible",
+     "text": "Despierta Chubut"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09063846007904665601/creative/CR11836972868988567553?political=&region=AR",
+     "state": "visible",
+     "text": "Algunos quieren…"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09063846007904665601/creative/CR15469196337207050241?political=&region=AR",
+     "state": "visible",
+     "text": "Despierta Chubut"
+    }
+   ]
+  },
+  "google:AR13041569135178285057": {
+   "name": "La Unión Mendocina",
+   "kind": "party",
+   "summary": "A favor de Allasino, candidato a intendente.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13041569135178285057/creative/CR08898636259753197569?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13041569135178285057/creative/CR05986520065082654721?political=&region=AR",
+     "state": "visible",
+     "text": "Allasino Intendente | 6"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR13041569135178285057/creative/CR14818078934356197377?political=&region=AR",
+     "state": "visible",
+     "text": "Allasino Intendente | 10"
+    }
+   ]
+  },
+  "google:AR08639956083231686657": {
+   "name": "Cambia Chaco",
+   "kind": "party",
+   "summary": "Campaña de Juntos por el Cambio en Chaco.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08639956083231686657/creative/CR04137050247698317313?political=&region=AR",
+     "state": "visible",
+     "text": "Dónde Voto - Consultá el Padrón"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08639956083231686657/creative/CR17355836433658544129?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08639956083231686657/creative/CR05523355189928525825?political=&region=AR",
+     "state": "visible",
+     "text": "JxC"
+    }
+   ]
+  },
+  "google:AR14013827599302656001": {
+   "name": "Volvamos Buenos Aires",
+   "kind": "party",
+   "summary": "A favor de Horacio Rodríguez Larreta.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14013827599302656001/creative/CR06840163592759672833?political=&region=AR",
+     "state": "visible",
+     "text": "Votá Larreta. Volvamos Buenos Aires"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14013827599302656001/creative/CR11767081793893695489?political=&region=AR",
+     "state": "visible",
+     "text": "Votá Larreta"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR14013827599302656001/creative/CR00093751559749369857?political=&region=AR",
+     "state": "visible",
+     "text": "Votá Larreta. Volvamos Buenos Aires"
+    }
+   ]
+  },
+  "google:AR07650133195731501057": {
+   "name": "FUERZA PATRIA - 505 A. P. - ALIANZA",
+   "kind": "party",
+   "summary": "A favor de Caren Tepp.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07650133195731501057/creative/CR03853006897724522497?political=&region=AR",
+     "state": "visible",
+     "text": "Caren Tepp Diputada"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07650133195731501057/creative/CR10056293171962314753?political=&region=AR",
+     "state": "visible",
+     "text": "#CarenteppDiputada"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07650133195731501057/creative/CR01195449360238772225?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    }
+   ]
+  },
+  "google:AR11979738870397796353": {
+   "name": "Hagamos Más",
+   "kind": "support_page",
+   "summary": "A favor de la boleta de Unión por la Patria, con Raúl Jalil y Gustavo Saadi.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11979738870397796353/creative/CR01385400628276101121?political=&region=AR",
+     "state": "visible",
+     "text": "Unión por la Patria. Sergio Massa, Agustín Rossi, Raúl Jalil, Rubén Dusso, Gustavo Saadi"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11979738870397796353/creative/CR01744852144994910209?political=&region=AR",
+     "state": "visible",
+     "text": "SEGUIMOS HACIENDO CON VOS 🫂"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11979738870397796353/creative/CR07087151545451544577?political=&region=AR",
+     "state": "visible",
+     "text": "El 22 de octubre, acompañanos con tu voto 🗳️"
+    }
+   ]
+  },
+  "google:AR16945067522405695489": {
+   "name": "EXPANSION FUTURE S.A",
+   "kind": "media",
+   "summary": "Programas de streaming, como La Casa Streaming.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16945067522405695489/creative/CR10694303855044198401?political=&region=AR",
+     "state": "visible",
+     "text": "MARTES 4 DE AGOSTO 10:00 hs Javier Milei en VIVO en La Casa Streaming"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16945067522405695489/creative/CR05766275662562197505?political=&region=AR",
+     "state": "visible",
+     "text": "\"MARÍN es un GRAN ACIERTO del GOBIERNO\" TREBUCQ en EPDLC - 01/12."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR16945067522405695489/creative/CR09652836476890644481?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR11835192235677188097": {
+   "name": "BLENDER MEDIA S.A.",
+   "kind": "media",
+   "summary": "Programas de streaming, como «Hay algo ahí».",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11835192235677188097/creative/CR13772616867250176001?political=&region=AR",
+     "state": "visible",
+     "text": "EDIBORDIAL #9: FUERZA SUPERIOR DE IMBECILIDAD a lo BOCA, MILEI y TOTO CAPUTO | HAY ALGO AHÍ"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11835192235677188097/creative/CR07114159167392186369?political=&region=AR",
+     "state": "visible",
+     "text": "HORA QUILMEÑA QUIRÚRGICA de MILEI, SERGIO UÑAC quiere ser PRESIDENTE e HINCHAS 2.0 | HAY ALGO AHÍ"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11835192235677188097/creative/CR01946907515635630081?political=&region=AR",
+     "state": "visible",
+     "text": "SERGIO UÑAC: \"QUIERO SER PRESIDENTE de la NACIÓN\" | HAY ALGO AHÍ"
+    }
+   ]
+  },
+  "google:AR04737147106974760961": {
+   "name": "FG Medios",
+   "kind": "unidentified",
+   "summary": "Críticas a Montenegro por la situación de Mar del Plata y un mensaje contra la ludopatía.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04737147106974760961/creative/CR08213412822252519425?political=&region=AR",
+     "state": "visible",
+     "text": "El comercio en Mar del Plata está abandonado"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04737147106974760961/creative/CR09578526430204002305?political=&region=AR",
+     "state": "visible",
+     "text": "Un freno a la ludopatía."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR04737147106974760961/creative/CR15293438776441831425?political=&region=AR",
+     "state": "visible",
+     "text": "Montenegro debe atender la realidad de Mar del Plata"
+    }
+   ]
+  },
+  "google:AR06323877909253586945": {
+   "name": "Ninja Contenidos SRL",
+   "kind": "unidentified",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06323877909253586945/creative/CR04500418920619966465?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06323877909253586945/creative/CR14450257634479046657?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR06323877909253586945/creative/CR16297762624584548353?political=&region=AR",
+     "state": "no_text",
+     "text": null
+    }
+   ]
+  },
+  "google:AR08114035868957671425": {
+   "name": "La Nacion",
+   "kind": "media",
+   "summary": "Publicidad de La Nación.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08114035868957671425/creative/CR04051836558947385345?political=&region=AR",
+     "state": "visible",
+     "text": "Quien lo dice importa. Donde te informás también."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08114035868957671425/creative/CR03991039888123232257?political=&region=AR",
+     "state": "visible",
+     "text": "Quien lo dice importa. Donde te informás también."
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08114035868957671425/creative/CR04209096133655396353?political=&region=AR",
+     "state": "visible",
+     "text": "Duelos en LA NACION"
+    }
+   ]
+  },
+  "google:AR07339803546394558465": {
+   "name": "Melina Mariel Fernandez",
+   "kind": "person",
+   "summary": "Encuentros y mensajes del peronismo.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07339803546394558465/creative/CR02129967130689404929?political=&region=AR",
+     "state": "visible",
+     "text": "Encuentro con las y los promotores que se suman al sueño de vivir en una provincia y un país mejor"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07339803546394558465/creative/CR11629190966912483329?political=&region=AR",
+     "state": "visible",
+     "text": "Visita a Lomas de Zamora"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR07339803546394558465/creative/CR02853818859805212673?political=&region=AR",
+     "state": "visible",
+     "text": "Construyamos el peronismo que vuelva a enamorar! ✌🏼🤍"
+    }
+   ]
+  },
+  "google:AR01462698056645345281": {
+   "name": "Trendgrou Group SA",
+   "kind": "media",
+   "summary": "Entrevistas periodísticas sobre política y economía.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01462698056645345281/creative/CR04499087034081607681?political=&region=AR",
+     "state": "visible",
+     "text": "MELCONIAN FULMINA EL PLAN DE MILEI: \"NO SABE CÓMO SEGUIR\""
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01462698056645345281/creative/CR04223917000642002945?political=&region=AR",
+     "state": "visible",
+     "text": "Mario Pergolini: \"El sucesor de Milei no va a salir de un partido político\" | Reynaldo Sietecase"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR01462698056645345281/creative/CR14849131934453334017?political=&region=AR",
+     "state": "visible",
+     "text": "CEO DE TOYOTA EN ARGENTINA: ¿POR QUÉ LOS PRECIOS DE LOS AUTOS NO VAN A BAJAR MÁS? | Maxi Montenegro"
+    }
+   ]
+  },
+  "google:AR09232773874884542465": {
+   "name": "1752503611204",
+   "kind": "unidentified",
+   "summary": "Invitaciones a un «despacho abierto» para bonaerenses y vecinos de Almirante Brown.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09232773874884542465/creative/CR07622993151359188993?political=&region=AR",
+     "state": "visible",
+     "text": "DESPACHO ABIERTO: PARA QUE LOS BONAERENSES Y LOS VECINOS DE ALMIRANTE BROWN PUEDAN PARTICIPAR"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09232773874884542465/creative/CR04971498870744809473?political=&region=AR",
+     "state": "visible",
+     "text": "DESPACHO ABIERTO: PARA QUE LOS BONAERENSES Y LOS VECINOS DE ALMIRANTE BROWN PUEDAN PARTICIPAR"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09232773874884542465/creative/CR02148867804290351105?political=&region=AR",
+     "state": "visible",
+     "text": "DESPACHO ABIERTO: PARA QUE LOS BONAERENSES Y LOS VECINOS DE ALMIRANTE BROWN PUEDAN PARTICIPAR"
+    }
+   ]
+  },
+  "google:AR08638010746514440193": {
+   "name": "Comunicación y Opinión S.R.L.",
+   "kind": "media",
+   "summary": "Notas sobre dirigentes del peronismo, como Máximo Kirchner y Mayra Mendoza.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08638010746514440193/creative/CR04168162037307801601?political=&region=AR",
+     "state": "visible",
+     "text": "Máximo Kirchner apuntó contra Macri y lo acusó de ser “el mayor símbolo de impunidad”"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08638010746514440193/creative/CR05122734255603974145?political=&region=AR",
+     "state": "visible",
+     "text": "Emmanuel Santalla compartió un encuentro con cientos de vecinos de La Saladita para cerrar el año"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08638010746514440193/creative/CR07869420542099456001?political=&region=AR",
+     "state": "visible",
+     "text": "Mayra “La única que le puede ganar a Milei es Cristina” #Mayramendoza  #cfk"
+    }
+   ]
+  },
+  "google:AR17175291410287427585": {
+   "name": "F G Medios Sociedad Anonima",
+   "kind": "unidentified",
+   "summary": "Mensajes sobre el cierre de comercios, el empleo y la quita del beneficio de zona fría en Junín.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17175291410287427585/creative/CR14525263878184501249?political=&region=AR",
+     "state": "visible",
+     "text": "Cuando un comercio cierra no solo deja un local vacío"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17175291410287427585/creative/CR11853681795008561153?political=&region=AR",
+     "state": "visible",
+     "text": "Crisis empleo"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17175291410287427585/creative/CR01019410599374749697?political=&region=AR",
+     "state": "visible",
+     "text": "Junín acaba de perder el beneficio de zona fría"
+    }
+   ]
+  },
+  "google:AR09023520559962521601": {
+   "name": "Fundación Acción para la Comunidad",
+   "kind": "organization",
+   "summary": "Programas sobre política y jubilados.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09023520559962521601/creative/CR04061201030761676801?political=&region=AR",
+     "state": "visible",
+     "text": "Novedades de la condena a Cristina, la reforma política y el oro argentino en Inglaterra | #MCD"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09023520559962521601/creative/CR14345446757280776193?political=&region=AR",
+     "state": "visible",
+     "text": "El Circulo en Santa Fe. Milei y los cómplices. La calle, peronismo y renovación"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09023520559962521601/creative/CR00121470514173575169?political=&region=AR",
+     "state": "visible",
+     "text": "Jubilados - Programa 5 | Invitamos a Fernando Sacarelo"
+    }
+   ]
+  },
+  "google:AR09662336738390966273": {
+   "name": "TRES DE FEBRERO VISION SRL",
+   "kind": "support_page",
+   "summary": "Un libro de Diego Valenzuela sobre Belgrano.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09662336738390966273/creative/CR07725596484086792193?political=&region=AR",
+     "state": "visible",
+     "text": "¿Qué significó realmente para Belgrano la palabra \"libertad\"? 🇦🇷"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09662336738390966273/creative/CR11225843372600066049?political=&region=AR",
+     "state": "visible",
+     "text": "Diego Valenzuela"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR09662336738390966273/creative/CR01346353165032751105?political=&region=AR",
+     "state": "visible",
+     "text": "Otra mirada de la historia. Diego Valenzuela presentó su nuevo libro sobre Manuel…"
+    }
+   ]
+  },
+  "google:AR08002626891200593921": {
+   "name": "SCHERNEZKI EMANUEL JOSE",
+   "kind": "person",
+   "summary": null,
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08002626891200593921/creative/CR05307294394792017921?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08002626891200593921/creative/CR13981658285665681409?political=&region=AR",
+     "state": "removed",
+     "text": null
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR08002626891200593921/creative/CR03976899550114742273?political=&region=AR",
+     "state": "visible",
+     "text": "ESTADO + COMUNIDAD"
+    }
+   ]
+  },
+  "google:AR02808833140418674689": {
+   "name": "Chubut Comunica S.A.",
+   "kind": "media",
+   "summary": "Piezas de «Minuto Chubut».",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02808833140418674689/creative/CR00060486617135054849?political=&region=AR",
+     "state": "visible",
+     "text": "Minuto Chubut"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02808833140418674689/creative/CR15543742014389485569?political=&region=AR",
+     "state": "visible",
+     "text": "Minuto Chubut"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR02808833140418674689/creative/CR00077985619569016833?political=&region=AR",
+     "state": "visible",
+     "text": "Minuto Chubut"
+    }
+   ]
+  },
+  "google:AR03465097571947511809": {
+   "name": "IG Producciones S.R.L",
+   "kind": "media",
+   "summary": "Análisis de Nacho Girón sobre el Gobierno.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03465097571947511809/creative/CR08934509243948597249?political=&region=AR",
+     "state": "visible",
+     "text": "Cambios en el gobierno, señales para la economía y el caso Cirio -Insaurralde"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03465097571947511809/creative/CR00358149222505119745?political=&region=AR",
+     "state": "visible",
+     "text": "El CAMBIO que SACUDE al gobierno - El análisis de Nacho Girón"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03465097571947511809/creative/CR17650042011262124033?political=&region=AR",
+     "state": "visible",
+     "text": "El plan de Milei para 2027 choca con un problema clave - El análisis de Nacho Girón"
+    }
+   ]
+  },
+  "google:AR03441074522780860417": {
+   "name": "MINISTERIO GOBIERNO JUSTICIA Y DERECHOS HUMANOS",
+   "kind": "public_body",
+   "summary": "Obras y programas de la provincia de Catamarca.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03441074522780860417/creative/CR04376486539782258689?political=&region=AR",
+     "state": "visible",
+     "text": "Nuestra provincia es pionera en termalismo #hacemoscatamarca"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03441074522780860417/creative/CR01364465557516058625?political=&region=AR",
+     "state": "visible",
+     "text": "Más obras para toda la provincia"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR03441074522780860417/creative/CR17429540615078543361?political=&region=AR",
+     "state": "visible",
+     "text": "Vamos a fomentar el empleo privado registrado"
+    }
+   ]
+  },
+  "google:AR15302301115039612929": {
+   "name": "Avanza San Nicolas",
+   "kind": "support_page",
+   "summary": "A favor de los hermanos Passaglia.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15302301115039612929/creative/CR13214638596172021761?political=&region=AR",
+     "state": "visible",
+     "text": "VAMOS A COMPETIR POR LA PRESIDENCIA DE ARGENTINA | HERMANOS PASSAGLIA 2027"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15302301115039612929/creative/CR06184157701082185729?political=&region=AR",
+     "state": "visible",
+     "text": "¿Quién C4r@j0 son los Passaglia?"
+    },
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR15302301115039612929/creative/CR06750582661003083777?political=&region=AR",
+     "state": "removed",
+     "text": null
+    }
+   ]
+  },
+  "google:AR11205295218263851009": {
+   "name": "Informe Dos S.A.",
+   "kind": "media",
+   "summary": "Una nota sobre viviendas entregadas por Torres.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR11205295218263851009/creative/CR10886148499284426753?political=&region=AR",
+     "state": "visible",
+     "text": "Torres entregó nuevas viviendas en Cordillera"
+    }
+   ]
+  },
+  "google:AR17019281705422290945": {
+   "name": "ALIANZA ELECTORAL TRANSITORIA \"ESTAMOS HACIENDO BARILOCHE\"",
+   "kind": "party",
+   "summary": "Campaña de la Lista Naranja en Bariloche.",
+   "ads": [
+    {
+     "url": "https://adstransparency.google.com/advertiser/AR17019281705422290945/creative/CR16298111753886105601?political=&region=AR",
+     "state": "visible",
+     "text": "Sigamos transformando Bariloche: Este 1 de noviembre, votá Lista Naranja."
+    }
+   ]
+  }
+ }
+}

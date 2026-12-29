@@ -29,6 +29,7 @@ import {
   WeeklySchema,
   type WeeklyGroup,
   AccountKindsFileSchema,
+  GoogleShownFileSchema,
   type AccountKindsFile,
   type OutsideKind,
 } from '@gastos/shared';
@@ -51,6 +52,7 @@ const GENERATED_DIR = path.resolve(REPO_ROOT, 'data/generated');
 const ENTITIES_JSON_PATH = path.resolve(REPO_ROOT, 'data/entities.json');
 const ISSUES_JSON_PATH = path.resolve(REPO_ROOT, 'data/asuntos.json');
 const ACCOUNT_KINDS_JSON_PATH = path.resolve(REPO_ROOT, 'data/tipos-de-cuenta.json');
+const GOOGLE_SHOWN_JSON_PATH = path.resolve(REPO_ROOT, 'data/avisos-google.json');
 async function ensureDir(dir: string) {
   try {
     await fs.mkdir(dir, { recursive: true });
@@ -1444,9 +1446,22 @@ export async function buildData() {
   // 1. Load entities from data/entities.json
   const rawEntities = loadEntitiesJson(ENTITIES_JSON_PATH);
 
-  const { accounts: reviewedAccounts } = AccountKindsFileSchema.parse(
-    JSON.parse(await fs.readFile(ACCOUNT_KINDS_JSON_PATH, 'utf-8'))
-  );
+  const googleShown = GoogleShownFileSchema.parse(JSON.parse(await fs.readFile(GOOGLE_SHOWN_JSON_PATH, 'utf-8')));
+  const reviewedAccounts: AccountKindsFile['accounts'] = {
+    ...AccountKindsFileSchema.parse(JSON.parse(await fs.readFile(ACCOUNT_KINDS_JSON_PATH, 'utf-8'))).accounts,
+    ...Object.fromEntries(
+      Object.entries(googleShown.accounts).map(([id, a]) => [
+        id,
+        { name: a.name, kind: a.kind, quote: a.ads.find((ad) => ad.text)?.text ?? null },
+      ])
+    ),
+  };
+  const shownAds = (id: string) => {
+    const account = googleShown.accounts[id];
+    if (!account) return undefined;
+    const { reviewed_at, model_version } = googleShown;
+    return { summary: account.summary, ads: account.ads, reviewed_at, model_version };
+  };
   /** Cómo se presenta una cuenta que no está en el catálogo. */
   const outsideKind = (adv: { id: string; entityId: string | null }): OutsideKind | undefined =>
     adv.entityId ? undefined : (reviewedAccounts[adv.id]?.kind ?? 'unreviewed');
@@ -2560,6 +2575,7 @@ export async function buildData() {
       entityId: a.entityId,
       verified: a.isOfficial || a.matchSource === 'verified',
       kind: a.entityId ? undefined : reviewedAccounts[a.id],
+      shown: shownAds(a.id),
     })),
     entityNames: new Map(rawEntities.map((e) => [e.id, e.name])),
     months: accountMonthRows,
