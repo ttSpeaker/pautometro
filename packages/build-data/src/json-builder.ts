@@ -42,6 +42,7 @@ import {
   type AccountFunderRow,
   type AccountMonthRow,
 } from './account-builder.js';
+import { buildStanceGroups } from './stance-groups.js';
 import { buildWeekly, completeWeeks, isPublicBody, type IssueReading, type WeeklyAdRow, type WeeklyGroupRow, type WeeklyKindRow } from './weekly-builder.js';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
@@ -2533,6 +2534,25 @@ export async function buildData() {
     last_updated: nowIso,
     layer_a: clusterItemsA,
     layer_c: clusterItemsC,
+    stance_groups: buildStanceGroups(
+      classifications.flatMap((c) => {
+        const ad = c.entityId ? rawAdMap.get(c.rawAdId) : undefined;
+        const adv = ad ? advMap.get(ad.advertiserId) : undefined;
+        if (!c.entityId || !ad || !adv) return [];
+        const metadata = c.metadata as { evidenceQuote?: string; modelVersion?: string } | null;
+        return [{
+          ad_id: c.rawAdId,
+          url: getAdSnapshotUrl(ad.platform, ad.platformAdId, ad.adUrl),
+          entity_id: c.entityId,
+          stance: c.stance,
+          quote: metadata?.evidenceQuote || null,
+          model_version: metadata?.modelVersion ?? null,
+          account: { id: adv.id, name: adv.name, entity_id: adv.entityId, is_official: adv.isOfficial },
+          ...adSpend(ad),
+        }];
+      }),
+      entityMap
+    ),
     unverified_top_20: unverifiedAll,
     by_window: {
       '7d': { unverified_top_20: unverified7d },

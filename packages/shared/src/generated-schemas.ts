@@ -281,10 +281,36 @@ export const ClusterSchema = z.object({
   members: z.array(ClusterMemberSchema),
 });
 
+const StanceGroupAccountSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** Solo los avisos con esta postura sobre el espacio. */
+  spend: StanceSpendSchema,
+  /** Aviso de mayor gasto con cita. */
+  example: z.object({ url: z.string(), quote: z.string(), model_version: z.string().nullable() }).nullable(),
+});
+
+export type StanceGroupAccount = z.infer<typeof StanceGroupAccountSchema>;
+
+const StanceSideSchema = StanceSpendSchema.extend({ accounts: z.array(StanceGroupAccountSchema) });
+
+/** Cuentas fuera del catálogo a favor y en contra de un espacio, con todos sus actores juntos. */
+export const StanceGroupSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  members: z.array(z.object({ entity_id: z.string(), name: z.string(), ad_count: z.number() })),
+  for: StanceSideSchema,
+  against: StanceSideSchema,
+  neutral: StanceSpendSchema.extend({ account_count: z.number() }),
+});
+
+export type StanceGroup = z.infer<typeof StanceGroupSchema>;
+
 export const ClustersSchema = z.object({
   last_updated: z.string(),
   layer_a: z.array(ClusterSchema),
   layer_c: z.array(ClusterSchema),
+  stance_groups: z.array(StanceGroupSchema).default([]),
   unverified_top_20: z.array(TopAdvertiserSchema).default([]),
   by_window: z.object({
     '7d': z.object({ unverified_top_20: z.array(TopAdvertiserSchema) }).optional(),

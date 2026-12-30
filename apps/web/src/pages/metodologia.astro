@@ -101,11 +101,11 @@ import Layout from '../layouts/Layout.astro';
 				<h2 class="text-xl font-bold text-slate-900 mb-3">5. Redes y coincidencias entre cuentas</h2>
 				<div class="space-y-3 text-sm text-slate-700 leading-relaxed">
 					<p>
-						El motor de detección opera en dos capas complementarias en TypeScript puro, sin heurísticas subjetivas:
+						Las cuentas se reúnen de dos maneras:
 					</p>
 					<ul class="list-disc pl-5 space-y-1.5">
 						<li><b>Vínculo directo:</b> agrupa cuentas que declaran el mismo financiador en Meta o que publican textos idénticos con hasta 14 días de diferencia. Se excluyen los mensajes con que la plataforma reemplaza el texto de avisos retirados. Cada red muestra la evidencia que la une.</li>
-						<li><b>Postura similar:</b> compara el gasto de cada cuenta no oficial por actor y postura. Dos cuentas se agrupan si la similitud coseno alcanza <b>0,80</b> y cada una tiene al menos 3 textos distintos con postura a favor o en contra; las menciones neutrales no cuentan. Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.</li>
+						<li><b>A favor y en contra:</b> reúne las cuentas fuera del catálogo que pagaron avisos con postura sobre un mismo espacio. Cada espacio junta al partido o alianza, sus dirigentes y los gobiernos que encabezan, según los vínculos del catálogo. Se suman solo los avisos con esa postura, no todo el gasto de la cuenta; si una cuenta tiene avisos de los dos tipos, aparece en las dos listas. Las menciones sin postura clara se informan aparte. La lectura es automática y muestra la cita y el aviso en que se basa. Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.</li>
 					</ul>
 				</div>
 			</section>
