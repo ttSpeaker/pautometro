@@ -35,7 +35,7 @@
   - Avisos con varias provincias: gasto en partes iguales. Sin provincia declarada: informado aparte (`unallocated_spend`).
 - [x] Rangos reales: totales, anunciantes, intermediarios y gasto propio suman min/max de los avisos (sin ±10%); el punto medio reemplaza al tope.
 - [x] Reparto provincial ponderado: Meta por `delivery_by_region` (agregado en SQL); Google solo avisos de una provincia.
-- [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "postura similar" ya no se llama coordinada.
+- [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "A favor y en contra" junta cada espacio con sus actores (`stance-groups.ts`) y reemplaza en la vista a "postura similar".
 - [x] Clasificación: un aviso por cuenta y texto en la cola; copia a textos idénticos (`propagated`); cobertura visible en portada.
 - [x] Portada: pauta de terceros por actor con las tres posturas (`computeThirdPartyActors`), sin pauta propia ni del mismo espacio; quien gobierna y su gobierno comparten fila (`governs_entity_id`); sin montos por defecto ni serie mensual de relleno; control de publicación (`findPublishProblems`): el build falla si los totales no cierran. Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
 - [x] Revisión con Gemini de los 100 mayores anunciantes: alta de Fundación Faro ("Ratio oficial") y 5 cuentas en `campaign_accounts`, con fuente. Quedan otras identificaciones por controlar en `data/review/gemini-2026-12-25/`.
