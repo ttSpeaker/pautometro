@@ -2,8 +2,10 @@ import React, { useMemo } from 'react';
 import { AccountName } from './AccountName';
 import { useStore } from '@nanostores/react';
 import { $currency, $window, type TimeWindow } from '../stores/filterStore';
-import type { ClustersData } from '@gastos/shared';
+import type { ClustersData, OutsideKind } from '@gastos/shared';
+import { ACCOUNT_KIND_LABELS } from '../lib/accountKinds';
 import { useShowMore } from './useShowMore';
+import { StanceGroups } from './StanceGroups';
 import { ExportButton, type ExportRow } from './ExportButton';
 
 interface Props {
@@ -49,21 +51,8 @@ export interface PaidPollsterItem {
   official_library_url: string;
 }
 
-export function classifyUnverifiedSubtype(name: string): string {
-  if (/\b(Fundaci[oó]n|Asociaci[oó]n|Sindicato|Cooperativa|Greenpeace|AMET)\b/i.test(name)) {
-    return 'ONG, sindicato o cooperativa';
-  }
-  if (/\b(Municipalidad|Municipio|Comuna|Concejo)\b/i.test(name)) {
-    return 'Municipio';
-  }
-  if (/(\bA\.?\s*P\.?\b|\b(Alianza|Partido|Frente|Uni[oó]n)\b)/i.test(name)) {
-    return 'Partido fuera del catálogo';
-  }
-  if (/(\bS\.?R\.?L\.?\b|\bS\.?A\.?S\.?\b|\bS\.?A\.?\b|\b(Media|Consult|Iprospect|25WATTS)\b)/i.test(name)) {
-    return 'Agencia o empresa';
-  }
-  return 'Página sin datos del titular';
-}
+/** Tipo según la revisión de cuentas; las vinculadas por regla ya tienen un actor del catálogo. */
+const kindLabel = (adv: { kind?: OutsideKind | undefined }) => (adv.kind ? ACCOUNT_KIND_LABELS[adv.kind] : 'Vínculo sin verificar');
 
 const WINDOW_LABELS: Record<TimeWindow, string> = {
   '7d': 'Últimos 7 días',
@@ -101,8 +90,9 @@ const MemberList: React.FC<{
 
 const SECTIONS = [
   { id: 'redes', label: 'Redes' },
+  { id: 'posturas', label: 'A favor y en contra' },
   { id: 'agencias', label: 'Agencias' },
-  { id: 'sin-verificar', label: 'Sin verificar' },
+  { id: 'sin-verificar', label: 'Fuera del catálogo' },
   { id: 'nombrados', label: 'Más nombrados' },
   { id: 'encuestas', label: 'Encuestas' },
 ];
@@ -170,7 +160,6 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
 
   // Sin monto en ARS de origen se exporta vacío, no la conversión aproximada de la vista
   const [visibleA, moreA] = useShowMore(initialData.layer_a, 6, ['red', 'redes']);
-  const [visibleC, moreC] = useShowMore(initialData.layer_c, 6, ['grupo', 'grupos']);
   const [visibleFirms, moreFirms] = useShowMore(commercialIntermediaries, 10, ['firma', 'firmas']);
   const [visibleUnverified, moreUnverified] = useShowMore(currentUnverified, 10, ['cuenta', 'cuentas']);
   const [visibleTargets, moreTargets] = useShowMore(emergingTargets, 6, ['nombre', 'nombres']);
@@ -200,7 +189,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
       posicion: idx + 1,
       anunciante_id: adv.id,
       anunciante: adv.name,
-      tipo_inferido: classifyUnverifiedSubtype(adv.name),
+      tipo: kindLabel(adv),
       plataforma: adv.platform,
       ventana: initialData.by_window?.[activeWindow] ? activeWindow : 'all',
       anuncios: adv.ad_count,
@@ -214,7 +203,31 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
       actualizado: initialData.last_updated,
     }));
 
-  const hasClusters = initialData.layer_a.length > 0 || initialData.layer_c.length > 0;
+  const getStanceRows = (): ExportRow[] =>
+    initialData.stance_groups.flatMap((group) =>
+      (['for', 'against'] as const).flatMap((stance) =>
+        group[stance].accounts.map((account) => ({
+          espacio_id: group.id,
+          espacio: group.name,
+          postura: stance === 'for' ? 'a favor' : 'en contra',
+          anunciante_id: account.id,
+          anunciante: account.name,
+          anuncios: account.spend.ad_count,
+          gasto_usd_min: account.spend.usd_min,
+          gasto_usd_max: account.spend.usd_max,
+          gasto_usd_punto_medio: account.spend.usd_midpoint,
+          gasto_ars_min: account.spend.ars_min,
+          gasto_ars_max: account.spend.ars_max,
+          gasto_ars_punto_medio: account.spend.ars_midpoint,
+          cita: account.example?.quote,
+          url_aviso: account.example?.url,
+          modelo: account.example?.model_version ?? undefined,
+          actualizado: initialData.last_updated,
+        }))
+      )
+    );
+
+  const hasClusters = initialData.layer_a.length > 0 || initialData.stance_groups.length > 0;
 
   const findSharedPrefix = (names: string[]): string | null => {
     if (!names || names.length < 2) return null;
@@ -254,8 +267,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
   };
 
   const generateDescriptiveClusterTitle = (
-    cl: ClustersData['layer_a'][0],
-    layer: 'a' | 'c'
+    cl: ClustersData['layer_a'][0]
   ): string => {
     if (cl.label && !cl.label.includes('metadatos duros #') && !cl.label.includes('no oficial #')) {
       return cl.label;
@@ -275,7 +287,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
       (cl.metrics?.['entity_name'] as string | undefined) ??
       cl.label.match(/(?:sobre|contra|a favor de|vinculada a)\s+([^·]+)/i)?.[1]?.trim();
 
-    if ((layer === 'c' || cl.metrics?.['entity_name']) && entityName) {
+    if (cl.metrics?.['entity_name'] && entityName) {
       const rawStance = cl.primary_stance;
       let stance: 'for' | 'against' | 'neutral' = 'neutral';
 
@@ -320,8 +332,8 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
     return `Red · ${count} cuentas`;
   };
 
-  const renderClusterLabel = (cl: ClustersData['layer_a'][0], layer: 'a' | 'c') => {
-    const rawLabel = generateDescriptiveClusterTitle(cl, layer);
+  const renderClusterLabel = (cl: ClustersData['layer_a'][0]) => {
+    const rawLabel = generateDescriptiveClusterTitle(cl);
     const entityId = (cl.metrics?.['entity_id'] as string | undefined) ?? null;
     const entityName = (cl.metrics?.['entity_name'] as string | undefined) ?? null;
 
@@ -366,35 +378,12 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
     return rawLabel;
   };
 
-  const renderClusterCard = (cl: ClustersData['layer_a'][0], layer: 'a' | 'c') => {
+  const renderClusterCard = (cl: ClustersData['layer_a'][0]) => {
     const totalUsd = cl.members.reduce((acc, m) => acc + (m.spend_usd_midpoint || 0), 0);
     const totalArs = cl.members.reduce((acc, m) => acc + (m.spend_ars_midpoint || 0), 0);
     const totalSpend = currency === 'usd' ? totalUsd : totalArs;
 
-    const rawStance = cl.primary_stance;
-    let stance: 'for' | 'against' | 'neutral' = 'neutral';
-    if (rawStance === 'for') {
-      stance = 'for';
-    } else if (rawStance === 'against') {
-      stance = 'against';
-    } else if (rawStance === 'neutral') {
-      stance = 'neutral';
-    } else {
-      if (cl.label.includes('a favor') || cl.label.includes('a favor de')) {
-        stance = 'for';
-      } else if (cl.label.includes('en contra') || cl.label.includes('contra')) {
-        stance = 'against';
-      } else {
-        stance = 'neutral';
-      }
-    }
-
-    const relationText =
-      layer === 'a'
-        ? `Evidencia: ${(cl.metrics?.['evidence'] as string | undefined) || 'ver metodología'}`
-        : stance === 'neutral'
-        ? 'Coincidencia: pautan sobre el mismo actor'
-        : 'Coincidencia: pautan sobre el mismo actor con la misma postura';
+    const relationText = `Evidencia: ${(cl.metrics?.['evidence'] as string | undefined) || 'ver metodología'}`;
 
     const sortedMembers = [...cl.members].sort((a, b) => {
       const spendA = currency === 'usd' ? (a.spend_usd_midpoint || 0) : (a.spend_ars_midpoint || 0);
@@ -407,7 +396,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
         <div>
           <div className="flex items-start justify-between gap-3 mb-1.5">
             <div className="font-bold text-sm text-slate-900 leading-snug">
-              {renderClusterLabel(cl, layer)}
+              {renderClusterLabel(cl)}
             </div>
             <div className="text-right flex-shrink-0">
               <div className="font-bold text-sm text-slate-900 tabular-nums">
@@ -443,7 +432,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
             Cuentas que coinciden entre sí
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Grupos armados de manera automática según lo que declaran y publican las cuentas. Hay dos tipos: con vínculo directo y con postura similar.
+            Grupos armados de manera automática según lo que declaran y publican las cuentas: las que tienen un vínculo directo y las que hablan a favor o en contra de un mismo espacio.
           </p>
         </div>
 
@@ -453,7 +442,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               Sin redes automáticas en la muestra actual
             </p>
             <p className="text-xs text-slate-500 max-w-2xl mx-auto">
-              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan financiador declarado, anuncios idénticos en una ventana de 14 días (vínculo directo), o vectores de inversión con correlación ≥ 0,80 y al menos 3 anuncios clasificados (Con postura similar).
+              El motor de agrupamiento requiere al menos 2 anunciantes distintos que compartan financiador declarado, anuncios idénticos en una ventana de 14 días (vínculo directo), o avisos analizados con postura a favor o en contra de un mismo espacio.
             </p>
           </div>
         ) : (
@@ -470,27 +459,27 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {visibleA.map((cl) => renderClusterCard(cl, 'a'))}
+                  {visibleA.map((cl) => renderClusterCard(cl))}
                 </div>
                 {moreA && <div className="mt-4">{moreA}</div>}
               </div>
             )}
 
-            {/* Capa C: Cuentas con postura similar */}
-            {initialData.layer_c.length > 0 && (
-              <div>
-                <div className="mb-3">
-                  <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                    Con postura similar
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Cuentas no oficiales cuyo gasto analizado se dirige a los mismos actores con la misma postura (mínimo 3 textos distintos por cuenta). Es una coincidencia de contenido: no prueba coordinación ni financiamiento común.
-                  </p>
+            {/* A favor y en contra, por espacio político */}
+            {initialData.stance_groups.length > 0 && (
+              <div id="posturas" className="scroll-mt-20">
+                <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                      A favor y en contra de cada espacio
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5 max-w-3xl leading-relaxed">
+                      Cuentas fuera del catálogo que pagaron avisos con una postura, según una lectura automática. Cada espacio junta al partido, sus dirigentes y los gobiernos que encabezan. El monto es el punto medio de esos avisos, no todo el gasto de la cuenta. Que dos cuentas coincidan no prueba que se coordinen ni quién las paga. Faltan los avisos que todavía no se analizaron.
+                    </p>
+                  </div>
+                  <ExportButton dataset="a-favor-y-en-contra" getRows={getStanceRows} />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {visibleC.map((cl) => renderClusterCard(cl, 'c'))}
-                </div>
-                {moreC && <div className="mt-4">{moreC}</div>}
+                <StanceGroups groups={initialData.stance_groups} currency={currency} pages={pages} formatMoney={formatMoney} />
               </div>
             )}
           </div>
@@ -733,10 +722,10 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                Cuentas sin verificar con más gasto
+                Cuentas fuera del catálogo con más gasto
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Anunciantes registrados en Meta y Google Ads sin vínculo probado con un partido, medio u organismo.
+                Cuentas de Meta y Google que todavía no comprobamos de quién son. El tipo dice cómo se presentan, no quién está detrás.
               </p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
@@ -756,7 +745,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
             const mid = currency === 'usd' ? adv.spend_usd_midpoint : adv.spend_ars_midpoint;
             const min = currency === 'usd' ? adv.spend_usd_min : adv.spend_ars_min;
             const max = currency === 'usd' ? adv.spend_usd_max : adv.spend_ars_max;
-            const subtype = classifyUnverifiedSubtype(adv.name);
+            const subtype = kindLabel(adv);
 
             return (
               <div key={adv.id} className="p-4 space-y-2">
@@ -823,7 +812,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
               <tr>
                 <th className="py-3 px-4 w-12 text-center">#</th>
                 <th className="py-3 px-4">Cuenta</th>
-                <th className="py-3 px-4">Tipo, según su nombre</th>
+                <th className="py-3 px-4">Cómo se presenta</th>
                 <th className="py-3 px-4 text-center">Plataforma</th>
                 <th className="py-3 px-4 text-center">Anuncios</th>
                 <th className="py-3 px-4 text-right">Gasto estimado</th>
@@ -835,7 +824,7 @@ export const ClustersDashboard: React.FC<Props> = ({ initialData, accountPages }
                 const mid = currency === 'usd' ? adv.spend_usd_midpoint : adv.spend_ars_midpoint;
                 const min = currency === 'usd' ? adv.spend_usd_min : adv.spend_ars_min;
                 const max = currency === 'usd' ? adv.spend_usd_max : adv.spend_ars_max;
-                const subtype = classifyUnverifiedSubtype(adv.name);
+                const subtype = kindLabel(adv);
 
                 return (
                   <tr key={adv.id} className="hover:bg-slate-50 transition-colors">

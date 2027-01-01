@@ -3,6 +3,8 @@ import { AccountName } from './AccountName';
 import { useStore } from '@nanostores/react';
 import * as echarts from 'echarts';
 import { $currency, $window } from '../stores/filterStore';
+import { ACCOUNT_KIND_LABELS } from '../lib/accountKinds';
+import { OutsideKinds } from './OutsideKinds';
 import type { OverviewData, TopAdvertiser, ThirdPartyActor, FunderKind } from '@gastos/shared';
 
 interface Props {
@@ -218,7 +220,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
         },
       },
       legend: {
-        data: ['Cuentas verificadas', 'Cuentas sin verificar'],
+        data: ['Cuentas del catálogo', 'Cuentas fuera del catálogo'],
         top: 0,
         left: 0,
         itemWidth: 12,
@@ -256,7 +258,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
       },
       series: [
         {
-          name: 'Cuentas verificadas',
+          name: 'Cuentas del catálogo',
           type: 'bar',
           stack: 'total',
           data: officialVals,
@@ -278,7 +280,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
             : {}),
         },
         {
-          name: 'Cuentas sin verificar',
+          name: 'Cuentas fuera del catálogo',
           type: 'bar',
           stack: 'total',
           data: unverifiedVals,
@@ -351,11 +353,11 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
             </p>
           </div>
 
-          {/* KPI 3: Cuentas sin verificar */}
+          {/* KPI 3: Cuentas fuera del catálogo */}
           <div className="px-4 sm:px-6 py-4 md:py-2">
             <div className="flex items-center justify-between mb-1">
               <h3 className="text-xs font-semibold text-amber-700">
-                Cuentas sin verificar
+                Cuentas fuera del catálogo
               </h3>
               <span className="text-xs text-amber-700 font-bold">{unverifiedPct}% del total</span>
             </div>
@@ -363,7 +365,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
               {formatMoney(unverifiedMid)}
             </p>
             <p className="text-xs text-slate-500 mt-2">
-              Cuentas sin vínculo probado con un partido, medio u organismo
+              Todavía no comprobamos de quién son
             </p>
           </div>
         </div>
@@ -374,25 +376,29 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
             <div
               className="bg-slate-800 transition-all duration-300"
               style={{ width: `${verifiedPct}%` }}
-              title={`Cuentas verificadas: ${verifiedPct}%`}
+              title={`Cuentas del catálogo: ${verifiedPct}%`}
             />
             <div
               className="bg-amber-600 transition-all duration-300"
               style={{ width: `${unverifiedPct}%` }}
-              title={`Cuentas sin verificar: ${unverifiedPct}%`}
+              title={`Cuentas fuera del catálogo: ${unverifiedPct}%`}
             />
           </div>
           <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 mt-2 font-medium">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-slate-800 inline-block" />
-              Cuentas verificadas: <b className="text-slate-800">{verifiedPct}%</b>
+              Cuentas del catálogo: <b className="text-slate-800">{verifiedPct}%</b>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
-              Cuentas sin verificar: <b className="text-amber-700">{unverifiedPct}%</b>
+              Cuentas fuera del catálogo: <b className="text-amber-700">{unverifiedPct}%</b>
             </span>
           </div>
         </div>
+        <OutsideKinds
+          rows={(stats.unverified_kinds ?? []).map((k) => ({ kind: k.kind, value: currency === 'usd' ? k.usd_midpoint : k.ars_midpoint }))}
+          money={formatMoney}
+        />
       </section>
 
       {/* 2. Gráfico de Evolución Mensual Apilada con Hitos Electorales */}
@@ -426,9 +432,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 {activeTab === 'political' && 'Los diez espacios y candidatos con más gasto.'}
-                {activeTab === 'media' && 'Los diez medios con más gasto.'}
+                {activeTab === 'media' && 'Los diez medios, fundaciones y agencias del catálogo con más gasto.'}
                 {activeTab === 'state_org' && 'Los diez organismos públicos con más gasto.'}
-                {activeTab === 'unverified' && 'Las diez organizaciones, agencias y páginas sin vínculo probado con más gasto.'}
+                {activeTab === 'unverified' && 'Las diez cuentas con más gasto que todavía no están en el catálogo, con su tipo según cómo se presentan.'}
               </p>
             </div>
 
@@ -440,9 +446,9 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
               {(
                 [
                   { id: 'political', label: 'Espacios y candidatos' },
-                  { id: 'media', label: 'Medios' },
+                  { id: 'media', label: 'Medios y fundaciones' },
                   { id: 'state_org', label: 'Estado' },
-                  { id: 'unverified', label: 'Sin verificar' },
+                  { id: 'unverified', label: 'Fuera del catálogo' },
                 ] as Array<{ id: TabType; label: string }>
               ).map((tab) => (
                 <button
@@ -490,6 +496,7 @@ export const HomeDashboard: React.FC<Props> = ({ initialData, accountPages }) =>
                   </div>
                   <div className="ml-6 mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500">
                     <span>Rango oficial: {formatMoney(min)} – {formatMoney(max)}</span>
+                    {activeTab === 'unverified' && item.kind && <span className="font-semibold text-slate-700">{ACCOUNT_KIND_LABELS[item.kind]}</span>}
                     <span>{item.ad_count.toLocaleString('es-AR')} avisos</span>
                     {item.official_url && (
                       <a href={item.official_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">

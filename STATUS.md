@@ -35,7 +35,7 @@
   - Avisos con varias provincias: gasto en partes iguales. Sin provincia declarada: informado aparte (`unallocated_spend`).
 - [x] Rangos reales: totales, anunciantes, intermediarios y gasto propio suman min/max de los avisos (sin ±10%); el punto medio reemplaza al tope.
 - [x] Reparto provincial ponderado: Meta por `delivery_by_region` (agregado en SQL); Google solo avisos de una provincia.
-- [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "postura similar" ya no se llama coordinada.
+- [x] Redes (`/clusters`): vínculo directo por financiador declarado o texto idéntico (≤14 días) con evidencia visible; "A favor y en contra" junta cada espacio con sus actores (`stance-groups.ts`) y reemplaza en la vista a "postura similar".
 - [x] Clasificación: un aviso por cuenta y texto en la cola; copia a textos idénticos (`propagated`); cobertura visible en portada.
 - [x] Portada: pauta de terceros por actor con las tres posturas (`computeThirdPartyActors`), sin pauta propia ni del mismo espacio; quien gobierna y su gobierno comparten fila (`governs_entity_id`); sin montos por defecto ni serie mensual de relleno; control de publicación (`findPublishProblems`): el build falla si los totales no cierran. Decisión: el radar extraterritorial queda oculto (`PUBLISH_EXTRATERRITORIAL`, `SHOW_EXTRATERRITORIAL`).
 - [x] Revisión con Gemini de los 100 mayores anunciantes: alta de Fundación Faro ("Ratio oficial") y 5 cuentas en `campaign_accounts`, con fuente. Quedan otras identificaciones por controlar en `data/review/gemini-2026-12-25/`.
@@ -43,8 +43,8 @@
 - [x] "Quién firma la pauta en Meta" (`computeFunders`) reemplaza al Índice de Opacidad: usa el financiador declarado en cada aviso. Ficha por cuenta en `/cuenta/[id]` (`account-builder.ts`, desde USD 500; 1.378 cuentas, 99% del gasto) y buscador con índice aparte (`/buscador.json`). `/semanas` (`weekly-builder.ts`): gasto por semana y asuntos leídos en los avisos; las lecturas están en `data/asuntos.json` y se hacen por tandas (`modelos/README.md`).
 - [x] Ingesta Meta: pide la página completa de cada cuenta conocida (≥ USD 10); antes los terceros se hallaban por 4 palabras y faltaba cerca del 40% de su gasto. Las cuentas nuevas traen su historial (desde 2026-06-17), las páginas que fallan se reintentan, los domingos se repasan 30 días (`full_sweep` a mano) y los posibles huecos abren un issue. Google se pide por última entrega, no por inicio. Tarea 3 de `gemini/` cargada con `import:gemini` (2.000 textos, `google/gemini-3.8-flash`). Clasificación diaria en pausa (`CLASSIFY_BATCH_LIMIT=0`) por el cupo de OpenRouter. Tarea 4 (titulares de 199 cuentas) respondida, con fuentes por controlar. Tarea 5 cargada con `import:focus` (se repite después de cada `import:gemini`): si la noticia pagada deja bien o mal al actor, solo donde Gemini coincide con DeepSeek o Gemma (2.440 de 2.556; lotes 1-50) o donde coinciden modelos de dos empresas distintas (3.188 de 3.442; lotes 51-117, con `--reader`). Tandas nuevas: ver `modelos/README.md`.
 
-## Bitácora de última sesión
-- Fecha / Agente: 26/12/2026 / Claude Code
+- Fecha / Agente: 29/12/2026 / Claude Code
+- Archivos tocados: `data/avisos-google.json` (359 avisos de 99 cuentas de Google mirados en su biblioteca), `account-kinds.ts`, `account-builder.ts`, `json-builder.ts`, `AccountDashboard.tsx`, `metodologia.astro`.
 - Archivos tocados: `sync-entities.ts` (ya no pisa el actor de los avisos oficiales), `entities.json`, `EntityDashboard.tsx`, `llm/client.ts`, `evidence-guard.ts`, `eval-stance.ts`, `json-builder.ts`, `union-find.ts`, `cluster.ts`, `classify-ads.ts`, `export-review.ts`, `HomeDashboard.tsx`, `ClustersDashboard.tsx`.
 - Qué quedó incompleto: los pendientes de arriba.
 - Tests/Build ejecutados: `pnpm build:data`, `pnpm --filter web build`, `pnpm typecheck`, `pnpm test`.

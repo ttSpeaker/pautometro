@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACCOUNT_KINDS, OUTSIDE_KINDS, ShownAdSchema } from './account-kinds.js';
 
 export const SpendRangeValuesSchema = z.object({
   ars_min: z.number().default(0),
@@ -26,6 +27,7 @@ export const TopAdvertiserSchema = z.object({
   match_source: z.string().nullable().optional(),
   platform: z.string().default('all'),
   official_url: z.string().nullable().optional(),
+  kind: z.enum(OUTSIDE_KINDS).optional(),
 });
 
 export type TopAdvertiser = z.infer<typeof TopAdvertiserSchema>;
@@ -72,6 +74,10 @@ export const TimeWindowStatsSchema = z.object({
   spend_usd_midpoint: z.number(),
   unverified_spend_ars_midpoint: z.number(),
   unverified_spend_usd_midpoint: z.number(),
+  /** El mismo gasto sin verificar, según cómo se presenta cada cuenta. */
+  unverified_kinds: z
+    .array(z.object({ kind: z.enum(OUTSIDE_KINDS), ars_midpoint: z.number(), usd_midpoint: z.number() }))
+    .default([]),
   total_ads: z.number(), // Universo total de anuncios en plataformas
   total_creatives: z.number(), // Creatividades auditadas en base de datos
 });
@@ -275,10 +281,36 @@ export const ClusterSchema = z.object({
   members: z.array(ClusterMemberSchema),
 });
 
+const StanceGroupAccountSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** Solo los avisos con esta postura sobre el espacio. */
+  spend: StanceSpendSchema,
+  /** Aviso de mayor gasto con cita. */
+  example: z.object({ url: z.string(), quote: z.string(), model_version: z.string().nullable() }).nullable(),
+});
+
+export type StanceGroupAccount = z.infer<typeof StanceGroupAccountSchema>;
+
+const StanceSideSchema = StanceSpendSchema.extend({ accounts: z.array(StanceGroupAccountSchema) });
+
+/** Cuentas fuera del catálogo a favor y en contra de un espacio, con todos sus actores juntos. */
+export const StanceGroupSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  members: z.array(z.object({ entity_id: z.string(), name: z.string(), ad_count: z.number() })),
+  for: StanceSideSchema,
+  against: StanceSideSchema,
+  neutral: StanceSpendSchema.extend({ account_count: z.number() }),
+});
+
+export type StanceGroup = z.infer<typeof StanceGroupSchema>;
+
 export const ClustersSchema = z.object({
   last_updated: z.string(),
   layer_a: z.array(ClusterSchema),
   layer_c: z.array(ClusterSchema),
+  stance_groups: z.array(StanceGroupSchema).default([]),
   unverified_top_20: z.array(TopAdvertiserSchema).default([]),
   by_window: z.object({
     '7d': z.object({ unverified_top_20: z.array(TopAdvertiserSchema) }).optional(),
@@ -330,6 +362,17 @@ export const AccountDetailSchema = z.object({
   name: z.string(),
   official_url: z.string(),
   entity: z.object({ id: z.string(), name: z.string() }).nullable(),
+  /** Tipo asignado en la revisión de cuentas fuera del catálogo. */
+  kind: z.object({ kind: z.enum(ACCOUNT_KINDS), quote: z.string().nullable() }).nullable(),
+  /** Avisos de Google mirados en su biblioteca, porque la fuente oficial no publica el contenido. */
+  shown: z
+    .object({
+      summary: z.string().nullable(),
+      reviewed_at: z.string(),
+      model_version: z.string(),
+      ads: z.array(ShownAdSchema),
+    })
+    .nullable(),
   spend: SpendRangeValuesSchema,
   ad_count: z.number(),
   first_ad: z.string().nullable(),
@@ -381,6 +424,8 @@ export const WeeklySchema = z.object({
       spend: SpendRangeValuesSchema,
       ad_count: z.number(),
       groups: z.array(z.object({ group: z.enum(WEEKLY_GROUPS), spend: SpendRangeValuesSchema, ad_count: z.number() })),
+      /** Detalle del grupo `unlinked`, según cómo se presenta cada cuenta. */
+      unlinked_kinds: z.array(z.object({ kind: z.enum(OUTSIDE_KINDS), spend: SpendRangeValuesSchema })),
       /** Parte del gasto de la semana cuyos avisos se leyeron. */
       read_share: z.number(),
       /** Parte de lo leído que trata un asunto concreto. */

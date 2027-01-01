@@ -4,6 +4,7 @@ import type { SpendRangeValues, WeeklyData, WeeklyGroup, WeeklyIssue } from '@ga
 import { $currency } from '../stores/filterStore';
 import { AccountName } from './AccountName';
 import { ExportButton, type ExportRow } from './ExportButton';
+import { OutsideKinds } from './OutsideKinds';
 import { useShowMore } from './useShowMore';
 
 interface Props {
@@ -17,7 +18,7 @@ const GROUP_LABELS: Record<WeeklyGroup, string> = {
   politics: 'Partidos y dirigentes',
   state: 'Organismos públicos',
   media_and_foundations: 'Medios y fundaciones del catálogo',
-  unlinked: 'Cuentas sin vínculo oficial',
+  unlinked: 'Cuentas fuera del catálogo',
 };
 
 /** Con menos lectura que esto, los asuntos no representan la semana. */
@@ -224,6 +225,10 @@ export const WeeklyDashboard: React.FC<Props> = ({ initialData, periods, account
             </div>
           ))}
         </dl>
+        <OutsideKinds
+          rows={week.unlinked_kinds.map((k) => ({ kind: k.kind, value: mid(k.spend), detail: range(k.spend) }))}
+          money={money}
+        />
       </section>
 
       {week.read_share < MIN_READ_SHARE ? (

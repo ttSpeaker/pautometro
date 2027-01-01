@@ -28,6 +28,10 @@ import {
   publishedAdsSql,
   WeeklySchema,
   type WeeklyGroup,
+  AccountKindsFileSchema,
+  GoogleShownFileSchema,
+  type AccountKindsFile,
+  type OutsideKind,
 } from '@gastos/shared';
 import {
   ACCOUNT_PAGE_MIN_USD,
@@ -38,7 +42,8 @@ import {
   type AccountFunderRow,
   type AccountMonthRow,
 } from './account-builder.js';
-import { buildWeekly, completeWeeks, isPublicBody, weeksBetween, type IssueReading, type WeeklyAdRow, type WeeklyGroupRow } from './weekly-builder.js';
+import { buildStanceGroups } from './stance-groups.js';
+import { buildWeekly, completeWeeks, isPublicBody, weeksBetween, type IssueReading, type WeeklyAdRow, type WeeklyGroupRow, type WeeklyKindRow } from './weekly-builder.js';
 
 const REPO_ROOT = process.cwd().includes('packages/build-data')
   ? path.resolve(process.cwd(), '../..')
@@ -48,6 +53,8 @@ const GENERATED_DIR = path.resolve(REPO_ROOT, 'data/generated');
 const ENTITIES_JSON_PATH = path.resolve(REPO_ROOT, 'data/entities.json');
 const PERIODS_JSON_PATH = path.resolve(REPO_ROOT, 'data/periodos.json');
 const ISSUES_JSON_PATH = path.resolve(REPO_ROOT, 'data/asuntos.json');
+const ACCOUNT_KINDS_JSON_PATH = path.resolve(REPO_ROOT, 'data/tipos-de-cuenta.json');
+const GOOGLE_SHOWN_JSON_PATH = path.resolve(REPO_ROOT, 'data/avisos-google.json');
 async function ensureDir(dir: string) {
   try {
     await fs.mkdir(dir, { recursive: true });
@@ -1358,6 +1365,7 @@ interface Period {
 async function buildWeeklyData(
   db: ReturnType<typeof getDb>,
   entities: Map<string, RawEntity>,
+  reviewed: AccountKindsFile['accounts'],
   updatedAt: string,
   weeks: string[],
   period?: Period
@@ -1381,9 +1389,11 @@ async function buildWeeklyData(
   );
 
   const groupRows = (await db.execute(sql`
-    SELECT to_char(w.week, 'YYYY-MM-DD') AS week, r.entity_id, count(*)::int AS ad_count, ${spendSums}
+    SELECT to_char(w.week, 'YYYY-MM-DD') AS week, r.entity_id, r.reviewed_id, count(*)::int AS ad_count, ${spendSums}
     FROM (
-      SELECT r.*, a.entity_id, r.first_served::date AS first_day, ${LAST_ACTIVE_DAY} AS last_day
+      SELECT r.*, a.entity_id,
+        CASE WHEN a.entity_id IS NULL AND a.id IN (SELECT json_array_elements_text(${JSON.stringify(Object.keys(reviewed))}::json)) THEN a.id END AS reviewed_id,
+        r.first_served::date AS first_day, ${LAST_ACTIVE_DAY} AS last_day
       FROM ${source} r JOIN advertisers a ON a.id = r.advertiser_id
       WHERE r.first_served IS NOT NULL
     ) r
@@ -1392,13 +1402,21 @@ async function buildWeeklyData(
     CROSS JOIN LATERAL (
       SELECT (least(r.last_day, w.week + 6) - greatest(r.first_day, w.week) + 1)::numeric / (r.last_day - r.first_day + 1) AS share
     ) f
-    GROUP BY 1, 2
-  `)) as unknown as Array<Omit<WeeklyGroupRow, 'group'> & { entity_id: string | null }>;
+    GROUP BY 1, 2, 3
+  `)) as unknown as Array<Omit<WeeklyGroupRow, 'group'> & { entity_id: string | null; reviewed_id: string | null }>;
 
   const groups = new Map<string, WeeklyGroupRow>();
-  for (const { entity_id, ...row } of groupRows) {
+  const kinds = new Map<string, WeeklyKindRow>();
+  for (const { entity_id, reviewed_id, ...row } of groupRows) {
     const type = entity_id ? entities.get(entity_id)?.type : undefined;
     const group: WeeklyGroup = type ? (WEEKLY_GROUP_BY_TYPE[type] ?? 'politics') : 'unlinked';
+    if (group === 'unlinked') {
+      const { week, ars_min, ars_max, usd_min, usd_max } = row;
+      const kind: OutsideKind = (reviewed_id && reviewed[reviewed_id]?.kind) || 'unreviewed';
+      const sum = kinds.get(`${week}|${kind}`);
+      if (!sum) kinds.set(`${week}|${kind}`, { week, kind, ars_min, ars_max, usd_min, usd_max });
+      else for (const key of ['ars_min', 'ars_max', 'usd_min', 'usd_max'] as const) sum[key] += row[key];
+    }
     const current = groups.get(`${row.week}|${group}`);
     if (!current) {
       groups.set(`${row.week}|${group}`, { ...row, group });
@@ -1424,9 +1442,10 @@ async function buildWeeklyData(
       updatedAt,
       weeks,
       groups: [...groups.values()],
+      kinds: [...kinds.values()],
       ads: adRows.map(({ platform, platform_ad_id, ad_url, entity_id, ...row }) => ({
         ...row,
-        public_body: isPublicBody(row.advertiser_name, entity_id ? entities.get(entity_id)?.type : null),
+        public_body: (!entity_id && reviewed[row.advertiser_id]?.kind === 'public_body') || isPublicBody(row.advertiser_name, entity_id ? entities.get(entity_id)?.type : null),
         ad_url: getAdSnapshotUrl(platform, platform_ad_id, ad_url),
       })),
       readings,
@@ -1445,6 +1464,26 @@ export async function buildData() {
 
   // 1. Load entities from data/entities.json
   const rawEntities = loadEntitiesJson(ENTITIES_JSON_PATH);
+
+  const googleShown = GoogleShownFileSchema.parse(JSON.parse(await fs.readFile(GOOGLE_SHOWN_JSON_PATH, 'utf-8')));
+  const reviewedAccounts: AccountKindsFile['accounts'] = {
+    ...AccountKindsFileSchema.parse(JSON.parse(await fs.readFile(ACCOUNT_KINDS_JSON_PATH, 'utf-8'))).accounts,
+    ...Object.fromEntries(
+      Object.entries(googleShown.accounts).map(([id, a]) => [
+        id,
+        { name: a.name, kind: a.kind, quote: a.ads.find((ad) => ad.text)?.text ?? null },
+      ])
+    ),
+  };
+  const shownAds = (id: string) => {
+    const account = googleShown.accounts[id];
+    if (!account) return undefined;
+    const { reviewed_at, model_version } = googleShown;
+    return { summary: account.summary, ads: account.ads, reviewed_at, model_version };
+  };
+  /** Cómo se presenta una cuenta que no está en el catálogo. */
+  const outsideKind = (adv: { id: string; entityId: string | null }): OutsideKind | undefined =>
+    adv.entityId ? undefined : (reviewedAccounts[adv.id]?.kind ?? 'unreviewed');
 
   const entityMap = new Map<string, RawEntity>();
   for (const ent of rawEntities) {
@@ -2040,6 +2079,7 @@ export async function buildData() {
     let spendUsdMid = 0;
     let unverifiedArsMid = 0;
     let unverifiedUsdMid = 0;
+    const unverifiedKinds = new Map<OutsideKind, { ars: number; usd: number }>();
 
     let windowAds = 0;
 
@@ -2058,6 +2098,9 @@ export async function buildData() {
       if (adv.matchSource !== 'verified') {
         unverifiedArsMid += spend.ars;
         unverifiedUsdMid += spend.usd;
+        const kind = outsideKind(adv) ?? 'unreviewed';
+        const sum = unverifiedKinds.get(kind) ?? { ars: 0, usd: 0 };
+        unverifiedKinds.set(kind, { ars: sum.ars + spend.ars, usd: sum.usd + spend.usd });
       }
     }
 
@@ -2070,6 +2113,9 @@ export async function buildData() {
       spend_usd_midpoint: Math.round(spendUsdMid),
       unverified_spend_ars_midpoint: Math.round(unverifiedArsMid),
       unverified_spend_usd_midpoint: Math.round(unverifiedUsdMid),
+      unverified_kinds: [...unverifiedKinds]
+        .map(([kind, sum]) => ({ kind, ars_midpoint: Math.round(sum.ars), usd_midpoint: Math.round(sum.usd) }))
+        .sort((a, b) => b.usd_midpoint - a.usd_midpoint),
       total_ads: windowAds, // Universo total reportado en plataformas en esa ventana
       total_creatives: windowCreativesCount, // Creatividades auditadas con texto
     };
@@ -2122,10 +2168,14 @@ export async function buildData() {
             official_url: getTransparencyUrl(adv.platform, adv.platformId),
           });
         }
-      } else if (adv.inferredType === 'media' || ent?.type === 'media') {
+      } else if (
+        adv.inferredType === 'media' ||
+        ent?.type === 'media' ||
+        (adv.matchSource === 'verified' && ent && ['agency', 'organization'].includes(ent.type))
+      ) {
         mediaList.push({
           id: adv.id,
-          name: adv.name,
+          name: ent && ent.type !== 'media' && ent.name !== adv.name.trim() ? `${ent.name} (${adv.name.trim()})` : adv.name,
           spend_ars_min: minArs,
           spend_ars_max: maxArs,
           spend_ars_midpoint: ars,
@@ -2169,6 +2219,7 @@ export async function buildData() {
           match_source: adv.matchSource,
           platform: adv.platform,
           official_url: getTransparencyUrl(adv.platform, adv.platformId),
+          kind: outsideKind(adv),
         });
       }
     }
@@ -2369,6 +2420,7 @@ export async function buildData() {
           match_source: adv.matchSource,
           platform: adv.platform,
           official_url: getTransparencyUrl(adv.platform, adv.platformId),
+          kind: outsideKind(adv),
         }];
       })
       .sort((a, b) => b.spend_usd_midpoint - a.spend_usd_midpoint)
@@ -2500,6 +2552,25 @@ export async function buildData() {
     last_updated: nowIso,
     layer_a: clusterItemsA,
     layer_c: clusterItemsC,
+    stance_groups: buildStanceGroups(
+      classifications.flatMap((c) => {
+        const ad = c.entityId ? rawAdMap.get(c.rawAdId) : undefined;
+        const adv = ad ? advMap.get(ad.advertiserId) : undefined;
+        if (!c.entityId || !ad || !adv) return [];
+        const metadata = c.metadata as { evidenceQuote?: string; modelVersion?: string } | null;
+        return [{
+          ad_id: c.rawAdId,
+          url: getAdSnapshotUrl(ad.platform, ad.platformAdId, ad.adUrl),
+          entity_id: c.entityId,
+          stance: c.stance,
+          quote: metadata?.evidenceQuote || null,
+          model_version: metadata?.modelVersion ?? null,
+          account: { id: adv.id, name: adv.name, entity_id: adv.entityId, is_official: adv.isOfficial },
+          ...adSpend(ad),
+        }];
+      }),
+      entityMap
+    ),
     unverified_top_20: unverifiedAll,
     by_window: {
       '7d': { unverified_top_20: unverified7d },
@@ -2541,6 +2612,8 @@ export async function buildData() {
       name: a.name,
       entityId: a.entityId,
       verified: a.isOfficial || a.matchSource === 'verified',
+      kind: a.entityId ? undefined : reviewedAccounts[a.id],
+      shown: shownAds(a.id),
     })),
     entityNames: new Map(rawEntities.map((e) => [e.id, e.name])),
     months: accountMonthRows,
@@ -2578,7 +2651,7 @@ export async function buildData() {
   console.log(`Generadas ${accountDetails.length} fichas de cuentas (desde USD ${ACCOUNT_PAGE_MIN_USD}).`);
 
   const today = nowIso.slice(0, 10);
-  const weekly = await buildWeeklyData(db, entityMap, nowIso, completeWeeks(today));
+  const weekly = await buildWeeklyData(db, entityMap, reviewedAccounts, nowIso, completeWeeks(today));
   await fs.writeFile(path.join(GENERATED_DIR, 'weekly.json'), stringifyPublicJson(weekly));
 
   const periods = (JSON.parse(await fs.readFile(PERIODS_JSON_PATH, 'utf-8')) as Period[]).filter(
@@ -2588,7 +2661,7 @@ export async function buildData() {
   for (const period of periods) {
     const weeks = weeksBetween(period.start, period.end, today);
     if (weeks.length === 0) continue;
-    periodData[period.id] = { name: period.name, data: await buildWeeklyData(db, entityMap, nowIso, weeks, period) };
+    periodData[period.id] = { name: period.name, data: await buildWeeklyData(db, entityMap, reviewedAccounts, nowIso, weeks, period) };
   }
   await fs.writeFile(path.join(GENERATED_DIR, 'weekly-periods.json'), stringifyPublicJson(periodData));
 
